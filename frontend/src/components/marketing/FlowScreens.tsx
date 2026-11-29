@@ -80,7 +80,7 @@ export function ScanScreen({ qr }: { qr: QrShape }) {
       </div>
       <div className="absolute inset-x-0 bottom-16 flex justify-center">
         <span className="rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-semibold text-ink shadow-lg">
-          revyu.in · Open {DEMO.exampleBusiness}
+          revyu.co.in · Open {DEMO.exampleBusiness}
         </span>
       </div>
     </div>

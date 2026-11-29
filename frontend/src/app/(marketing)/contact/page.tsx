@@ -30,7 +30,7 @@ export default function ContactPage() {
       <Section className="pb-20">
         <div className="v2-sheet border border-line p-6 sm:p-8 max-w-xl mx-auto">
           <div className="flex flex-col gap-4">
-            <ContactRow label="Email" value="hello@revyu.in" href="mailto:hello@revyu.in" />
+            <ContactRow label="Email" value="hello@revyu.co.in" href="mailto:hello@revyu.co.in" />
           </div>
         </div>
 

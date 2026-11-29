@@ -69,7 +69,7 @@ export function PhoneMockup({
                   <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden>
                     <path d="M2 5V3.5a3.5 3.5 0 0 1 7 0V5h.5A1.5 1.5 0 0 1 11 6.5v5A1.5 1.5 0 0 1 9.5 13h-8A1.5 1.5 0 0 1 0 11.5v-5A1.5 1.5 0 0 1 1.5 5H2Zm1.5 0h4V3.5a2 2 0 0 0-4 0V5Z" />
                   </svg>
-                  revyu.in
+                  revyu.co.in
                 </div>
               </div>
             )}

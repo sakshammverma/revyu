@@ -27,7 +27,7 @@ export default function MorePage() {
             </li>
           ))}
           <li>
-            <a href="mailto:support@revyu.in" className="flex items-center min-h-[56px] font-semibold text-ink">
+            <a href="mailto:support@revyu.co.in" className="flex items-center min-h-[56px] font-semibold text-ink">
               Help &amp; support
             </a>
           </li>

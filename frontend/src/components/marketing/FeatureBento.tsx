@@ -164,7 +164,7 @@ export function FeatureBento() {
               <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
                 <path d="M2 5V3.5a3.5 3.5 0 0 1 7 0V5h.5A1.500 1.500 0 0 1 11 6.500v5A1.500 1.500 0 0 1 9.500 13h-8A1.500 1.500 0 0 1 0 11.500v-5A1.500 1.500 0 0 1 1.500 5H2Zm1.500 0h4V3.500a2 2 0 0 0-4 0V5Z" />
               </svg>
-              revyu.in
+              revyu.co.in
             </span>
             <span className="inline-flex overflow-hidden rounded-xl border border-line text-sm font-semibold">
               <span className="bg-accent px-3.5 py-2 text-white">English</span>

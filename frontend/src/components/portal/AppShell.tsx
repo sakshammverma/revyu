@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="p-3 border-t border-line flex flex-col gap-1">
           <a
-            href="mailto:support@revyu.in"
+            href="mailto:support@revyu.co.in"
             className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle"
           >
             Help

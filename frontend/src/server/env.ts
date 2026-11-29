@@ -75,7 +75,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     smtpPort: Number(source.SMTP_PORT) || 587,
     smtpUser: source.SMTP_USER ?? "",
     smtpPass: source.SMTP_PASS ?? "",
-    emailFromAddress: source.EMAIL_FROM_ADDRESS ?? "noreply@revyu.in",
+    emailFromAddress: source.EMAIL_FROM_ADDRESS ?? "noreply@revyu.co.in",
     adminNotifyEmail: source.ADMIN_NOTIFY_EMAIL ?? "",
     publicFlowBaseUrl: source.PUBLIC_FLOW_BASE_URL ?? "http://localhost:3000",
     googlePlacesApiKey: source.GOOGLE_PLACES_API_KEY ?? "",
