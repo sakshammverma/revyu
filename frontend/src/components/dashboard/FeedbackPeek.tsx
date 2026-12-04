@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { ageLabel, contactActions } from "@/components/dashboard/FeedbackInbox";
+import { ACTION, ACTION_ICON, ACTION_ROW, ageLabel, contactActions, resolveSpan } from "@/components/dashboard/FeedbackInbox";
 import { Icon } from "@/components/hub/Icons";
+import { useOwner } from "@/components/portal/OwnerContext";
 import { useToast } from "@/components/ui";
 import { resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
+import { common } from "@/lib/i18n/owner/common";
+import { useOwnerLang } from "@/lib/i18n/owner/core";
+import { feedbackText } from "@/lib/i18n/owner/dashboard";
 
 /**
  * The newest unanswered private messages, on the Overview itself: read, call or
@@ -17,6 +21,9 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
   const { toast } = useToast();
   const [now] = useState(() => Date.now());
   const [done, setDone] = useState<Set<string>>(new Set());
+  const { outlet, adjustUnread } = useOwner();
+  const lang = useOwnerLang();
+  const t = feedbackText[lang];
 
   const mark = (id: string, resolved: boolean) =>
     setDone((prev) => {
@@ -28,14 +35,16 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
 
   async function setResolved(id: string, resolved: boolean, offerUndo = true) {
     mark(id, resolved);
+    adjustUnread(resolved ? -1 : 1);
     try {
       await resolveFeedback(id, resolved);
-      toast(resolved ? "Marked as resolved" : "Reopened", {
-        ...(offerUndo && { actionLabel: "Undo", onAction: () => setResolved(id, !resolved, false) }),
+      toast(resolved ? t.markedResolved : t.reopened, {
+        ...(offerUndo && { actionLabel: common[lang].undo, onAction: () => setResolved(id, !resolved, false) }),
       });
     } catch {
       mark(id, !resolved);
-      toast("Couldn't save that change. Please try again.", { tone: "error" });
+      adjustUnread(resolved ? 1 : -1);
+      toast(t.couldntSave, { tone: "error" });
     }
   }
 
@@ -51,14 +60,15 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
           <Icon name="mail" className="w-4 h-4" />
         </span>
         <h2 className="flex-1 min-w-0 font-semibold text-ink">
-          <span className="tabular-nums">{waiting}</span> private {waiting === 1 ? "message needs" : "messages need"} a reply
+          <span className="tabular-nums">{waiting}</span>
+          {t.peekNeedsReply(waiting)}
         </h2>
         <Link
           href="/app/feedback"
           className="shrink-0 inline-flex items-center min-h-[44px] -my-2 text-sm font-semibold text-accent-hover hover:underline underline-offset-2"
         >
-          <span className="hidden sm:inline">Open inbox</span>
-          <span className="sm:hidden">Inbox</span>
+          <span className="hidden sm:inline">{t.openInbox}</span>
+          <span className="sm:hidden">{t.inbox}</span>
           <span aria-hidden>&nbsp;→</span>
         </Link>
       </header>
@@ -66,35 +76,37 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
       {/* The newest two (one on a phone), one line each: enough to act on, without pushing the numbers off screen. */}
       <ul className="divide-y divide-line">
         {shown.slice(0, 2).map((item, i) => {
-          const actions = item.contact ? contactActions(item.contact) : [];
+          const actions = item.contact ? contactActions(item.contact, lang, outlet.business_name) : [];
           return (
-            <li key={item.id} className={`px-4 sm:px-5 py-2.5 flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${i > 0 ? "hidden sm:flex" : "flex"}`}>
+            <li key={item.id} className={`px-4 sm:px-5 py-3 flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${i > 0 ? "hidden sm:flex" : "flex"}`}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-ink line-clamp-2 sm:line-clamp-1 break-words">{item.message}</p>
                 <p className="text-xs text-text-2 mt-0.5 tabular-nums truncate">
                   {item.rating ? `${item.rating}★ · ` : ""}
-                  {ageLabel(item.created_at, now)}
+                  {ageLabel(item.created_at, now, lang)}
                   {item.contact ? ` · ${item.contact}` : ""}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
+              <div className={`${ACTION_ROW} shrink-0`}>
                 {actions.map((a) => (
                   <a
-                    key={a.label}
+                    key={a.kind}
                     href={a.href}
                     target={a.href.startsWith("http") ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center min-h-[40px] sm:min-h-[34px] px-3 rounded-[var(--r-control)] bg-accent-50 text-accent-hover text-sm font-semibold hover:bg-accent/15"
+                    className={`${ACTION} bg-accent-50 text-accent-hover hover:bg-accent/15`}
                   >
+                    <Icon name={ACTION_ICON[a.kind]} className="w-4 h-4" />
                     {a.label}
                   </a>
                 ))}
                 <button
                   type="button"
                   onClick={() => setResolved(item.id, true)}
-                  className="inline-flex items-center justify-center min-h-[40px] sm:min-h-[34px] px-3 rounded-[var(--r-control)] border border-line-strong bg-sheet text-sm font-semibold text-ink hover:bg-paper-subtle cursor-pointer"
+                  className={`${ACTION} ${resolveSpan(actions.length)} border border-line-strong bg-sheet text-ink hover:bg-paper-subtle cursor-pointer`}
                 >
-                  Mark resolved
+                  <Icon name="check" className="w-4 h-4" />
+                  {t.markResolved}
                 </button>
               </div>
             </li>
@@ -103,7 +115,8 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
       </ul>
 
       {elsewhere > 0 && shown.length === 0 && (
-        <p className="px-4 sm:px-5 py-2.5 text-xs text-text-2">{elsewhere} waiting in your inbox.</p>
+        <p className="px-4 sm:px-5 py-2.5 text-xs text-text-2">{t.waitingInInbox(elsewhere)}</p>
+
       )}
     </section>
   );

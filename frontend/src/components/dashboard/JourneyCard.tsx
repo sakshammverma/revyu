@@ -1,14 +1,13 @@
+"use client";
+
 import Link from "next/link";
 
 import type { Funnel } from "@/lib/dashboard/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { funnelText } from "@/lib/i18n/owner/dashboard";
 
 // Four of the seven measured steps: enough to see where people stop. The full list is on Insights.
-const STAGES = [
-  { step: "scan", label: "Scanned" },
-  { step: "rating_selected", label: "Rated" },
-  { step: "draft_viewed", label: "Saw a draft" },
-  { step: "handoff", label: "Went to Google" },
-];
+const STAGES = ["scan", "rating_selected", "draft_viewed", "handoff"] as const;
 
 const VB_W = 400;
 const VB_H = 72;
@@ -46,8 +45,9 @@ export function JourneyCard({
   /** "All steps" target; null hides it (the sales demo's preview has nowhere to go). */
   linkHref?: string | null;
 }) {
+  const t = useStrings(funnelText);
   const count = (step: string) => funnel.steps.find((s) => s.step === step)?.count ?? 0;
-  const stages = STAGES.map((s) => ({ ...s, count: count(s.step) }));
+  const stages = STAGES.map((step) => ({ step, label: t.stages[step], count: count(step) }));
   const scans = stages[0].count;
   const shares = stages.map((s) => (scans > 0 ? Math.min(1, s.count / scans) : 0));
   const told = funnel.self_reported;
@@ -56,15 +56,15 @@ export function JourneyCard({
     <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-xl text-ink">From scan to Google</h2>
-          <p className="text-sm text-text-2 mt-0.5">How far customers got, last {days} days</p>
+          <h2 className="font-display text-xl text-ink">{t.journeyTitle}</h2>
+          <p className="text-sm text-text-2 mt-0.5">{t.journeySub(days)}</p>
         </div>
         {linkHref && (
           <Link
             href={linkHref}
             className="shrink-0 inline-flex items-center min-h-[44px] -my-2.5 text-sm font-semibold text-accent-hover hover:underline underline-offset-2"
           >
-            All steps<span aria-hidden>&nbsp;→</span>
+            {t.allSteps}<span aria-hidden>&nbsp;→</span>
           </Link>
         )}
       </div>
@@ -75,7 +75,7 @@ export function JourneyCard({
             <p className="font-display text-2xl sm:text-3xl leading-none text-ink">{s.count.toLocaleString("en-IN")}</p>
             <p className="text-xs sm:text-sm font-semibold text-ink mt-1.5 leading-tight">{s.label}</p>
             <p className="text-xs text-text-2 mt-0.5 tabular-nums">
-              {i === 0 ? "everyone" : scans > 0 ? `${Math.round(shares[i] * 100)}% of scans` : "no scans yet"}
+              {i === 0 ? t.everyone : scans > 0 ? t.ofScans(Math.round(shares[i] * 100)) : t.noScansYet}
             </p>
           </li>
         ))}
@@ -97,12 +97,15 @@ export function JourneyCard({
       </div>
 
       <p className="mt-auto pt-3 border-t border-line text-xs text-text-2 leading-relaxed">
-        Counting stops when a customer leaves for Google; what they do on Google&rsquo;s page can&rsquo;t be measured.
+        {t.journeyNote}
         {told && told.came_back > 0 && (
           <>
             {" "}
-            <span className="font-semibold text-ink tabular-nums">{told.said_posted}</span> of the{" "}
-            <span className="tabular-nums">{told.came_back}</span> who came back told us they posted.
+            <span className="font-semibold text-ink tabular-nums">{told.said_posted}</span>
+            {t.toldA}{" "}
+            <span className="tabular-nums">{told.came_back}</span>
+            {t.toldB}
+
           </>
         )}
       </p>

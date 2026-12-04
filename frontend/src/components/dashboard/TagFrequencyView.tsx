@@ -1,18 +1,23 @@
+"use client";
+
 import type { TagFrequency } from "@/lib/dashboard/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { ratingText } from "@/lib/i18n/owner/dashboard";
 
 export function TagFrequencyView({ data }: { data: TagFrequency }) {
+  const t = useStrings(ratingText);
   const max = Math.max(...data.tags.map((t) => t.count), 1);
 
   return (
     <div className="v2-sheet border border-line p-4 sm:p-6 flex flex-col justify-between">
       <div>
         <div className="flex items-start justify-between gap-3 mb-4">
-          <h2 className="font-display text-xl text-ink">Customer compliments</h2>
-          <span className="text-[11px] font-semibold tracking-wider text-text-2 uppercase shrink-0 mt-1.5">Top tags</span>
+          <h2 className="font-display text-xl text-ink">{t.compliments}</h2>
+          <span className="text-[11px] font-semibold tracking-wider text-text-2 uppercase shrink-0 mt-1.5">{t.topTags}</span>
         </div>
 
         {data.tags.length === 0 ? (
-          <p className="text-sm text-text-2 py-6 text-center">No customer tags recorded yet.</p>
+          <p className="text-sm text-text-2 py-6 text-center">{t.noTags}</p>
         ) : (
           <div className="flex flex-col gap-2.5">
             {data.tags.map((tag) => {
@@ -39,7 +44,8 @@ export function TagFrequencyView({ data }: { data: TagFrequency }) {
       </div>
 
       <p className="mt-5 pt-4 border-t border-line text-xs text-text-2">
-        Aggregated from all completed customer review sessions.
+        {t.tagsNote}
+
       </p>
     </div>
   );

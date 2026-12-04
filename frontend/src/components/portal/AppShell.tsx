@@ -6,17 +6,27 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/hub/Icons";
 import { OutletStatePill } from "@/components/ui";
-import { Logo } from "@/components/ui/Logo";
+import { Logo, LogoMark } from "@/components/ui/Logo";
 import { logout } from "@/lib/dashboard/api";
+import { common, navText } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { useCaptureInstallPrompt } from "@/lib/installPrompt";
+import { LanguageToggle } from "./LanguageSwitch";
 import { useOwner } from "./OwnerContext";
-import { isActive, MOBILE_PRIMARY, NAV } from "./nav";
+import { isActive, MOBILE_PRIMARY, NAV, type NavItem } from "./nav";
+
+const MORE_TAB: NavItem = { href: "/app/more", label: "More", icon: "more", group: "Account", note: "" };
 
 const GROUPS = ["Daily", "Setup", "Grow", "Account"] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { outlet } = useOwner();
+  const { outlet, unread } = useOwner();
+  useCaptureInstallPrompt();
+  const nt = useStrings(navText);
+  const t = useStrings(common);
+  const label = (n: NavItem) => nt[n.href as keyof typeof nt] as { label: string; tab?: string } | undefined;
   const current = NAV.find((n) => isActive(pathname, n.href));
   const moreActive = pathname.startsWith("/app/more") || NAV.some((n) => !MOBILE_PRIMARY.includes(n.href) && isActive(pathname, n.href));
 
@@ -28,23 +38,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-bg lg:flex">
       {/* React 19 hoists this into <head>; it also gives the route announcer something useful to read. */}
-      <title>{current ? `${current.label} — Revyu` : "Dashboard — Revyu"}</title>
+      <title>{`${current ? (label(current)?.label ?? current.label) : nt.dashboardTitle} — Revyu`}</title>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-sheet focus:text-ink focus:px-4 focus:py-2 focus:rounded-[var(--r-control)] focus:shadow-lg"
       >
-        Skip to content
+        {nt.skipToContent}
       </a>
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-sheet border-r border-line sticky top-0 h-screen">
-        <Link href="/app" aria-label="Revyu dashboard" className="px-5 h-16 flex items-center text-ink">
+        <Link href="/app" aria-label={nt.homeLink} className="px-5 h-16 flex items-center text-ink">
           <Logo className="text-xl" markClassName="w-6 h-6" />
         </Link>
-        <nav aria-label="Main" className="flex-1 px-3 py-2 flex flex-col gap-4 overflow-y-auto">
+        <nav aria-label={nt.mainNav} className="flex-1 px-3 py-2 flex flex-col gap-4 overflow-y-auto">
           {GROUPS.map((group) => (
             <div key={group} className="flex flex-col gap-1">
-              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-text-muted">{group}</p>
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-text-muted">{nt.groups[group]}</p>
               {NAV.filter((n) => n.group === group).map((n) => {
                 const active = isActive(pathname, n.href);
                 return (
@@ -57,7 +67,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                     }`}
                   >
                     <Icon name={n.icon} className="w-5 h-5 shrink-0" />
-                    {n.label}
+                    <span className="flex-1">{label(n)?.label ?? n.label}</span>
+                    {n.href === "/app/feedback" && unread ? (
+                      <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-alert text-white text-xs leading-[22px] text-center tabular-nums">
+                        {unread}
+                        <span className="sr-only"> {nt.waiting(unread)}</span>
+                      </span>
+                    ) : null}
                   </Link>
                 );
               })}
@@ -69,13 +85,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             href="mailto:support@revyu.co.in"
             className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle"
           >
-            Help
+            {t.help}
           </a>
           <button
             onClick={handleLogout}
             className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle text-left cursor-pointer"
           >
-            Log out
+            {t.logOut}
           </button>
         </div>
       </aside>
@@ -84,14 +100,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 bg-sheet/90 backdrop-blur-xl border-b border-line">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <Link href="/app" aria-label="Revyu dashboard" className="lg:hidden text-ink shrink-0">
-                <Logo className="text-lg" markClassName="w-6 h-6" />
+              {/* Just the mark on a phone: the shop's name and the language switch need the room. */}
+              <Link href="/app" aria-label={nt.homeLink} className="lg:hidden text-ink shrink-0 w-9 h-9 -ml-1.5 flex items-center justify-center">
+                <LogoMark className="w-6 h-6" />
               </Link>
-              <span aria-hidden className="lg:hidden text-line-strong">/</span>
               <span className="text-sm font-semibold text-ink truncate">{outlet.business_name}</span>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <OutletStatePill state={outlet.state} />
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* On a phone the plan state is in the Overview banner and on the More page. */}
+              <span className="hidden sm:inline-flex">
+                <OutletStatePill state={outlet.state} />
+              </span>
+              <LanguageToggle />
             </div>
           </div>
         </header>
@@ -101,37 +121,42 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile bottom tab bar */}
+      {/* Mobile bottom tab bar: frosted, with a pill behind the current tab and an unread badge on Feedback. */}
       <nav
-        aria-label="Main"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-sheet border-t border-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]"
+        aria-label={nt.mainNav}
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-sheet/90 backdrop-blur-xl border-t border-line shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.18)] grid grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)]"
       >
-        {NAV.filter((n) => MOBILE_PRIMARY.includes(n.href)).map((n) => {
-          const active = isActive(pathname, n.href);
+        {[...NAV.filter((n) => MOBILE_PRIMARY.includes(n.href)), MORE_TAB].map((n) => {
+          const active = n === MORE_TAB ? moreActive : isActive(pathname, n.href);
+          const badge = n.href === "/app/feedback" && unread ? unread : 0;
           return (
             <Link
               key={n.href}
               href={n.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold ${
+              className={`group flex flex-col items-center justify-center gap-1 min-h-[60px] text-[11px] font-semibold transition-colors active:scale-95 motion-reduce:active:scale-100 ${
                 active ? "text-accent-hover" : "text-text-2"
               }`}
             >
-              <Icon name={n.icon} className="w-5 h-5" />
-              {n.tabLabel ?? n.label}
+              <span
+                className={`relative flex items-center justify-center w-14 h-8 rounded-full transition-colors ${
+                  active ? "bg-accent-50" : "group-active:bg-paper-subtle"
+                }`}
+              >
+                <Icon name={n.icon} className="w-[22px] h-[22px]" />
+                {badge > 0 && (
+                  <span className="absolute top-0 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-alert text-white text-[10px] leading-[18px] text-center tabular-nums ring-2 ring-sheet">
+                    {badge > 9 ? "9+" : badge}
+                  </span>
+                )}
+              </span>
+              <span>
+                {label(n)?.tab ?? label(n)?.label ?? n.tabLabel ?? n.label}
+                {badge > 0 && <span className="sr-only">, {nt.waiting(badge)}</span>}
+              </span>
             </Link>
           );
         })}
-        <Link
-          href="/app/more"
-          aria-current={moreActive ? "page" : undefined}
-          className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold ${
-            moreActive ? "text-accent-hover" : "text-text-2"
-          }`}
-        >
-          <Icon name="more" className="w-5 h-5" />
-          More
-        </Link>
       </nav>
     </div>
   );

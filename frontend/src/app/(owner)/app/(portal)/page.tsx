@@ -9,33 +9,43 @@ import { JourneyCard } from "@/components/dashboard/JourneyCard";
 import { PerformanceCard } from "@/components/dashboard/PerformanceCard";
 import { QrStandeeCard } from "@/components/dashboard/QrStandeeCard";
 import { RatingCard } from "@/components/dashboard/RatingCard";
+import { WeeklyCard } from "@/components/dashboard/WeeklyCard";
 import { Icon } from "@/components/hub/Icons";
+import { InstallAppCard } from "@/components/portal/InstallApp";
+import { PullToRefresh } from "@/components/portal/PullToRefresh";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { Button, ErrorState, Skeleton, StatTile } from "@/components/ui";
-import { getHome, isDashboardLocked, type Overview, type PeriodTotals, type TrendRange } from "@/lib/dashboard/api";
+import { getCompetitors, getHome, isDashboardLocked, type Overview, type PeriodTotals, type TrendRange } from "@/lib/dashboard/api";
 import { formatMoney } from "@/lib/format";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { overviewText } from "@/lib/i18n/owner/dashboard";
 import { useAsync } from "@/lib/useAsync";
 
-const RANGES: { value: TrendRange; label: string; days: number }[] = [
-  { value: "7d", label: "7 days", days: 7 },
-  { value: "30d", label: "30 days", days: 30 },
+type OverviewText = (typeof overviewText)["en"];
+
+const RANGES: { value: TrendRange; label: (t: OverviewText) => string; days: number }[] = [
+  { value: "7d", label: (t) => t.days7, days: 7 },
+  { value: "30d", label: (t) => t.days30, days: 30 },
 ];
 
-function greeting(): string {
+function greeting(): "goodMorning" | "goodAfternoon" | "goodEvening" {
   const hour = new Date().getHours();
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  return hour < 12 ? "goodMorning" : hour < 17 ? "goodAfternoon" : "goodEvening";
 }
 
 const GRID = "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5";
 
 export default function OverviewPage() {
-  const { outlet, billing } = useOwner();
+  const { outlet, billing, refresh } = useOwner();
+  const t = useStrings(overviewText);
   const locked = isDashboardLocked(outlet.state);
   const [range, setRange] = useState<TrendRange>("30d");
   const [hello] = useState(greeting);
   // One request for the whole page; while locked it carries the all-time counts and nothing else.
   const home = useAsync(() => getHome(outlet.outlet_id, range), [outlet.outlet_id, range]);
   const data = home.data;
+  // The weekly comparison is a nicety: it never blocks or breaks the page, it just doesn't show.
+  const weekly = useAsync(() => (locked ? Promise.resolve(null) : getCompetitors()), [outlet.outlet_id, locked]);
   const overview = data?.overview ?? null;
   const firstRun = !locked && overview?.scans === 0;
   const days = RANGES.find((r) => r.value === (data?.range ?? range))!.days;
@@ -44,19 +54,26 @@ export default function OverviewPage() {
 
   return (
     <>
+      <PullToRefresh
+        onRefresh={async () => {
+          home.reload();
+          weekly.reload();
+          await refresh(); // trial days, lock state and the unread badge
+        }}
+      />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">{hello}</h1>
+          <h1 className="font-display text-2xl sm:text-3xl text-ink">{t[hello]}</h1>
           <p className="text-sm text-text-2 mt-1">
             {locked
-              ? "Your numbers are waiting for you."
+              ? t.lockedSub
               : firstRun
-                ? "Let’s get your QR code in front of customers."
-                : `Here’s how ${outlet.business_name} is doing.`}
+                ? t.firstRunSub
+                : t.doingSub(outlet.business_name)}
           </p>
         </div>
         {!locked && !firstRun && data?.trend && (
-          <div role="group" aria-label="Period" className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start sm:self-auto">
+          <div role="group" aria-label={t.period} className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start sm:self-auto">
             {RANGES.map((r) => (
               <button
                 key={r.value}
@@ -67,7 +84,7 @@ export default function OverviewPage() {
                   range === r.value ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2 hover:text-ink"
                 }`}
               >
-                {r.label}
+                {r.label(t)}
               </button>
             ))}
           </div>
@@ -88,18 +105,18 @@ export default function OverviewPage() {
       )}
 
       {home.error && !data ? (
-        <ErrorState message="We couldn't load your numbers." onRetry={home.reload} />
+        <ErrorState message={t.loadError} onRetry={home.reload} />
       ) : !data || !overview ? (
-        <div className={GRID} role="status" aria-busy="true" aria-label="Loading your numbers">
+        <div className={GRID} role="status" aria-busy="true" aria-label={t.loadingAria}>
           <Skeleton className="h-[26rem] md:col-span-2" />
           <Skeleton className="h-64 xl:h-[26rem]" />
         </div>
       ) : locked || !data.trend ? (
         <div className="blur-sm select-none pointer-events-none" aria-hidden>
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
-            <StatTile label="Total scans" value={overview.scans} note="QR opened" />
-            <StatTile label="Drafts copied" value={overview.completed_flows} note="Ready to post" />
-            <StatTile label="Conversion" value={`${(overview.conversion_rate * 100).toFixed(1)}%`} note="Scan to draft" highlight />
+            <StatTile label={t.totalScans} value={overview.scans} note={t.qrOpened} />
+            <StatTile label={t.draftsCopied} value={overview.completed_flows} note={t.readyToPost} />
+            <StatTile label={t.conversion} value={`${(overview.conversion_rate * 100).toFixed(1)}%`} note={t.scanToDraft} highlight />
           </div>
         </div>
       ) : (
@@ -108,7 +125,7 @@ export default function OverviewPage() {
           aria-busy={home.loading}
           className={`flex flex-col gap-4 sm:gap-5 transition-opacity ${home.loading ? "opacity-60" : ""}`}
         >
-          {home.error ? <ErrorState message="We couldn't refresh your numbers." onRetry={home.reload} /> : null}
+          {home.error ? <ErrorState message={t.refreshError} onRetry={home.reload} /> : null}
 
           {data.open_feedback && overview.unresolved_count > 0 && (
             <FeedbackPeek items={data.open_feedback} openCount={overview.unresolved_count} />
@@ -128,6 +145,7 @@ export default function OverviewPage() {
             </div>
           ) : (
             <>
+              {weekly.data && <WeeklyCard view={weekly.data} days={data.trend.days} />}
               <div className={GRID}>
                 <div className="md:col-span-2 grid min-w-0">
                   <PerformanceCard trend={data.trend} overview={overview} />
@@ -151,6 +169,8 @@ export default function OverviewPage() {
           )}
         </div>
       )}
+
+      <InstallAppCard />
     </>
   );
 }
@@ -183,6 +203,7 @@ function TrialRing({ left, total }: { left: number; total: number }) {
 /** Trial countdown / payment-failed strip. The locked state gets its own full card below. */
 function StateBanner({ overview, price }: { overview: Overview | null; price: string | null }) {
   const { outlet, billing } = useOwner();
+  const t = useStrings(overviewText);
   if (!billing) return null;
 
   if (outlet.state === "trial" && billing.trial_days_left !== null) {
@@ -193,25 +214,25 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
           <TrialRing left={left} total={billing.trial_days_total} />
           <div className="min-w-0">
             <p className="font-semibold text-ink">
-              {left} {left === 1 ? "day" : "days"} left in your free trial
+              {t.trialDaysLeft(left)}
             </p>
             <p className="text-sm text-text-2 mt-0.5 leading-snug">
               {overview && overview.scans > 0 && (
                 <>
-                  So far: <span className="font-semibold text-ink tabular-nums">{overview.scans.toLocaleString("en-IN")}</span>{" "}
-                  {overview.scans === 1 ? "scan" : "scans"} and{" "}
+                  {t.soFar} <span className="font-semibold text-ink tabular-nums">{overview.scans.toLocaleString("en-IN")}</span>{" "}
+                  {t.scansWord(overview.scans)} {t.and}{" "}
                   <span className="font-semibold text-ink tabular-nums">{overview.completed_flows.toLocaleString("en-IN")}</span>{" "}
-                  {overview.completed_flows === 1 ? "draft" : "drafts"} copied.{" "}
+                  {t.draftsCopiedWord(overview.completed_flows)}{" "}
                 </>
               )}
-              Then 10 review credits, then collection pauses. Your QR code never changes.
+              {t.trialThen}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          {price && <p className="order-2 sm:order-1 text-xs text-text-2 tabular-nums">{price}/month</p>}
+          {price && <p className="order-2 sm:order-1 text-xs text-text-2 tabular-nums">{t.perMonth(price)}</p>}
           <Button href="/app/billing" variant={left <= 3 ? "primary" : "secondary"} className="order-1 sm:order-2 flex-1 sm:flex-none">
-            Choose a plan
+            {t.choosePlan}
           </Button>
         </div>
       </section>
@@ -222,11 +243,11 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
     return (
       <div role="alert" className="rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
         <div>
-          <p className="font-semibold text-alert">Your last payment didn&rsquo;t go through</p>
-          <p className="text-sm text-text-2">Update your payment method within 7 days to keep collecting reviews.</p>
+          <p className="font-semibold text-alert">{t.pastDueTitle}</p>
+          <p className="text-sm text-text-2">{t.pastDueBody}</p>
         </div>
         <Button href="/app/billing" variant="danger" className="shrink-0">
-          Fix payment
+          {t.fixPayment}
         </Button>
       </div>
     );
@@ -249,33 +270,34 @@ function UnlockCard({
   suspended: boolean;
   price: string | null;
 }) {
+  const t = useStrings(overviewText);
   return (
     <section className="v2-card-elevated border border-accent/20 p-5 sm:p-7 text-center">
       <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">
-        {suspended ? "Collection paused" : "Dashboard locked"}
+        {suspended ? t.collectionPaused : t.dashboardLocked}
       </p>
       <h2 className="font-display text-2xl sm:text-3xl text-ink mt-2">
         {scans === null
-          ? `${completed} completed ${completed === 1 ? "review is" : "reviews are"} waiting for you`
-          : `${scans} ${scans === 1 ? "scan" : "scans"} and ${completed} completed ${completed === 1 ? "review" : "reviews"} are waiting for you`}
+          ? t.reviewsWaiting(completed)
+          : t.scansAndReviewsWaiting(scans, completed)}
       </h2>
       {feedbackCount > 0 && (
         <p className="mt-1 font-semibold text-ink">
-          Plus {feedbackCount} private {feedbackCount === 1 ? "message" : "messages"} from customers
+          {t.plusMessages(feedbackCount)}
         </p>
       )}
       <p className="text-text-2 mt-2 max-w-lg mx-auto">
         {suspended
-          ? "Your QR now shows a neutral page. Pay to switch review collection back on, with the same QR code."
+          ? t.suspendedBody
           : creditsLeft !== null
-            ? `Your QR keeps collecting for ${creditsLeft} more ${creditsLeft === 1 ? "review" : "reviews"}. Unlock now to see every number and keep collecting.`
-            : "Your QR keeps collecting. Unlock to see every number."}
+            ? t.creditsBody(creditsLeft)
+            : t.keepsCollecting}
       </p>
       <div className="mt-5 flex flex-col items-center gap-2">
         <Button href="/app/billing" className="w-full sm:w-auto sm:min-w-[260px] bg-warning hover:bg-[#92400e] shadow-none">
-          {price ? `Unlock for ${price}/month` : "Unlock"}
+          {price ? t.unlockFor(price) : t.unlock}
         </Button>
-        <p className="text-xs text-text-2">Pay with UPI AutoPay · cancel anytime · same QR code</p>
+        <p className="text-xs text-text-2">{t.unlockFine}</p>
       </div>
     </section>
   );
@@ -283,22 +305,24 @@ function UnlockCard({
 
 /** One suggestion, chosen from the period on screen. Hidden while private feedback is waiting: that comes first. */
 function Tip({ totals, days }: { totals: PeriodTotals; days: number }) {
+  const t = useStrings(overviewText);
   let title: string;
   let body: string;
   let cta: { href: string; label: string };
 
   if (totals.scans === 0) {
-    title = `No scans in the last ${days} days`;
-    body = "Move your QR to where people pay or wait. The payment counter and the receipt footer get the most scans.";
-    cta = { href: "/app/qr", label: "Get print files" };
+    title = t.tipNoScansTitle(days);
+    body = t.tipNoScansBody;
+    cta = { href: "/app/qr", label: t.tipGetPrintFiles };
   } else if (totals.scans >= 20 && totals.conversion_rate < 0.1) {
-    title = "People scan but few finish";
-    body = "Short, specific compliments are easiest to tap. See which tags customers actually choose.";
-    cta = { href: "/app/insights", label: "See insights" };
+    title = t.tipLowConvTitle;
+    body = t.tipLowConvBody;
+    cta = { href: "/app/insights", label: t.tipSeeInsights };
   } else {
-    title = "You’re on track. Keep the QR visible.";
-    body = "Invite another business owner and get 70% off your next bill when they subscribe.";
-    cta = { href: "/app/referrals", label: "Refer & save" };
+    title = t.tipOnTrackTitle;
+    body = t.tipOnTrackBody;
+    cta = { href: "/app/referrals", label: t.tipReferSave };
+
   }
 
   return (

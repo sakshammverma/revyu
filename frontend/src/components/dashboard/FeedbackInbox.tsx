@@ -2,34 +2,64 @@
 
 import { useState } from "react";
 
+import { Icon } from "@/components/hub/Icons";
+import { useOwner } from "@/components/portal/OwnerContext";
 import { Card, EmptyState, useToast } from "@/components/ui";
 import { resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
+import { common } from "@/lib/i18n/owner/common";
+import { useOwnerLang, type OwnerLang } from "@/lib/i18n/owner/core";
+import { feedbackText } from "@/lib/i18n/owner/dashboard";
 
 type Filter = "open" | "resolved" | "all";
 
 /** Messages per screenful: a long backlog loads in steps instead of one very long page. */
 const PAGE = 20;
 
-export function ageLabel(iso: string, now: number): string {
+export function ageLabel(iso: string, now: number, lang: OwnerLang): string {
+  const c = common[lang];
   const hours = (now - new Date(iso).getTime()) / 3_600_000;
-  if (hours < 1) return "Just now";
-  if (hours < 24) return `${Math.floor(hours)}h ago`;
+  if (hours < 1) return c.justNow;
+  if (hours < 24) return c.hoursAgo(Math.floor(hours));
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return c.daysAgo(days);
 }
 
-/** Tel/WhatsApp quick-actions when the customer left something diallable. */
-export function contactActions(contact: string) {
+/**
+ * The opening line of a reply, so the owner only types the rest. Neutral on purpose:
+ * it thanks and opens a conversation, and never offers anything (CR-2).
+ */
+export function replyOpener(businessName: string, lang: OwnerLang): string {
+  return feedbackText[lang].replyOpener(businessName);
+}
+
+export type ContactKind = "call" | "whatsapp" | "email";
+
+/**
+ * Call / WhatsApp / Email quick-actions when the customer left a way to reach them.
+ * `kind` is stable (icon lookup, React key); `label` is in the owner's language.
+ */
+export function contactActions(
+  contact: string,
+  lang: OwnerLang,
+  businessName?: string,
+): { href: string; kind: ContactKind; label: string }[] {
+  const t = feedbackText[lang];
   const digits = contact.replace(/[^\d+]/g, "");
   const isPhone = digits.replace(/\D/g, "").length >= 8 && !contact.includes("@");
+  const opener = businessName ? replyOpener(businessName, lang) : "";
   if (isPhone) {
     const wa = digits.replace(/^\+/, "");
     return [
-      { href: `tel:${digits}`, label: "Call" },
-      { href: `https://wa.me/${wa}`, label: "WhatsApp" },
+      { href: `tel:${digits}`, kind: "call", label: t.call },
+      { href: `https://wa.me/${wa}${opener ? `?text=${encodeURIComponent(opener)}` : ""}`, kind: "whatsapp", label: t.whatsapp },
     ];
   }
-  if (contact.includes("@")) return [{ href: `mailto:${contact}`, label: "Email" }];
+  if (contact.includes("@")) {
+    const q = businessName
+      ? `?subject=${encodeURIComponent(t.emailSubject(businessName))}&body=${encodeURIComponent(opener)}`
+      : "";
+    return [{ href: `mailto:${contact}${q}`, kind: "email", label: t.email }];
+  }
   return [];
 }
 
@@ -39,17 +69,22 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
   const [limit, setLimit] = useState(PAGE);
   const { toast } = useToast();
   const [now] = useState(() => Date.now());
+  const { outlet, adjustUnread } = useOwner();
+  const lang = useOwnerLang();
+  const t = feedbackText[lang];
 
   async function setResolved(id: string, resolved: boolean, offerUndo = true) {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, resolved } : i)));
+    adjustUnread(resolved ? -1 : 1);
     try {
       await resolveFeedback(id, resolved);
-      toast(resolved ? "Marked as resolved" : "Reopened", {
-        ...(offerUndo && { actionLabel: "Undo", onAction: () => setResolved(id, !resolved, false) }),
+      toast(resolved ? t.markedResolved : t.reopened, {
+        ...(offerUndo && { actionLabel: common[lang].undo, onAction: () => setResolved(id, !resolved, false) }),
       });
     } catch {
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, resolved: !resolved } : i)));
-      toast("Couldn't save that change. Please try again.", { tone: "error" });
+      adjustUnread(resolved ? 1 : -1);
+      toast(t.couldntSave, { tone: "error" });
     }
   }
 
@@ -57,11 +92,13 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
   const shown = items.filter((i) => (filter === "all" ? true : filter === "open" ? !i.resolved : i.resolved));
 
   return (
-    <Card
-      title="Private customer feedback"
-      description="Messages customers sent only to you, at any rating."
-      action={
-        <div role="group" aria-label="Filter feedback" className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 shrink-0">
+    <Card>
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-4 border-b border-line">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl text-ink">{t.inboxTitle}</h2>
+          <p className="text-sm text-text-2 mt-0.5">{t.inboxSub}</p>
+        </div>
+        <div role="group" aria-label={t.filterAria} className="flex sm:inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 shrink-0 w-full sm:w-auto">
           {(["open", "resolved", "all"] as Filter[]).map((f) => (
             <button
               key={f}
@@ -70,81 +107,87 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
                 setFilter(f);
                 setLimit(PAGE);
               }}
-              className={`px-3 min-h-[36px] rounded-md text-xs font-semibold capitalize cursor-pointer ${
-                filter === f ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2"
+              className={`flex-1 sm:flex-none px-3.5 min-h-[40px] rounded-md text-sm font-semibold capitalize cursor-pointer transition-colors ${
+                filter === f ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2 hover:text-ink"
               }`}
             >
-              {f}
-              {f === "open" && openCount > 0 && <span className="ml-1.5 text-accent-hover tabular-nums">{openCount}</span>}
+              {t.filters[f]}
+              {f === "open" && openCount > 0 && (
+                <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-accent text-white text-[11px] tabular-nums">
+                  {openCount}
+                </span>
+              )}
             </button>
           ))}
         </div>
-      }
-    >
+      </header>
       {shown.length === 0 ? (
         <EmptyState
           icon={filter === "open" && items.length > 0 ? "🎉" : "💬"}
           title={
             filter === "open" && items.length > 0
-              ? "Inbox zero. Every message is resolved."
+              ? t.inboxZero
               : items.length === 0
-                ? "No private feedback yet"
-                : "Nothing here"
+                ? t.noFeedbackYet
+                : t.nothingHere
           }
           body={
             items.length === 0
-              ? "When a customer sends you a private message, it appears here and we email you straight away."
+              ? t.emptyBody
               : undefined
           }
         />
       ) : (
         <>
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-3">
           {shown.slice(0, limit).map((item) => {
-            const actions = item.contact ? contactActions(item.contact) : [];
+            const actions = item.contact ? contactActions(item.contact, lang, outlet.business_name) : [];
             const stale = !item.resolved && now - new Date(item.created_at).getTime() > 48 * 3_600_000;
             return (
               <li
                 key={item.id}
-                className={`px-4 py-3 sm:px-5 rounded-xl border transition-colors flex gap-3 ${
+                className={`p-4 sm:px-5 rounded-xl border transition-colors ${
                   item.resolved ? "bg-paper-subtle/50 border-line" : "bg-sheet border-line shadow-v2-rest"
                 }`}
               >
-                <span className="self-start mt-0.5 shrink-0 min-w-[2.5rem] text-center px-1.5 py-0.5 rounded-md bg-warning-50 border border-warning/25 text-warning tabular-nums text-xs font-bold">
-                  {item.rating ? (
-                    `${item.rating}★`
-                  ) : (
-                    <>
-                      <span aria-hidden>–</span>
-                      <span className="sr-only">No rating</span>
-                    </>
+                <div className="flex items-center gap-2 text-xs text-text-2">
+                  <RatingChip rating={item.rating} noRatingLabel={t.noRating} />
+
+                  <span className="tabular-nums">{ageLabel(item.created_at, now, lang)}</span>
+                  {stale && (
+                    <span className="px-2 py-0.5 rounded-full bg-alert-50 text-alert font-semibold">{t.waiting2Days}</span>
                   )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={`text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words ${item.resolved ? "text-text-2" : "text-ink"}`}>
-                    {item.message}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-text-2">
-                    <span className={`tabular-nums ${stale ? "text-alert font-semibold" : ""}`}>
-                      {ageLabel(item.created_at, now)}
-                      {stale && " · waiting 2+ days"}
+                  {item.resolved && (
+                    <span className="ml-auto inline-flex items-center gap-1 text-success-strong font-semibold">
+                      <Icon name="check" className="w-3.5 h-3.5" />
+                      {t.resolved}
                     </span>
-                    {item.contact && <span className="break-all">{item.contact}</span>}
-                    {actions.map((a) => (
-                      <a
-                        key={a.label}
-                        href={a.href}
-                        target={a.href.startsWith("http") ? "_blank" : undefined}
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center min-h-[36px] px-3 rounded-lg bg-accent-50 text-accent-hover text-xs font-semibold hover:bg-accent/15"
-                      >
-                        {a.label}
-                      </a>
-                    ))}
-                    <ResolveButton resolved={item.resolved} onClick={() => setResolved(item.id, !item.resolved)} className="ml-auto sm:hidden" />
-                  </div>
+                  )}
                 </div>
-                <ResolveButton resolved={item.resolved} onClick={() => setResolved(item.id, !item.resolved)} className="hidden sm:inline-flex self-center" />
+                <p className={`mt-2 text-[15px] leading-relaxed whitespace-pre-wrap break-words ${item.resolved ? "text-text-2" : "text-ink"}`}>
+                  {item.message}
+                </p>
+                {item.contact && <p className="mt-1.5 text-sm text-text-2 break-all">{item.contact}</p>}
+                <div className={`${ACTION_ROW} mt-3`}>
+                  {actions.map((a) => (
+                    <a
+                      key={a.kind}
+                      href={a.href}
+                      target={a.href.startsWith("http") ? "_blank" : undefined}
+                      rel="noopener noreferrer"
+                      className={`${ACTION} bg-accent-50 text-accent-hover hover:bg-accent/15`}
+                    >
+                      <Icon name={ACTION_ICON[a.kind]} className="w-4 h-4" />
+                      {a.label}
+                    </a>
+                  ))}
+                  <ResolveButton
+                    resolved={item.resolved}
+                    onClick={() => setResolved(item.id, !item.resolved)}
+                    className={resolveSpan(actions.length)}
+                    labels={t}
+                  />
+                </div>
               </li>
             );
           })}
@@ -155,8 +198,8 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
             onClick={() => setLimit((n) => n + PAGE)}
             className="mt-3 w-full min-h-[44px] rounded-xl border border-dashed border-line-strong text-sm font-semibold text-ink hover:bg-paper-subtle cursor-pointer"
           >
-            Show {Math.min(PAGE, shown.length - limit)} more
-            <span className="text-text-2 font-normal"> · {shown.length - limit} not shown</span>
+            {t.showMore(Math.min(PAGE, shown.length - limit))}
+            <span className="text-text-2 font-normal">{t.notShown(shown.length - limit)}</span>
           </button>
         )}
         </>
@@ -165,15 +208,56 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
   );
 }
 
-/** One per row; on a phone it sits at the end of the meta line, wider screens give it its own column. */
-function ResolveButton({ resolved, onClick, className }: { resolved: boolean; onClick: () => void; className: string }) {
+/** Two thumb-sized columns on a phone (Call + WhatsApp, then "Mark resolved" across); one compact row on wider screens. */
+export const ACTION_ROW = "grid grid-cols-2 gap-2 sm:flex";
+/** "Mark resolved" fills the row when it would otherwise sit alone in one column. */
+export const resolveSpan = (contactActions: number) => (contactActions % 2 === 0 ? "col-span-2" : "");
+
+/** Equal-width and thumb-sized on a phone; compact on wider screens. */
+export const ACTION =
+  "flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 rounded-[var(--r-control)] text-sm font-semibold whitespace-nowrap transition-[color,background-color,transform] active:scale-[0.97] motion-reduce:active:scale-100";
+
+export const ACTION_ICON: Record<ContactKind, string> = { call: "phone", whatsapp: "whatsapp", email: "mail" };
+
+function RatingChip({ rating, noRatingLabel }: { rating: number | null; noRatingLabel: string }) {
+  const low = rating !== null && rating <= 2;
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-md border tabular-nums text-xs font-bold ${
+        low ? "bg-alert-50 border-alert/25 text-alert" : "bg-warning-50 border-warning/25 text-warning"
+      }`}
+    >
+      {rating ? (
+        `${rating}★`
+      ) : (
+        <>
+          <span aria-hidden>–</span>
+          <span className="sr-only">{noRatingLabel}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function ResolveButton({
+  resolved,
+  onClick,
+  className = "",
+  labels,
+}: {
+  resolved: boolean;
+  onClick: () => void;
+  className?: string;
+  labels: { reopen: string; markResolved: string };
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 items-center min-h-[36px] text-xs font-semibold px-3 rounded-lg border border-line-strong bg-sheet text-text-2 hover:bg-paper-subtle hover:text-ink cursor-pointer ${className}`}
+      className={`${ACTION} ${className} sm:ml-auto border border-line-strong bg-sheet text-ink hover:bg-paper-subtle cursor-pointer`}
     >
-      {resolved ? "Reopen" : "Mark resolved"}
+      {!resolved && <Icon name="check" className="w-4 h-4" />}
+      {resolved ? labels.reopen : labels.markResolved}
     </button>
   );
 }

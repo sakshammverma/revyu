@@ -7,6 +7,9 @@ import { useState } from "react";
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { Btn, TextArea, TextInput } from "@/components/ui/kit";
 import { HubApiError, growthApi } from "@/lib/hub/api";
+import { growText } from "@/lib/i18n/owner/account";
+import { common } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
 import { useAsync } from "@/lib/useAsync";
 
 export default function ServiceDetailPage() {
@@ -18,6 +21,8 @@ export default function ServiceDetailPage() {
   const [brief, setBrief] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useStrings(growText);
+  const c = useStrings(common);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,20 +38,20 @@ export default function ServiceDetailPage() {
         router.push(err.id ? `/app/grow/requests/${err.id}` : "/app/grow");
         return;
       }
-      setError(err instanceof HubApiError ? err.message : "Couldn't send your request.");
+      setError(err instanceof HubApiError ? err.message : t.sendFailed);
       setBusy(false);
     }
   }
 
   if (!service) {
     if (services.loading) return <Skeleton className="h-64 rounded-2xl" />;
-    if (services.error) return <ErrorState message="We couldn't load this service." onRetry={services.reload} />;
-    return <p className="text-sm text-text-2">Service not found. <Link className="underline" href="/app/grow">Back</Link></p>;
+    if (services.error) return <ErrorState message={t.loadServiceError} onRetry={services.reload} />;
+    return <p className="text-sm text-text-2">{t.serviceNotFound} <Link className="underline" href="/app/grow">{c.back}</Link></p>;
   }
 
   return (
     <>
-      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">← All services</Link>
+      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">{t.allServices}</Link>
       <div>
         <h1 className="font-display text-2xl sm:text-3xl text-ink">{service.name}</h1>
         <p className="text-text-2 mt-1">{service.tagline}</p>
@@ -56,26 +61,26 @@ export default function ServiceDetailPage() {
         <div className="flex flex-col gap-4">
           {service.description_md && <Card><p className="text-sm text-ink leading-relaxed whitespace-pre-line">{service.description_md}</p></Card>}
           {service.deliverables.length > 0 && (
-            <Card title="What you get">
+            <Card title={t.whatYouGet}>
               <ul className="flex flex-col gap-2">
                 {service.deliverables.map((d) => (
                   <li key={d} className="flex gap-2.5 text-sm text-ink"><span aria-hidden className="text-success-strong font-bold">✓</span>{d}</li>
                 ))}
               </ul>
-              {service.lead_time_days && <p className="text-xs text-text-2 mt-4">Typical turnaround: about {service.lead_time_days} days after we agree the details.</p>}
+              {service.lead_time_days && <p className="text-xs text-text-2 mt-4">{t.turnaround(service.lead_time_days)}</p>}
             </Card>
           )}
         </div>
 
         <form onSubmit={submit}>
-          <Card title="Request a quote" description="No payment now. We review your request and send you a price.">
+          <Card title={t.requestQuote} description={t.requestQuoteNote}>
             <div className="flex flex-col gap-3">
               {service.questions.map((q) =>
                 q.type === "choice" ? (
                   <label key={q.key} className="text-sm font-medium text-ink flex flex-col gap-1">
                     {q.label}
                     <select required value={answers[q.key] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.key]: e.target.value })} className="rounded-lg border border-line-strong bg-white px-3 py-2.5 text-base">
-                      <option value="">Choose…</option>
+                      <option value="">{t.choose}</option>
                       {q.options?.map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
                   </label>
@@ -83,9 +88,9 @@ export default function ServiceDetailPage() {
                   <TextInput key={q.key} label={q.label} required maxLength={500} value={answers[q.key] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.key]: e.target.value })} />
                 )
               )}
-              <TextArea label="Anything else we should know?" maxLength={2000} value={brief} onChange={(e) => setBrief(e.target.value)} />
+              <TextArea label={t.anythingElse} maxLength={2000} value={brief} onChange={(e) => setBrief(e.target.value)} />
               {error && <p className="text-sm text-alert" role="alert">{error}</p>}
-              <Btn type="submit" busy={busy}>Send request</Btn>
+              <Btn type="submit" busy={busy}>{t.sendRequest}</Btn>
             </div>
           </Card>
         </form>

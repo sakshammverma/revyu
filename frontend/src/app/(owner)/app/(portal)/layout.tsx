@@ -9,6 +9,9 @@ import { SignupStatus } from "@/components/marketing/SignupStatus";
 import { Button, Skeleton, ToastProvider } from "@/components/ui";
 import { Logo } from "@/components/ui/Logo";
 import { logout } from "@/lib/dashboard/api";
+import { common } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { shellText } from "@/lib/i18n/owner/shell";
 
 async function logOut() {
   await logout().catch(() => {});
@@ -18,19 +21,22 @@ async function logOut() {
 }
 
 function LogOutButton() {
+  const t = useStrings(common);
   return (
     <button onClick={logOut} className="text-sm font-semibold text-text-2 underline underline-offset-2 min-h-[44px] cursor-pointer">
-      Log out
+      {t.logOut}
     </button>
   );
 }
 
 export default function PortalLayout({ children }: { children: ReactNode }) {
+  const t = useStrings(common);
+  const st = useStrings(shellText);
   return (
     <ToastProvider>
       <OwnerProvider
         loading={
-          <div className="min-h-screen bg-bg p-6 flex flex-col gap-4 max-w-5xl mx-auto" aria-busy="true" aria-label="Loading dashboard">
+          <div className="min-h-screen bg-bg p-6 flex flex-col gap-4 max-w-5xl mx-auto" aria-busy="true" aria-label={st.loadingDashboard}>
             <Skeleton className="h-14 w-full" />
             <Skeleton className="h-40 w-full" />
             <Skeleton className="h-64 w-full" />
@@ -39,10 +45,10 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
         failed={(retry) => (
           <main className="min-h-screen bg-bg flex items-center justify-center p-4">
             <div role="alert" className="v2-sheet border border-line p-8 text-center max-w-md w-full">
-              <p className="font-display text-xl text-ink">We couldn&rsquo;t load your dashboard</p>
-              <p className="text-sm text-text-2 mt-1">Please try again in a moment. Your QR code keeps working.</p>
+              <p className="font-display text-xl text-ink">{st.loadFailedTitle}</p>
+              <p className="text-sm text-text-2 mt-1">{st.loadFailedBody}</p>
               <Button onClick={retry} className="mt-4">
-                Try again
+                {t.tryAgain}
               </Button>
               <div className="mt-2">
                 <LogOutButton />

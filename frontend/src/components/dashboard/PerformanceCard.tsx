@@ -1,28 +1,33 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { TREND_SERIES, TrendChart } from "@/components/dashboard/TrendChart";
 import type { Overview, Trend } from "@/lib/dashboard/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { performanceText } from "@/lib/i18n/owner/dashboard";
 
 type Change = { direction: "up" | "down" | "flat"; text: string; spoken: string } | null;
+type PerfText = (typeof performanceText)["en"];
 
 /** Percent change in a count. Null when there is nothing honest to compare with. */
-function countChange(now: number, before: number | undefined): Change {
+function countChange(t: PerfText, now: number, before: number | undefined): Change {
   if (before === undefined) return null;
-  if (before === 0) return now > 0 ? { direction: "up", text: "New", spoken: "none in the period before" } : null;
+  if (before === 0) return now > 0 ? { direction: "up", text: t.newChip, spoken: t.noneBefore } : null;
   const pct = Math.round(((now - before) / before) * 100);
-  if (pct === 0) return { direction: "flat", text: "0%", spoken: "no change" };
-  return { direction: pct > 0 ? "up" : "down", text: `${Math.abs(pct)}%`, spoken: `${pct > 0 ? "up" : "down"} ${Math.abs(pct)} percent` };
+  if (pct === 0) return { direction: "flat", text: "0%", spoken: t.noChange };
+  return { direction: pct > 0 ? "up" : "down", text: `${Math.abs(pct)}%`, spoken: t.pctSpoken(pct > 0, Math.abs(pct)) };
 }
 
 /** Change in a rate, in percentage points. */
-function rateChange(now: number, before: number | undefined, comparable: boolean): Change {
+function rateChange(t: PerfText, now: number, before: number | undefined, comparable: boolean): Change {
   if (before === undefined || !comparable) return null;
   const pts = Math.round((now - before) * 1000) / 10;
-  if (pts === 0) return { direction: "flat", text: "0 pts", spoken: "no change" };
+  if (pts === 0) return { direction: "flat", text: t.pts(0), spoken: t.noChange };
   return {
     direction: pts > 0 ? "up" : "down",
-    text: `${Math.abs(pts)} pts`,
-    spoken: `${pts > 0 ? "up" : "down"} ${Math.abs(pts)} percentage points`,
+    text: t.pts(Math.abs(pts)),
+    spoken: t.ptsSpoken(pts > 0, Math.abs(pts)),
   };
 }
 
@@ -70,30 +75,31 @@ function Kpi({ label, lineKey, value, change, note }: { label: string; lineKey?:
  * line keys beside the first two labels are the chart's legend.
  */
 export function PerformanceCard({ trend, overview }: { trend: Trend; overview: Overview }) {
+  const t = useStrings(performanceText);
   const days = trend.days.length;
   const { totals, previous } = trend;
   return (
     <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col">
       <div className="grid grid-cols-3 divide-x divide-line">
         <Kpi
-          label={TREND_SERIES[0].label}
+          label={t[TREND_SERIES[0].labelKey]}
           lineKey={TREND_SERIES[0].color}
           value={totals.scans.toLocaleString("en-IN")}
-          change={countChange(totals.scans, previous?.scans)}
-          note="opened your page"
+          change={countChange(t, totals.scans, previous?.scans)}
+          note={t.openedYourPage}
         />
         <Kpi
-          label={TREND_SERIES[1].label}
+          label={t[TREND_SERIES[1].labelKey]}
           lineKey={TREND_SERIES[1].color}
           value={totals.completed.toLocaleString("en-IN")}
-          change={countChange(totals.completed, previous?.completed)}
-          note="ready to post"
+          change={countChange(t, totals.completed, previous?.completed)}
+          note={t.readyToPost}
         />
         <Kpi
-          label="Conversion"
+          label={t.conversion}
           value={`${(totals.conversion_rate * 100).toFixed(totals.conversion_rate > 0 && totals.conversion_rate < 0.1 ? 1 : 0)}%`}
-          change={rateChange(totals.conversion_rate, previous?.conversion_rate, (previous?.scans ?? 0) > 0)}
-          note="scan to draft"
+          change={rateChange(t, totals.conversion_rate, previous?.conversion_rate, (previous?.scans ?? 0) > 0)}
+          note={t.scanToDraft}
         />
       </div>
 
@@ -102,10 +108,11 @@ export function PerformanceCard({ trend, overview }: { trend: Trend; overview: O
       </div>
 
       <p className="mt-3 pt-3 border-t border-line text-xs text-text-2 flex flex-wrap gap-x-4 gap-y-1 justify-between">
-        <span>{previous ? `Changes compare with the ${days} days before.` : `Comparisons start once you have ${days * 2} days of history.`}</span>
+        <span>{previous ? t.compareWith(days) : t.comparisonsStart(days * 2)}</span>
         <span className="tabular-nums">
-          All time: {overview.scans.toLocaleString("en-IN")} scans · {overview.completed_flows.toLocaleString("en-IN")} drafts copied
+          {t.allTime(overview.scans.toLocaleString("en-IN"), overview.completed_flows.toLocaleString("en-IN"))}
         </span>
+
       </p>
     </section>
   );

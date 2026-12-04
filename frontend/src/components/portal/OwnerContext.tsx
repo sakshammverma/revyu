@@ -7,6 +7,7 @@ import {
   DashboardApiError,
   getBillingStatus,
   getMyOutlet,
+  getOverview,
   type BillingStatus,
   type MyOutlet,
 } from "@/lib/dashboard/api";
@@ -16,6 +17,10 @@ type Ctx = {
   billing: BillingStatus | null;
   /** Re-read outlet state + billing (after paying, etc). Resolves once the new state is in. */
   refresh: () => Promise<void>;
+  /** Private messages waiting for a reply (tab-bar badge); null until known. */
+  unread: number | null;
+  /** Resolving or reopening a message moves the badge at once, without a refetch. */
+  adjustUnread: (delta: number) => void;
 };
 
 const OwnerCtx = createContext<Ctx | null>(null);
@@ -47,6 +52,8 @@ export function OwnerProvider({
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [error, setError] = useState(false);
   const [loadedAt, setLoadedAt] = useState(0);
+  const [unread, setUnread] = useState<number | null>(null);
+  const adjustUnread = useCallback((delta: number) => setUnread((n) => (n === null ? n : Math.max(0, n + delta))), []);
 
   const load = useCallback(async () => {
     try {
@@ -57,6 +64,11 @@ export function OwnerProvider({
       setBilling(PRE_LIVE.includes(mine.state) ? null : bill);
       setError(false);
       setLoadedAt(Date.now());
+      // The badge is a nicety: it loads after the dashboard and never blocks or fails it.
+      if (!PRE_LIVE.includes(mine.state))
+        getOverview(mine.outlet_id)
+          .then((o) => setUnread(o.unresolved_count))
+          .catch(() => {});
     } catch (e) {
       // A 401 is already on its way to the login page (redirectToOwnerLogin in the API client).
       if (e instanceof DashboardApiError && e.status === 401) return;
@@ -92,5 +104,5 @@ export function OwnerProvider({
   if (!outlet) return <>{loading}</>;
   if (PRE_LIVE.includes(outlet.state)) return <>{preLive(outlet)}</>;
 
-  return <OwnerCtx.Provider value={{ outlet, billing, refresh }}>{children}</OwnerCtx.Provider>;
+  return <OwnerCtx.Provider value={{ outlet, billing, refresh, unread, adjustUnread }}>{children}</OwnerCtx.Provider>;
 }

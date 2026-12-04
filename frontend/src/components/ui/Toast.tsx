@@ -3,6 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
+import { common } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { shellText } from "@/lib/i18n/owner/shell";
+
 type Tone = "success" | "error" | "info";
 type ToastItem = { id: number; tone: Tone; message: string; actionLabel?: string; onAction?: () => void };
 
@@ -25,6 +29,8 @@ const SHOW_WITH_ACTION_MS = 10000;
 const AFTER_LEAVE_MS = 2000;
 
 function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
+  const t = useStrings(common);
+  const st = useStrings(shellText);
   // Hovering or focusing a toast holds it open; it leaves a moment after the pointer or focus does.
   const [held, setHeld] = useState(false);
   const [left, setLeft] = useState(false);
@@ -62,12 +68,12 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
             }}
             className="font-semibold underline underline-offset-2 cursor-pointer min-h-[44px] px-2"
           >
-            {item.actionLabel ?? "Undo"}
+            {item.actionLabel ?? t.undo}
           </button>
         )}
         <button
           onClick={() => onDismiss(item.id)}
-          aria-label="Dismiss"
+          aria-label={st.dismiss}
           className="cursor-pointer min-h-[44px] min-w-[44px] text-white/80 hover:text-white"
         >
           <span aria-hidden>✕</span>

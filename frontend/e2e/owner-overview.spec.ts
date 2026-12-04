@@ -159,7 +159,11 @@ test.describe("desktop", () => {
   test("private feedback is answered from the Overview", async ({ page }) => {
     const { patched } = await open(page, "active", { feedback: true });
     await expect(page.getByRole("heading", { name: "2 private messages need a reply" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/919876543210");
+    // Opens the chat with a neutral first line in the shop's name; the owner types the rest.
+    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+      "href",
+      `https://wa.me/919876543210?text=${encodeURIComponent("Hi, this is Sharma Sweets. Thank you for your message about your visit. ")}`,
+    );
     await shot(page, "desktop-feedback");
     await page.getByRole("button", { name: "Mark resolved" }).first().click();
     await expect(page.getByRole("heading", { name: "1 private message needs a reply" })).toBeVisible();

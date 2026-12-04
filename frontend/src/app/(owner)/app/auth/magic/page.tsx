@@ -4,6 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button, Logo } from "@/components/ui";
+import { common } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { magicText } from "@/lib/i18n/owner/shell";
 import { safeNextPath } from "@/lib/ownerSession";
 
 // The token is single-use, so it is sent once per page load however many times
@@ -26,6 +29,8 @@ function redeem(token: string): Promise<Outcome> {
 }
 
 function MagicLoginInner() {
+  const t = useStrings(magicText);
+  const c = useStrings(common);
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token");
@@ -50,15 +55,15 @@ function MagicLoginInner() {
   if (token && !failed) {
     return (
       <p role="status" className="text-base text-ink">
-        Logging you in…
+        {t.loggingIn}
       </p>
     );
   }
   if (token && failed === "error") {
     return (
       <div role="alert">
-        <h1 className="font-display text-xl text-ink">We couldn&rsquo;t log you in just now</h1>
-        <p className="text-sm text-text-2 mt-1">Your link wasn&rsquo;t used up. Try again in a moment, or get a new code.</p>
+        <h1 className="font-display text-xl text-ink">{t.errorTitle}</h1>
+        <p className="text-sm text-text-2 mt-1">{t.errorBody}</p>
         <Button
           full
           className="mt-4"
@@ -67,10 +72,10 @@ function MagicLoginInner() {
             setAttempt((n) => n + 1);
           }}
         >
-          Try again
+          {c.tryAgain}
         </Button>
         <Button href="/app/login" variant="secondary" full className="mt-2">
-          Get a new login code
+          {t.newCode}
         </Button>
       </div>
     );
@@ -78,15 +83,23 @@ function MagicLoginInner() {
   return (
     <div role="alert">
       <h1 className="font-display text-xl text-ink">
-        {token ? "This link has expired or was already used" : "This login link is incomplete"}
+        {token ? t.expiredTitle : t.incompleteTitle}
       </h1>
       <p className="text-sm text-text-2 mt-1">
-        {token ? "Login links work once. Get a fresh code and you’re back in." : "Open the link from your email again, or get a new code."}
+        {token ? t.expiredBody : t.incompleteBody}
       </p>
       <Button href="/app/login" full className="mt-4">
-        Get a new login code
+        {t.newCode}
       </Button>
     </div>
+  );
+}
+
+function LoggingIn() {
+  return (
+    <p role="status" className="text-base text-ink">
+      {useStrings(magicText).loggingIn}
+    </p>
   );
 }
 
@@ -97,7 +110,7 @@ export default function MagicLoginPage() {
         <div className="flex justify-center text-ink mb-5">
           <Logo className="text-xl" markClassName="w-6 h-6" />
         </div>
-        <Suspense fallback={<p role="status" className="text-base text-ink">Logging you in…</p>}>
+        <Suspense fallback={<LoggingIn />}>
           <MagicLoginInner />
         </Suspense>
       </div>

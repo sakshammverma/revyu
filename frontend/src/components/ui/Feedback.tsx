@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
+import { TryAgainText } from "./OwnerWords";
 
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div aria-hidden className={`ui-skeleton ${className}`} />;
@@ -36,7 +37,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p className="text-alert font-semibold">{message}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry} className="mt-3">
-          Try again
+          <TryAgainText />
         </Button>
       )}
     </div>

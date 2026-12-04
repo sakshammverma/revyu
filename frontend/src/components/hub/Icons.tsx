@@ -32,6 +32,10 @@ const PATHS: Record<string, string> = {
   card: "M3 6h18v12H3zM3 10h18M7 15h3",
   more: "M5 12h.01M12 12h.01M19 12h.01",
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.300-1 .9-1 1.600v.6M12 17h.01",
+  logout: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
+  chevron: "M9 6l6 6-6 6",
+  share: "M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7",
 };
 
 export function Icon({ name, className = "w-5 h-5" }: { name: string; className?: string }) {

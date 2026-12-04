@@ -9,6 +9,8 @@ import { RewardsTab } from "@/components/hub-editor/RewardsTab";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { useToasts } from "@/components/ui/kit";
 import type { EditorState, HubApi } from "@/lib/hub/api";
+import { useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
+import { hubMenuLabel, hubShellText } from "@/lib/i18n/owner/hubEditor";
 
 const DESKTOP = "(min-width: 1024px)";
 function useDesktop() {
@@ -30,7 +32,7 @@ type TabKey = "page" | "connect" | "menu" | "rewards";
 export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: HubApi; isAdmin?: boolean; initialTab?: TabKey }) {
   const [state, setState] = useState<EditorState | null>(null);
   const [tab, setTab] = useState<TabKey>(initialTab);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   // previewNonce refreshes the iframe on every reload. The form tabs only remount
   // (reset their local form state) when asked to, so toggling a module or the scan
   // mode never wipes unsaved edits in the same tab.
@@ -39,15 +41,18 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
   const { push } = useToasts();
   const desktop = useDesktop();
   const editorTop = useRef<HTMLDivElement>(null);
+  const t = useStrings(hubShellText);
+  const { on: onText, off: offText } = t; // the tab loop below shadows `t`
+  const lang = useOwnerLang();
 
   const reload = useCallback(async (resetForm?: "page" | "connect") => {
     try {
       setState(await api.state());
       setPreviewNonce((n) => n + 1);
       if (resetForm) setFormNonce((f) => ({ ...f, [resetForm]: f[resetForm] + 1 }));
-      setError(null);
+      setError(false);
     } catch {
-      setError("We couldn't load your page settings.");
+      setError(true);
     }
   }, [api]);
 
@@ -58,17 +63,17 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
     if (!state) return [];
     const m = Object.fromEntries(state.modules.map((x) => [x.key, x]));
     return [
-      { key: "page" as const, label: "Page" },
-      { key: "connect" as const, label: "Connect", on: m.connect?.enabled },
-      { key: "menu" as const, label: state.menu_label, on: m.menu?.enabled },
-      { key: "rewards" as const, label: "Rewards", on: m.rewards?.enabled },
+      { key: "page" as const, label: t.tabPage },
+      { key: "connect" as const, label: t.tabConnect, on: m.connect?.enabled },
+      { key: "menu" as const, label: hubMenuLabel(state.menu_label, lang), on: m.menu?.enabled },
+      { key: "rewards" as const, label: t.tabRewards, on: m.rewards?.enabled },
     ];
-  }, [state]);
+  }, [state, t, lang]);
 
-  if (error) return <ErrorState message={error} onRetry={() => reload()} />;
+  if (error) return <ErrorState message={t.loadError} onRetry={() => reload()} />;
   if (!state)
     return (
-      <div role="status" aria-busy="true" aria-label="Loading your page settings" className="flex flex-col gap-3">
+      <div role="status" aria-busy="true" aria-label={t.loading} className="flex flex-col gap-3">
         <Skeleton className="h-24 rounded-2xl" />
         <Skeleton className="h-64 rounded-2xl" />
       </div>
@@ -102,7 +107,7 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
     <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5 lg:gap-6 items-start">
       <div ref={editorTop} className="flex flex-col gap-4 min-w-0 scroll-mt-[4.5rem] lg:scroll-mt-20">
         <div className="sticky top-14 lg:top-16 z-20 py-2 -my-2 bg-bg/90 backdrop-blur-xl flex items-center gap-2">
-        <div role="tablist" aria-label="QR page sections" className="flex-1 min-w-0 flex gap-1 p-1 rounded-xl bg-line overflow-x-auto no-scrollbar">
+        <div role="tablist" aria-label={t.tabsLabel} className="flex-1 min-w-0 flex gap-1 p-1 rounded-xl bg-line overflow-x-auto no-scrollbar">
           {tabs.map((t, i) => (
             <button
               key={t.key}
@@ -113,32 +118,18 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
               tabIndex={tab === t.key ? 0 : -1}
               onKeyDown={(e) => onTabKey(e, i)}
               onClick={() => choose(t.key)}
-              className={`flex-1 min-h-[42px] px-4 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-2 transition-colors ${tab === t.key ? "bg-white text-ink shadow-sm" : "text-text-2"}`}
+              className={`flex-1 min-h-[42px] px-2 sm:px-4 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === t.key ? "bg-white text-ink shadow-sm" : "text-text-2"}`}
             >
               {t.label}
               {"on" in t && (
                 <>
                   <span aria-hidden className={`w-2 h-2 rounded-full ${t.on ? "bg-success" : "bg-[#bfc8ca]"}`} />
-                  <span className="sr-only">{t.on ? "(on)" : "(off)"}</span>
+                  <span className="sr-only">{t.on ? onText : offText}</span>
                 </>
               )}
             </button>
           ))}
         </div>
-        {/* Below lg there is no phone mock beside the form: the real page is one tap away, always in reach. */}
-        <a
-          href={`/r/${state.slug}?preview=1`}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Preview your page"
-          title="Preview your page"
-          className="lg:hidden shrink-0 inline-flex items-center justify-center w-[50px] h-[50px] rounded-xl bg-sheet border border-line text-ink"
-        >
-          <svg aria-hidden viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </a>
         </div>
 
         {/* Page and Connect stay mounted (hidden) so unsaved edits survive a tab switch. */}
@@ -165,15 +156,15 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
       {desktop && (
       <aside className="sticky top-20 flex flex-col">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <p className="vf-section-label">Live preview</p>
+          <p className="vf-section-label">{t.livePreview}</p>
           <a href={`/r/${state.slug}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-accent-hover hover:underline underline-offset-2">
-            Open full page<span aria-hidden>&nbsp;↗</span>
+            {t.openFullPage}<span aria-hidden>&nbsp;↗</span>
           </a>
         </div>
         <div className="rounded-[2rem] border-[6px] border-ink-dark overflow-hidden bg-bg shadow-v2-phone">
           <iframe
             key={previewNonce}
-            title="Customer view preview"
+            title={t.previewTitle}
             src={previewSrc}
             className="w-full h-[clamp(420px,calc(100vh-9rem),680px)] border-0"
           />

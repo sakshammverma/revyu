@@ -6,16 +6,14 @@ import { useState } from "react";
 
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { Btn, TextArea } from "@/components/ui/kit";
-import { formatDate } from "@/lib/format";
 import { HubApiError, formatMoney, growthApi, type ServiceRequest } from "@/lib/hub/api";
+import { growText } from "@/lib/i18n/owner/account";
+import { common } from "@/lib/i18n/owner/common";
+import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { useAsync } from "@/lib/useAsync";
 import { CheckoutCancelled, runCheckout } from "@/lib/signup/checkout";
 
 const STEPS = ["requested", "quoted", "accepted", "in_progress", "delivered"];
-const LABEL: Record<string, string> = {
-  requested: "Requested", quoted: "Quote ready", accepted: "Accepted", in_progress: "In progress",
-  delivered: "Delivered", declined: "Declined", cancelled: "Cancelled",
-};
 
 export default function RequestPage() {
   const { id } = useParams<{ id: string }>();
@@ -26,6 +24,9 @@ export default function RequestPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useStrings(growText);
+  const c = useStrings(common);
+  const lang = useOwnerLang();
 
   async function run(fn: () => Promise<ServiceRequest>) {
     if (busy) return;
@@ -35,7 +36,7 @@ export default function RequestPage() {
       setReq(await fn());
       setMsg("");
     } catch (e) {
-      setError(e instanceof HubApiError ? e.message : "Something went wrong.");
+      setError(e instanceof HubApiError ? e.message : c.somethingWrong);
     } finally {
       setBusy(false);
     }
@@ -57,7 +58,7 @@ export default function RequestPage() {
       );
     } catch (e) {
       if (!(e instanceof CheckoutCancelled))
-        setError(e instanceof HubApiError ? e.message : "The payment didn't go through. Please try again.");
+        setError(e instanceof HubApiError ? e.message : t.payFailed);
     } finally {
       setBusy(false);
     }
@@ -66,8 +67,8 @@ export default function RequestPage() {
   if (!req) {
     if (loaded.loading) return <Skeleton className="h-64 rounded-2xl" />;
     if (loaded.error instanceof HubApiError && loaded.error.status === 404)
-      return <p className="text-sm text-text-2">Request not found. <Link className="underline" href="/app/grow">Back</Link></p>;
-    return <ErrorState message="We couldn't load this request." onRetry={loaded.reload} />;
+      return <p className="text-sm text-text-2">{t.requestNotFound} <Link className="underline" href="/app/grow">{c.back}</Link></p>;
+    return <ErrorState message={t.loadRequestError} onRetry={loaded.reload} />;
   }
 
   const step = STEPS.indexOf(req.status);
@@ -75,21 +76,21 @@ export default function RequestPage() {
 
   return (
     <>
-      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">← All services</Link>
+      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">{t.allServices}</Link>
       <div>
         <h1 className="font-display text-2xl sm:text-3xl text-ink">{req.service_name}</h1>
-        <p className="text-sm text-text-2 mt-1">Requested {formatDate(req.created_at)}</p>
+        <p className="text-sm text-text-2 mt-1">{t.requestedOn(formatDay(req.created_at, lang))}</p>
       </div>
 
       <Card>
         {closed ? (
-          <p className="font-semibold text-ink">{LABEL[req.status]}</p>
+          <p className="font-semibold text-ink">{t.status[req.status]}</p>
         ) : (
-          <ol className="grid grid-cols-5 gap-1" aria-label="Progress">
+          <ol className="grid grid-cols-5 gap-1" aria-label={t.progress}>
             {STEPS.map((s, i) => (
               <li key={s} aria-current={i === step ? "step" : undefined} className="text-center">
                 <span className={`block h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-line"}`} />
-                <span className={`block mt-1.5 text-[11px] leading-tight ${i === step ? "font-bold text-ink" : "text-text-2"}`}>{LABEL[s]}</span>
+                <span className={`block mt-1.5 text-[11px] leading-tight ${i === step ? "font-bold text-ink" : "text-text-2"}`}>{t.status[s]}</span>
               </li>
             ))}
           </ol>
@@ -97,45 +98,45 @@ export default function RequestPage() {
       </Card>
 
       {req.status === "quoted" && req.quoted_amount_minor !== null && (
-        <Card title="Your quote">
+        <Card title={t.yourQuote}>
           <p className="text-3xl font-bold text-ink">{formatMoney(req.quoted_amount_minor, req.currency_code)}</p>
-          <p className="text-sm text-text-2 mt-1">Accept to confirm. You can then pay securely here and work starts.</p>
+          <p className="text-sm text-text-2 mt-1">{t.acceptNote}</p>
           {error && <p className="text-sm text-alert mt-2" role="alert">{error}</p>}
           <div className="flex gap-2 mt-4">
-            <Btn busy={busy} onClick={() => run(() => growthApi.accept(req.id))}>Accept quote</Btn>
+            <Btn busy={busy} onClick={() => run(() => growthApi.accept(req.id))}>{t.acceptQuote}</Btn>
             <Btn
               variant="light"
               disabled={busy}
               onClick={() => {
-                if (window.confirm("Decline this quote? The request will be closed.")) run(() => growthApi.cancel(req.id));
+                if (window.confirm(t.confirmDecline)) run(() => growthApi.cancel(req.id));
               }}
             >
-              Decline quote
+              {t.declineQuote}
             </Btn>
           </div>
         </Card>
       )}
 
       {["accepted", "in_progress"].includes(req.status) && req.quoted_amount_minor !== null && (
-        <Card title={req.paid ? "Payment received" : "Payment"}>
+        <Card title={req.paid ? t.paymentReceived : t.payment}>
           {req.paid ? (
-            <p className="text-sm text-ink">Thank you. We&rsquo;ve received {formatMoney(req.quoted_amount_minor, req.currency_code)} and work is under way.</p>
+            <p className="text-sm text-ink">{t.thanksReceived(formatMoney(req.quoted_amount_minor, req.currency_code))}</p>
           ) : (
             <>
-              <p className="text-sm text-text-2">Pay the agreed amount securely to start work.</p>
+              <p className="text-sm text-text-2">{t.payToStart}</p>
               <p className="text-2xl font-bold text-ink mt-2">{formatMoney(req.quoted_amount_minor, req.currency_code)}</p>
               {error && <p className="text-sm text-alert mt-2" role="alert">{error}</p>}
-              <Btn className="mt-3" busy={busy} onClick={pay}>Pay now</Btn>
+              <Btn className="mt-3" busy={busy} onClick={pay}>{t.payNow}</Btn>
             </>
           )}
         </Card>
       )}
 
-      <Card title="Conversation">
+      <Card title={t.conversation}>
         <ul className="flex flex-col gap-3">
           {(req.events ?? []).map((e) =>
             e.kind === "status_changed" ? (
-              <li key={e.id} className="text-xs text-text-2 text-center">{e.body} · {formatDate(e.created_at)}</li>
+              <li key={e.id} className="text-xs text-text-2 text-center">{e.body} · {formatDay(e.created_at, lang)}</li>
             ) : (
               <li key={e.id} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${e.actor === "owner" ? "self-end bg-accent text-white" : "self-start bg-paper-subtle text-ink"}`}>
                 {e.body}
@@ -145,8 +146,8 @@ export default function RequestPage() {
         </ul>
         {!closed && (
           <form className="mt-4 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (msg.trim()) run(() => growthApi.message(req.id, msg.trim())); }}>
-            <TextArea label="Message the team" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={2000} />
-            <Btn type="submit" variant="light" busy={busy} disabled={!msg.trim()} className="self-start">Send</Btn>
+            <TextArea label={t.messageTeam} value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={2000} />
+            <Btn type="submit" variant="light" busy={busy} disabled={!msg.trim()} className="self-start">{t.send}</Btn>
           </form>
         )}
       </Card>
@@ -156,10 +157,10 @@ export default function RequestPage() {
           className="text-sm text-text-2 underline self-start min-h-[44px] disabled:opacity-50"
           disabled={busy}
           onClick={() => {
-            if (window.confirm("Cancel this request?")) run(() => growthApi.cancel(req.id));
+            if (window.confirm(t.confirmCancel)) run(() => growthApi.cancel(req.id));
           }}
         >
-          Cancel this request
+          {t.cancelRequest}
         </button>
       )}
     </>

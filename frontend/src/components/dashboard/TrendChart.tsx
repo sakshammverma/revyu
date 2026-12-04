@@ -3,20 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { TrendDay } from "@/lib/dashboard/api";
+import { dateLocale, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
+import { performanceText } from "@/lib/i18n/owner/dashboard";
 
-/** The two series, in a fixed order. Colours are tokens (globals.css), validated as a colour-blind-safe pair. */
+/**
+ * The two series, in a fixed order. Colours are tokens (globals.css), validated as a colour-blind-safe pair.
+ * `labelKey` names the series in `performanceText`.
+ */
 export const TREND_SERIES = [
-  { key: "scans", label: "QR scans", color: "var(--accent)" },
-  { key: "completed", label: "Drafts copied", color: "var(--chart-2)" },
+  { key: "scans", labelKey: "qrScans", color: "var(--accent)" },
+  { key: "completed", labelKey: "draftsCopied", color: "var(--chart-2)" },
 ] as const;
 
 const PAD = { left: 34, right: 14, top: 14, bottom: 26 };
 
 const utcDay = (date: string) => new Date(`${date}T00:00:00Z`);
-const fmt = (date: string, opts: Intl.DateTimeFormatOptions) =>
-  utcDay(date).toLocaleDateString("en-IN", { timeZone: "UTC", ...opts });
-const shortDate = (date: string) => fmt(date, { day: "numeric", month: "short" });
-const longDate = (date: string) => fmt(date, { weekday: "short", day: "numeric", month: "short" });
+const fmt = (locale: string, date: string, opts: Intl.DateTimeFormatOptions) =>
+  utcDay(date).toLocaleDateString(locale, { timeZone: "UTC", ...opts });
 
 /** A y-axis that ends on a round number, with at most five whole-number ticks. */
 function niceScale(dataMax: number) {
@@ -74,6 +77,10 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
+  const t = useStrings(performanceText);
+  const locale = dateLocale(useOwnerLang());
+  const shortDate = (date: string) => fmt(locale, date, { day: "numeric", month: "short" });
+  const longDate = (date: string) => fmt(locale, date, { weekday: "short", day: "numeric", month: "short" });
 
   useEffect(() => {
     const el = wrap.current;
@@ -143,7 +150,7 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
         ref={wrap}
         role="group"
         tabIndex={0}
-        aria-label="Daily QR scans and drafts copied. Use the left and right arrow keys to read each day."
+        aria-label={t.chartAria}
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}
         className="relative select-none rounded-lg touch-pan-y"
@@ -191,7 +198,7 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
                 textAnchor={i === n - 1 ? "end" : "middle"}
                 className="fill-text-muted text-[11px]"
               >
-                {n <= 8 ? fmt(days[i].date, { weekday: "short" }) : shortDate(days[i].date)}
+                {n <= 8 ? fmt(locale, days[i].date, { weekday: "short" }) : shortDate(days[i].date)}
               </text>
             ))}
 
@@ -217,7 +224,7 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
 
         {empty && width > 0 && (
           <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-text-2 pointer-events-none">
-            No scans in this period yet.
+            {t.chartEmpty}
           </p>
         )}
 
@@ -231,7 +238,7 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
               <p key={s.key} className="mt-1 flex items-center gap-2 text-sm">
                 <span aria-hidden className="w-3 h-0.5 rounded-full shrink-0" style={{ background: s.color }} />
                 <span className="font-semibold text-ink tabular-nums">{current[s.key]}</span>
-                <span className="text-text-2">{s.label}</span>
+                <span className="text-text-2">{t[s.labelKey]}</span>
               </p>
             ))}
           </div>
@@ -239,15 +246,16 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {current && `${longDate(current.date)}: ${current.scans} QR scans, ${current.completed} drafts copied`}
+        {current && t.chartLive(longDate(current.date), current.scans, current.completed)}
       </p>
       <table className="sr-only">
-        <caption>Daily QR scans and drafts copied</caption>
+        <caption>{t.chartCaption}</caption>
         <thead>
           <tr>
-            <th scope="col">Day</th>
-            <th scope="col">QR scans</th>
-            <th scope="col">Drafts copied</th>
+            <th scope="col">{t.day}</th>
+            <th scope="col">{t.qrScans}</th>
+            <th scope="col">{t.draftsCopied}</th>
+
           </tr>
         </thead>
         <tbody>

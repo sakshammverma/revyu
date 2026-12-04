@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useId, useRef } from "react";
 
 import { useToast } from "@/components/ui/Toast";
+import { common } from "@/lib/i18n/owner/common";
+import { useStrings } from "@/lib/i18n/owner/core";
 
 /* Small shared primitives for the owner/admin editors. Website look: white
    sheets, #e8ecec hairlines, #2f68db actions (AA contrast). */
@@ -13,7 +15,7 @@ import { useToast } from "@/components/ui/Toast";
  * the phone tab bar, and inside a Card it reaches the card's edges.
  */
 export const STICKY_ACTIONS =
-  "sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] lg:bottom-3 z-10 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 mt-4 px-4 sm:px-5 py-3 bg-sheet/95 backdrop-blur border-t border-line rounded-b-[var(--r-sheet)] flex flex-wrap gap-2";
+  "sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-3 z-10 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 mt-4 px-4 sm:px-5 py-3 bg-sheet/95 backdrop-blur border-t border-line rounded-b-[var(--r-sheet)] flex flex-wrap gap-2";
 
 export function Card({ title, hint, action, children, className = "" }: {
   title?: string;
@@ -96,7 +98,7 @@ export function Switch({ checked, onChange, label, disabled }: {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative w-12 h-7 rounded-full shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-40 ${
+      className={`relative w-12 h-7 rounded-full shrink-0 transition-colors before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-40 ${
         checked ? "bg-accent" : "bg-[#bfc8ca]"
       }`}
     >
@@ -135,7 +137,7 @@ export function Btn({ variant = "primary", busy, className = "", children, ...re
   variant?: "primary" | "light" | "danger";
   busy?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const base = "min-h-[44px] px-5 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+  const base = "min-h-[44px] px-5 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,transform] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
   const v =
     variant === "primary"
       ? "bg-accent hover:bg-accent-hover text-white"
@@ -156,6 +158,12 @@ export function Sheet({ open, title, onClose, children }: {
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const t = useStrings(common);
+  // Read through a ref so the stable close handler below always asks in the current language.
+  const discardText = useRef(t.discardChanges);
+  useEffect(() => {
+    discardText.current = t.discardChanges;
+  });
   const ref = useRef<HTMLDivElement>(null);
   // Callers pass an inline onClose; reading it through a ref keeps the effect
   // from re-running (and stealing focus from the input) on every keystroke.
@@ -170,7 +178,7 @@ export function Sheet({ open, title, onClose, children }: {
     if (open) dirty.current = false;
   }, [open]);
   const requestClose = useCallback(() => {
-    if (dirty.current && !window.confirm("Discard your changes?")) return;
+    if (dirty.current && !window.confirm(discardText.current)) return;
     closeRef.current();
   }, []);
   useEffect(() => {
@@ -208,13 +216,17 @@ export function Sheet({ open, title, onClose, children }: {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={requestClose} />
-      <div ref={ref} tabIndex={-1} onInput={() => { dirty.current = true; }} className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl max-h-[90dvh] overflow-y-auto outline-none">
-        <div className="sticky top-0 bg-white border-b border-line px-5 py-4 flex items-center justify-between">
-          <h2 className="font-semibold text-ink">{title}</h2>
-          <button type="button" onClick={requestClose} aria-label="Close" className="w-11 h-11 -mr-2 rounded-lg text-text-2 hover:bg-bg">✕</button>
+      <button type="button" aria-label={t.close} className="ui-backdrop absolute inset-0 bg-black/40" onClick={requestClose} />
+      <div ref={ref} tabIndex={-1} onInput={() => { dirty.current = true; }} className="ui-sheet relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto outline-none shadow-v2-elevated">
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-line px-5 pt-2 pb-3 sm:py-4">
+          {/* The grab handle says "this is a sheet"; Close and the backdrop dismiss it. */}
+          <span aria-hidden className="sm:hidden block mx-auto mb-2 w-10 h-1.5 rounded-full bg-line-strong" />
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-ink">{title}</h2>
+            <button type="button" onClick={requestClose} aria-label={t.close} className="w-11 h-11 -mr-2 rounded-full text-text-2 hover:bg-bg active:bg-bg">✕</button>
+          </div>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   );

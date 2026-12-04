@@ -10,24 +10,24 @@ import { LockedNotice } from "@/components/portal/LockedNotice";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { getFunnel, getRating, getTagFrequency, isDashboardLocked } from "@/lib/dashboard/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { insightsText } from "@/lib/i18n/owner/dashboard";
 import { useAsync } from "@/lib/useAsync";
 
 const RANGES = [
-  { value: "7d", label: "7 days" },
-  { value: "30d", label: "30 days" },
-  { value: "all", label: "All time" },
-];
+  { value: "7d", label: "days7" },
+  { value: "30d", label: "days30" },
+  { value: "all", label: "allTime" },
+] as const;
 
 export default function InsightsPage() {
   const { outlet } = useOwner();
+  const t = useStrings(insightsText);
   if (isDashboardLocked(outlet.state)) {
     return (
       <>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">Insights</h1>
-        <LockedNotice
-          headline="Your insights are ready"
-          body="See where customers drop off, which tags they pick most, and how your Google rating is moving. Unlock to see them."
-        />
+        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <LockedNotice headline={t.lockedHeadline} body={t.lockedBody} />
       </>
     );
   }
@@ -36,7 +36,8 @@ export default function InsightsPage() {
 
 function UnlockedInsights() {
   const { outlet } = useOwner();
-  const [range, setRange] = useState("30d");
+  const t = useStrings(insightsText);
+  const [range, setRange] = useState<string>("30d");
   const funnel = useAsync(() => getFunnel(outlet.outlet_id, range), [outlet.outlet_id, range]);
   const tags = useAsync(() => getTagFrequency(outlet.outlet_id, range), [outlet.outlet_id, range]);
   const rating = useAsync(() => getRating(outlet.outlet_id), [outlet.outlet_id]);
@@ -45,10 +46,10 @@ function UnlockedInsights() {
     <>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">Insights</h1>
-          <p className="text-sm text-text-2 mt-1">What customers praise, and where they drop off.</p>
+          <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+          <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
         </div>
-        <div role="group" aria-label="Date range" className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start">
+        <div role="group" aria-label={t.dateRange} className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start">
           {RANGES.map((r) => (
             <button
               key={r.value}
@@ -58,14 +59,14 @@ function UnlockedInsights() {
                 range === r.value ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2"
               }`}
             >
-              {r.label}
+              {t[r.label]}
             </button>
           ))}
         </div>
       </div>
 
       {funnel.error ? (
-        <ErrorState message="We couldn't load the funnel." onRetry={funnel.reload} />
+        <ErrorState message={t.funnelError} onRetry={funnel.reload} />
       ) : funnel.data ? (
         <div aria-busy={funnel.loading} className={`transition-opacity ${funnel.loading ? "opacity-60" : ""}`}>
           <FunnelView funnel={funnel.data} />
@@ -76,7 +77,7 @@ function UnlockedInsights() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {tags.error ? (
-          <ErrorState message="We couldn't load tags." onRetry={tags.reload} />
+          <ErrorState message={t.tagsError} onRetry={tags.reload} />
         ) : tags.data ? (
           <div aria-busy={tags.loading} className={`transition-opacity ${tags.loading ? "opacity-60" : ""}`}>
             <TagFrequencyView data={tags.data} />
@@ -85,7 +86,8 @@ function UnlockedInsights() {
           <Skeleton className="h-56" />
         )}
         {rating.error ? (
-          <ErrorState message="We couldn't load your rating." onRetry={rating.reload} />
+          <ErrorState message={t.ratingError}
+ onRetry={rating.reload} />
         ) : rating.data ? (
           <RatingView data={rating.data} />
         ) : (

@@ -3,19 +3,10 @@
 import Link from "next/link";
 
 import { Card, EmptyState, ErrorState, Skeleton, StatusPill } from "@/components/ui";
-import { formatDate } from "@/lib/format";
 import { growthApi } from "@/lib/hub/api";
+import { growText } from "@/lib/i18n/owner/account";
+import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { useAsync } from "@/lib/useAsync";
-
-const STATUS_LABEL: Record<string, string> = {
-  requested: "Requested",
-  quoted: "Quote ready",
-  accepted: "Accepted",
-  in_progress: "In progress",
-  delivered: "Delivered",
-  declined: "Declined",
-  cancelled: "Cancelled",
-};
 
 const ICON: Record<string, string> = {
   website: "▤",
@@ -26,6 +17,8 @@ const ICON: Record<string, string> = {
 };
 
 export default function GrowPage() {
+  const t = useStrings(growText);
+  const lang = useOwnerLang();
   const data = useAsync(async () => {
     const [s, r] = await Promise.all([growthApi.services(), growthApi.requests()]);
     return { services: s.items, requests: r.items };
@@ -39,27 +32,27 @@ export default function GrowPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">Grow your business</h1>
-        <p className="text-sm text-text-2 mt-1">Done-for-you services from the Revyu team. Tell us what you need and we&rsquo;ll send a quote.</p>
+        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <p className="text-sm text-text-2 mt-1">{t.intro}</p>
       </div>
 
-      {data.error ? <ErrorState message="We couldn't load services." onRetry={data.reload} /> : null}
+      {data.error ? <ErrorState message={t.loadServicesError} onRetry={data.reload} /> : null}
       {!services && !data.error && <Skeleton className="h-48 rounded-2xl" />}
       {services && services.length === 0 && (
-        <EmptyState title="No services available yet" body="New services appear here as soon as the team adds them." />
+        <EmptyState title={t.noServices} body={t.noServicesBody} />
       )}
 
       {requests.length > 0 && (
-        <Card title="Your requests">
+        <Card title={t.yourRequests}>
           <ul className="divide-y divide-line">
             {requests.map((r) => (
               <li key={r.id}>
                 <Link href={`/app/grow/requests/${r.id}`} className="flex items-center justify-between gap-3 min-h-[56px] py-2">
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink truncate">{r.service_name}</span>
-                    <span className="block text-xs text-text-2">Requested {formatDate(r.created_at)}</span>
+                    <span className="block text-xs text-text-2">{t.requestedOn(formatDay(r.created_at, lang))}</span>
                   </span>
-                  <StatusPill tone={r.status === "quoted" ? "warning" : "neutral"}>{STATUS_LABEL[r.status] ?? r.status}</StatusPill>
+                  <StatusPill tone={r.status === "quoted" ? "warning" : "neutral"}>{t.status[r.status] ?? r.status}</StatusPill>
                 </Link>
               </li>
             ))}
@@ -83,8 +76,8 @@ export default function GrowPage() {
                     <span className="block text-sm text-text-2 mt-0.5">{s.tagline}</span>
                   </span>
                   <span className="mt-auto flex items-center justify-between text-xs text-text-2">
-                    <span>{s.lead_time_days ? `About ${s.lead_time_days} days` : "Custom timeline"}</span>
-                    <span className="font-semibold text-accent-hover">{open ? "View request →" : "Get a quote →"}</span>
+                    <span>{s.lead_time_days ? t.aboutDays(s.lead_time_days) : t.customTimeline}</span>
+                    <span className="font-semibold text-accent-hover">{open ? t.viewRequest : t.getQuote}</span>
                   </span>
                 </Link>
               </li>

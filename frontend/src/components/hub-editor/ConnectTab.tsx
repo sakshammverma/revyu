@@ -5,18 +5,13 @@ import { useState } from "react";
 import type { TabProps } from "@/components/hub-editor/PageTab";
 import { Btn, Card, EmptyState, STICKY_ACTIONS, Switch } from "@/components/ui/kit";
 import { HubApiError, type EditorLink } from "@/lib/hub/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { connectTabText } from "@/lib/i18n/owner/hubEditor";
 
-const KINDS: { value: string; label: string; placeholder: string }[] = [
-  { value: "instagram", label: "Instagram", placeholder: "@yourhandle or instagram.com/yourhandle" },
-  { value: "facebook", label: "Facebook", placeholder: "facebook.com/yourpage" },
-  { value: "youtube", label: "YouTube", placeholder: "youtube.com/@yourchannel" },
-  { value: "whatsapp", label: "WhatsApp chat", placeholder: "Number with country code, e.g. 919876543210" },
-  { value: "website", label: "Website", placeholder: "yourwebsite.com" },
-  { value: "phone", label: "Phone", placeholder: "+91 98765 43210" },
-  { value: "email", label: "Email", placeholder: "hello@yourbusiness.com" },
-  { value: "google_maps", label: "Google Maps (override)", placeholder: "Paste your Google Maps link" },
-  { value: "custom", label: "Other link", placeholder: "https://" },
-];
+// Labels and placeholders per kind are in connectTabText.kinds.
+const KINDS = ["instagram", "facebook", "youtube", "whatsapp", "website", "phone", "email", "google_maps", "custom"] as const;
+type Kind = (typeof KINDS)[number];
+const isKind = (k: string): k is Kind => (KINDS as readonly string[]).includes(k);
 
 // Website-style links must parse as a URL with a real host; the other kinds (handles, numbers) are normalised on the server.
 function validAddress(l: EditorLink): boolean {
@@ -37,6 +32,7 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dirty = JSON.stringify(links) !== JSON.stringify(state.links);
+  const t = useStrings(connectTabText);
 
   const update = (i: number, patch: Partial<EditorLink>) => setLinks(links.map((l, n) => (n === i ? { ...l, ...patch } : l)));
   const move = (i: number, d: -1 | 1) => {
@@ -57,7 +53,7 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
   async function save() {
     const bad = links.find((l) => l.url.trim() && !validAddress(l));
     if (bad) {
-      setError(`“${bad.url.trim()}” doesn’t look like a web address. Check it and try again.`);
+      setError(t.badAddress(bad.url.trim()));
       return;
     }
     setBusy(true);
@@ -65,9 +61,9 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
     try {
       await api.saveLinks(links.filter((l) => l.url.trim()));
       await reload("connect");
-      toast("Links saved");
+      toast(t.saved);
     } catch (e) {
-      setError(e instanceof HubApiError ? e.message : "Couldn't save your links.");
+      setError(e instanceof HubApiError ? e.message : t.saveFailed);
     } finally {
       setBusy(false);
     }
@@ -75,33 +71,33 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Connect with us" hint="The links customers see. Only filled-in links are shown.">
+      <Card title={t.title} hint={t.hint}>
         {state.google_maps_auto && !links.some((l) => l.kind === "google_maps") && (
           <p className="text-sm text-[#2f7a16] bg-[#f0f8ec] rounded-lg px-3 py-2 mb-3">
-            Directions are filled in automatically from your Google profile.
+            {t.mapsAuto}
           </p>
         )}
         {links.length === 0 ? (
-          <EmptyState title="No links yet" body="Add your Instagram, WhatsApp, website and more." />
+          <EmptyState title={t.emptyTitle} body={t.emptyBody} />
         ) : (
           <ul className="flex flex-col gap-3">
             {links.map((l, i) => {
-              const k = KINDS.find((x) => x.value === l.kind);
+              const k = isKind(l.kind) ? t.kinds[l.kind] : undefined;
               return (
                 <li key={keys[i] ?? i} className="rounded-xl border border-line p-3 flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <select
-                      aria-label="Link type"
+                      aria-label={t.linkType}
                       value={l.kind}
                       onChange={(e) => update(i, { kind: e.target.value })}
                       className="rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm font-medium flex-1 min-w-0"
                     >
-                      {KINDS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+                      {KINDS.map((x) => <option key={x} value={x}>{t.kinds[x].label}</option>)}
                     </select>
-                    <Switch label="Show this link" checked={l.enabled} onChange={(v) => update(i, { enabled: v })} />
+                    <Switch label={t.showLink} checked={l.enabled} onChange={(v) => update(i, { enabled: v })} />
                   </div>
                   <input
-                    aria-label="Link address"
+                    aria-label={t.linkAddress}
                     value={l.url}
                     onChange={(e) => update(i, { url: e.target.value })}
                     placeholder={k?.placeholder}
@@ -109,18 +105,18 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
                   />
                   {(l.kind === "custom" || l.kind === "website") && (
                     <input
-                      aria-label="Button label (optional)"
+                      aria-label={t.buttonLabel}
                       value={l.label ?? ""}
                       onChange={(e) => update(i, { label: e.target.value })}
-                      placeholder="Button label (optional)"
+                      placeholder={t.buttonLabel}
                       maxLength={60}
                       className="w-full rounded-lg border border-line-strong px-3.5 py-2 text-sm"
                     />
                   )}
                   <div className="flex gap-2 text-sm">
-                    <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="px-3 min-h-[44px] text-text-2 disabled:opacity-30">↑ Up</button>
-                    <button type="button" disabled={i === links.length - 1} onClick={() => move(i, 1)} className="px-3 min-h-[44px] text-text-2 disabled:opacity-30">↓ Down</button>
-                    <button type="button" onClick={() => remove(i)} className="px-3 min-h-[44px] text-alert ml-auto">Remove</button>
+                    <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="px-3 min-h-[44px] text-text-2 disabled:opacity-30">{t.up}</button>
+                    <button type="button" disabled={i === links.length - 1} onClick={() => move(i, 1)} className="px-3 min-h-[44px] text-text-2 disabled:opacity-30">{t.down}</button>
+                    <button type="button" onClick={() => remove(i)} className="px-3 min-h-[44px] text-alert ml-auto">{t.remove}</button>
                   </div>
                 </li>
               );
@@ -129,8 +125,8 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
         )}
         {error && <p className="text-sm text-alert mt-3" role="alert">{error}</p>}
         <div className={STICKY_ACTIONS}>
-          <Btn variant="light" onClick={() => { setLinks([...links, { kind: "instagram", label: null, url: "", enabled: true }]); setKeys([...keys, crypto.randomUUID()]); }}>+ Add link</Btn>
-          <Btn onClick={save} busy={busy} disabled={!dirty}>Save links</Btn>
+          <Btn variant="light" onClick={() => { setLinks([...links, { kind: "instagram", label: null, url: "", enabled: true }]); setKeys([...keys, crypto.randomUUID()]); }}>{t.addLink}</Btn>
+          <Btn onClick={save} busy={busy} disabled={!dirty}>{t.saveLinks}</Btn>
         </div>
       </Card>
     </div>

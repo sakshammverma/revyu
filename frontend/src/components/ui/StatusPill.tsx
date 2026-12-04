@@ -1,3 +1,8 @@
+"use client";
+
+import { useStrings } from "@/lib/i18n/owner/core";
+import { stateText } from "@/lib/i18n/owner/common";
+
 type Tone = "success" | "warning" | "alert" | "info" | "neutral";
 
 const TONES: Record<Tone, string> = {
@@ -31,6 +36,7 @@ export function StatusPill({ tone, children }: { tone: Tone; children: React.Rea
 }
 
 export function OutletStatePill({ state }: { state: string }) {
+  const labels = useStrings(stateText);
   const s = OUTLET_STATE[state] ?? { label: state, tone: "neutral" as Tone };
-  return <StatusPill tone={s.tone}>{s.label}</StatusPill>;
+  return <StatusPill tone={s.tone}>{labels[state as keyof typeof labels] ?? s.label}</StatusPill>;
 }

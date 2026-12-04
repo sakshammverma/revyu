@@ -4,30 +4,14 @@ import { useMemo } from "react";
 
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { ownerHubApi } from "@/lib/hub/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { hubInsightsText } from "@/lib/i18n/owner/dashboard";
 import { useAsync } from "@/lib/useAsync";
 
-const MODULE_LABEL: Record<string, string> = {
-  review: "Share your experience",
-  connect: "Connect with us",
-  menu: "Services / Menu",
-  rewards: "Rewards",
-};
-const LINK_LABEL: Record<string, string> = {
-  google_maps: "Directions",
-  instagram: "Instagram",
-  facebook: "Facebook",
-  youtube: "YouTube",
-  whatsapp: "WhatsApp",
-  website: "Website",
-  phone: "Call",
-  email: "Email",
-  custom: "Other",
-};
-
-function Bars({ data, labels }: { data: Record<string, number>; labels: Record<string, string> }) {
+function Bars({ data, labels, empty }: { data: Record<string, number>; labels: Record<string, string | undefined>; empty: string }) {
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...rows.map((r) => r[1]));
-  if (!rows.length) return <p className="text-sm text-text-2">Nothing yet.</p>;
+  if (!rows.length) return <p className="text-sm text-text-2">{empty}</p>;
   return (
     <ul className="flex flex-col gap-2.5">
       {rows.map(([k, v]) => (
@@ -50,24 +34,25 @@ function Bars({ data, labels }: { data: Record<string, number>; labels: Record<s
 export function HubInsightsPanel({ outletId, days }: { outletId: string; days: number }) {
   const api = useMemo(() => ownerHubApi(outletId), [outletId]);
   const q = useAsync(() => api.insights(days), [api, days]);
+  const t = useStrings(hubInsightsText);
 
-  if (q.error) return <ErrorState message="We couldn't load your QR page activity." onRetry={q.reload} />;
+  if (q.error) return <ErrorState message={t.loadError} onRetry={q.reload} />;
   if (!q.data) return <Skeleton className="h-56" />;
   const d = q.data;
   if (d.hub_views === 0 && d.menu_views === 0 && Object.keys(d.links).length === 0)
     return (
-      <Card title="QR page activity" description="How customers use the page they see after scanning.">
-        <p className="text-sm text-text-2">No activity yet. It shows here once customers open your QR page.</p>
+      <Card title={t.title} description={t.description}>
+        <p className="text-sm text-text-2">{t.noActivity}</p>
       </Card>
     );
 
   return (
-    <Card title="QR page activity" description={`Last ${d.days} days`}>
+    <Card title={t.title} description={t.lastDays(d.days)}>
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          ["Page opens", d.hub_views],
-          ["Menu views", d.menu_views],
-          ["Rewards views", d.rewards_views],
+          [t.pageOpens, d.hub_views],
+          [t.menuViews, d.menu_views],
+          [t.rewardsViews, d.rewards_views],
         ].map(([l, v]) => (
           <div key={l} className="rounded-xl bg-paper-subtle/60 p-3">
             <p className="text-xl font-bold text-ink">{v}</p>
@@ -77,12 +62,13 @@ export function HubInsightsPanel({ outletId, days }: { outletId: string; days: n
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <h3 className="text-sm font-semibold text-ink mb-2">What people open</h3>
-          <Bars data={d.modules} labels={MODULE_LABEL} />
+          <h3 className="text-sm font-semibold text-ink mb-2">{t.whatPeopleOpen}</h3>
+          <Bars data={d.modules} labels={t.modules} empty={t.nothingYet} />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-ink mb-2">Connect clicks</h3>
-          <Bars data={d.links} labels={LINK_LABEL} />
+          <h3 className="text-sm font-semibold text-ink mb-2">{t.connectClicks}</h3>
+          <Bars data={d.links} labels={t.links} empty={t.nothingYet} />
+
         </div>
       </div>
     </Card>

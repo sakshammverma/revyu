@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { Button, Card, EmptyState, ErrorState, StatusPill, useToast } from "@/components/ui";
 import { confirmBilling, createBillingCheckout, type BillingStatus } from "@/lib/dashboard/api";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
+import { billingText } from "@/lib/i18n/owner/account";
+import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { CheckoutCancelled, runCheckout } from "@/lib/signup/checkout";
 
 const PAYMENT_TONE = { captured: "success", refunded: "neutral", failed: "alert", authorized: "info" } as const;
@@ -16,11 +18,13 @@ export default function BillingPage() {
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   // Set once a checkout succeeds: "confirmed" by us, or "pending" on Razorpay's webhook.
   const [paid, setPaid] = useState<{ plan: string; confirmed: boolean } | null>(null);
+  const t = useStrings(billingText);
+  const lang = useOwnerLang();
 
   if (!billing) {
     return (
-      <Card title="Billing">
-        <ErrorState message="We couldn't load your billing details. Your QR code keeps working." onRetry={() => void refresh()} />
+      <Card title={t.title}>
+        <ErrorState message={t.loadError} onRetry={() => void refresh()} />
       </Card>
     );
   }
@@ -34,7 +38,7 @@ export default function BillingPage() {
       result = await runCheckout(checkout, outlet.business_name);
     } catch (e) {
       if (!(e instanceof CheckoutCancelled)) {
-        toast("We couldn't start the payment. You haven't been charged. Please try again.", { tone: "error" });
+        toast(t.startFailed, { tone: "error" });
       }
       setBusyPlan(null);
       return;
@@ -59,30 +63,28 @@ export default function BillingPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">Billing</h1>
-        <p className="text-sm text-text-2 mt-1">One flat price. No contracts, no hidden fees.</p>
+        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
       </div>
 
       {paid ? <PaidCard billing={billing} plan={paid.plan} confirmed={paid.confirmed} onRefresh={refresh} /> : <StatusCard billing={billing} isPaid={isPaid} />}
 
       {billing.referral_discounts_earned > 0 && (
         <div className="rounded-xl border border-success/25 bg-success-50 p-4 text-sm">
-          <p className="font-semibold text-success-strong">
-            You&rsquo;ve earned {billing.referral_discounts_earned} referral {billing.referral_discounts_earned === 1 ? "discount" : "discounts"}: 70% off your next bill.
-          </p>
-          <p className="text-text-2 mt-0.5">We apply it to your next invoice. You don&rsquo;t need to do anything.</p>
+          <p className="font-semibold text-success-strong">{t.referralEarned(billing.referral_discounts_earned)}</p>
+          <p className="text-text-2 mt-0.5">{t.referralApplied}</p>
         </div>
       )}
 
       {billing.can_pay && !paid && (
-        <Card title={isPaid ? "Switch or renew" : "Choose your plan"}>
+        <Card title={isPaid ? t.switchOrRenew : t.choosePlan}>
           <div className="grid gap-3 sm:grid-cols-2">
             {monthly && (
               <PlanCard
-                name="Monthly"
+                name={t.monthly}
                 price={formatMoney(monthly.amount_minor, monthly.currency_code)}
-                unit="/month"
-                note="Pay with UPI AutoPay. Cancel anytime."
+                unit={t.perMonth}
+                note={t.monthlyNote}
                 loading={busyPlan === "monthly"}
                 disabled={busyPlan !== null}
                 onPick={() => pay("monthly")}
@@ -91,33 +93,31 @@ export default function BillingPage() {
             {annual && (
               <PlanCard
                 highlight
-                badge={billing.annual_saving_minor > 0 ? `Save ${formatMoney(billing.annual_saving_minor, annual.currency_code)}` : undefined}
-                name="Annual"
+                badge={billing.annual_saving_minor > 0 ? t.save(formatMoney(billing.annual_saving_minor, annual.currency_code)) : undefined}
+                name={t.annual}
                 price={formatMoney(annual.amount_minor, annual.currency_code)}
-                unit="/year"
-                note={`About ${formatMoney(Math.round(annual.amount_minor / 12), annual.currency_code)}/month. One payment.`}
+                unit={t.perYear}
+                note={t.annualNote(formatMoney(Math.round(annual.amount_minor / 12), annual.currency_code))}
                 loading={busyPlan === "annual"}
                 disabled={busyPlan !== null}
                 onPick={() => pay("annual")}
               />
             )}
           </div>
-          <p className="text-xs text-text-2 mt-4">
-            Payments are processed securely by Razorpay. Your QR code stays the same whichever plan you pick.
-          </p>
+          <p className="text-xs text-text-2 mt-4">{t.secureNote}</p>
         </Card>
       )}
 
-      <Card title="Payment history">
+      <Card title={t.historyTitle}>
         {billing.payments.length === 0 ? (
-          <EmptyState title="No payments yet" body={outlet.state === "trial" ? "Your first charge appears here after your free trial." : "Payments appear here once you subscribe."} />
+          <EmptyState title={t.noPayments} body={outlet.state === "trial" ? t.noPaymentsTrial : t.noPaymentsOther} />
         ) : (
           <ul className="divide-y divide-line">
             {billing.payments.map((p) => (
               <li key={`${p.created_at}-${p.amount_minor}`} className="py-3 flex items-center justify-between gap-3 text-sm">
-                <span className="text-text-2 tabular-nums">{formatDate(p.created_at)}</span>
+                <span className="text-text-2 tabular-nums">{formatDay(p.created_at, lang)}</span>
                 <span className="font-semibold text-ink tabular-nums">{formatMoney(p.amount_minor, p.currency_code)}</span>
-                <StatusPill tone={PAYMENT_TONE[p.status as keyof typeof PAYMENT_TONE] ?? "neutral"}>{PAYMENT_LABEL[p.status] ?? p.status}</StatusPill>
+                <StatusPill tone={PAYMENT_TONE[p.status as keyof typeof PAYMENT_TONE] ?? "neutral"}>{t.paymentLabel[p.status] ?? p.status}</StatusPill>
               </li>
             ))}
           </ul>
@@ -126,15 +126,6 @@ export default function BillingPage() {
     </>
   );
 }
-
-// Raw provider statuses mean nothing to an owner.
-const PAYMENT_LABEL: Record<string, string> = {
-  captured: "Paid",
-  authorized: "Authorised",
-  created: "Pending",
-  failed: "Failed",
-  refunded: "Refunded",
-};
 
 function PaidCard({
   billing,
@@ -148,6 +139,8 @@ function PaidCard({
   onRefresh: () => Promise<void>;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const t = useStrings(billingText);
+  const lang = useOwnerLang();
   const option = billing.plans.find((p) => p.code === plan);
   const settled = billing.subscription_status === "active";
 
@@ -177,27 +170,27 @@ function PaidCard({
         </span>
         <div className="min-w-0">
           <h2 ref={heading} tabIndex={-1} className="font-display text-2xl text-ink outline-none">
-            Payment received. Thank you!
+            {t.paidHeading}
           </h2>
           <p className="text-sm text-text-2 mt-1">
-            {option ? `${plan === "annual" ? "Annual" : "Monthly"} plan · ${formatMoney(option.amount_minor, option.currency_code)}${plan === "annual" ? "/year" : "/month"}. ` : ""}
+            {option ? t.paidPlan(plan === "annual", formatMoney(option.amount_minor, option.currency_code)) : ""}
             {settled
               ? billing.current_period_end
-                ? `Your dashboard is fully unlocked. Next renewal on ${formatDate(billing.current_period_end)}.`
-                : "Your dashboard is fully unlocked."
+                ? t.unlockedRenews(formatDay(billing.current_period_end, lang))
+                : t.unlocked
               : confirmed
-                ? "Unlocking your dashboard now."
-                : "We're confirming it with Razorpay; this page updates by itself. Don't pay again."}
+                ? t.unlocking
+                : t.confirming}
           </p>
-          <p className="text-xs text-text-2 mt-2">Razorpay emails your receipt. Your QR code stays exactly the same.</p>
+          <p className="text-xs text-text-2 mt-2">{t.receiptNote}</p>
         </div>
       </div>
       <div className="mt-5 flex flex-col sm:flex-row gap-2">
         <Button href="/app" className="sm:min-w-[200px]">
-          Go to my dashboard
+          {t.goDashboard}
         </Button>
         <Button href="/app/qr" variant="secondary">
-          QR &amp; print files
+          {t.qrFiles}
         </Button>
       </div>
     </section>
@@ -205,26 +198,28 @@ function PaidCard({
 }
 
 function StatusCard({ billing, isPaid }: { billing: BillingStatus; isPaid: boolean }) {
+  const t = useStrings(billingText);
+  const lang = useOwnerLang();
   let title: string;
   let body: string;
   if (isPaid) {
-    title = `Subscribed${billing.plan ? ` · ${billing.plan}` : ""}`;
-    body = billing.current_period_end ? `Renews on ${formatDate(billing.current_period_end)}.` : "Your subscription is active.";
+    title = t.subscribed(billing.plan);
+    body = billing.current_period_end ? t.renewsOn(formatDay(billing.current_period_end, lang)) : t.subscriptionActive;
   } else if (billing.state === "trial") {
-    title = `Free trial · ${billing.trial_days_left ?? 0} ${billing.trial_days_left === 1 ? "day" : "days"} left`;
-    body = "You won't be charged until your trial ends, unless you choose a plan now.";
+    title = t.trialTitle(billing.trial_days_left ?? 0);
+    body = t.trialBody;
   } else if (billing.state === "locked") {
-    title = "Dashboard locked";
-    body = `Your QR still collects for ${billing.credits_left ?? 0} more ${billing.credits_left === 1 ? "review" : "reviews"}. Choose a plan to unlock everything.`;
+    title = t.lockedTitle;
+    body = t.lockedBody(billing.credits_left ?? 0);
   } else if (billing.state === "suspended") {
-    title = "Review collection paused";
-    body = "Your QR shows a neutral page. Choose a plan to switch it back on instantly, with the same QR code.";
+    title = t.suspendedTitle;
+    body = t.suspendedBody;
   } else if (billing.state === "past_due") {
-    title = "Payment failed";
-    body = "Choose a plan below to update your payment method and keep collecting.";
+    title = t.pastDueTitle;
+    body = t.pastDueBody;
   } else {
-    title = "Not subscribed";
-    body = "Choose a plan below to continue.";
+    title = t.notSubscribedTitle;
+    body = t.notSubscribedBody;
   }
   return (
     <Card>
@@ -255,6 +250,7 @@ function PlanCard({
   disabled: boolean;
   onPick: () => void;
 }) {
+  const t = useStrings(billingText);
   return (
     <div className={`rounded-xl border p-5 flex flex-col ${highlight ? "border-accent bg-accent-50/40" : "border-line bg-sheet"}`}>
       <div className="flex items-center justify-between gap-2">
@@ -267,7 +263,7 @@ function PlanCard({
       </p>
       <p className="text-sm text-text-2 mt-1 flex-1">{note}</p>
       <Button onClick={onPick} loading={loading} disabled={disabled} full className="mt-4" variant={highlight ? "primary" : "secondary"}>
-        Pay {price}
+        {t.pay(price)}
       </Button>
     </div>
   );

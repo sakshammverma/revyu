@@ -3,19 +3,23 @@
 import { FeedbackInbox } from "@/components/dashboard/FeedbackInbox";
 import { LockedNotice } from "@/components/portal/LockedNotice";
 import { useOwner } from "@/components/portal/OwnerContext";
+import { PullToRefresh } from "@/components/portal/PullToRefresh";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { getFeedbackInbox, getOverview, isDashboardLocked } from "@/lib/dashboard/api";
+import { useStrings } from "@/lib/i18n/owner/core";
+import { feedbackText } from "@/lib/i18n/owner/dashboard";
 import { useAsync } from "@/lib/useAsync";
 
 export default function FeedbackPage() {
   const { outlet } = useOwner();
+  const t = useStrings(feedbackText);
   const locked = isDashboardLocked(outlet.state);
 
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">Feedback</h1>
-        <p className="text-sm text-text-2 mt-1">Answer quickly. It&rsquo;s the cheapest way to keep a customer.</p>
+        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
       </div>
       {locked ? <LockedFeedback outletId={outlet.outlet_id} /> : <Inbox outletId={outlet.outlet_id} />}
     </>
@@ -23,26 +27,45 @@ export default function FeedbackPage() {
 }
 
 function Inbox({ outletId }: { outletId: string }) {
+  const { refresh } = useOwner();
+  const t = useStrings(feedbackText);
   const { data, error, reload } = useAsync(() => getFeedbackInbox(outletId), [outletId]);
-  if (error) return <ErrorState message="We couldn't load your feedback." onRetry={reload} />;
-  if (!data) return <Skeleton className="h-64" />;
-  return <FeedbackInbox items={data.items} />;
+  const ptr = (
+    <PullToRefresh
+      onRefresh={async () => {
+        reload();
+        await refresh(); // the unread badge
+      }}
+    />
+  );
+  if (error) return <>{ptr}<ErrorState message={t.loadError} onRetry={reload} /></>;
+  if (!data) return <>{ptr}<Skeleton className="h-64" /></>;
+  // The inbox keeps its own (optimistic) copy, so a refresh that brings different messages remounts it.
+  const key = data.items.map((i) => `${i.id}:${i.resolved ? 1 : 0}`).join(",");
+  return (
+    <>
+      {ptr}
+      <FeedbackInbox key={key} items={data.items} />
+    </>
+  );
 }
 
 function LockedFeedback({ outletId }: { outletId: string }) {
   // The overview stays readable while locked, and carries the message count.
   const { data } = useAsync(() => getOverview(outletId), [outletId]);
+  const t = useStrings(feedbackText);
   const n = data?.feedback_count;
   return (
     <LockedNotice
       headline={
         n === undefined
-          ? "Your private feedback is waiting"
+          ? t.lockedWaiting
           : n === 0
-            ? "No private messages yet"
-            : `${n} private ${n === 1 ? "message is" : "messages are"} waiting`
+            ? t.lockedNone
+            : t.lockedCount(n)
       }
-      body="Customers who tell you privately what went wrong are giving you a chance to fix it. Unlock to read and answer them."
+      body={t.lockedBody}
+
     />
   );
 }

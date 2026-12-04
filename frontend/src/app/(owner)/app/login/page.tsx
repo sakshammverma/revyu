@@ -8,6 +8,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Field } from "@/components/ui";
 import { DashboardApiError, getMyOutlet, requestOtp, verifyOtp } from "@/lib/dashboard/api";
 import { safeNextPath } from "@/lib/ownerSession";
+import { LanguageToggle } from "@/components/portal/LanguageSwitch";
+import { useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
+import { loginText } from "@/lib/i18n/owner/shell";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 30;
@@ -24,6 +27,8 @@ export default function LoginPage() {
 }
 
 function LoginForm() {
+  const t = useStrings(loginText);
+  const lang = useOwnerLang();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
@@ -54,7 +59,7 @@ function LoginForm() {
   async function sendCode(isResend = false) {
     if (busy) return;
     if (!EMAIL_RE.test(email.trim())) {
-      setEmailError("Enter a valid email address, like name@business.com");
+      setEmailError(t.invalidEmail);
       return;
     }
     setBusy(true);
@@ -69,10 +74,10 @@ function LoginForm() {
     } catch (e) {
       setEmailError(
         e instanceof DashboardApiError && e.code === "RATE_LIMITED"
-          ? "Too many attempts. Please wait a few minutes and try again."
+          ? t.rateLimited
           : e instanceof DashboardApiError
-            ? "We couldn't send the code because of a problem on our side. Please try again in a few minutes."
-            : "We couldn't send the code. Check your connection and try again."
+            ? t.serverError
+            : t.networkError
       );
     } finally {
       setBusy(false);
@@ -89,10 +94,10 @@ function LoginForm() {
       const c = e instanceof DashboardApiError ? e.code : "";
       setCodeError(
         c === "OTP_ATTEMPTS_EXCEEDED"
-          ? "Too many incorrect attempts. Request a new code."
+          ? t.attemptsExceeded
           : c === "RATE_LIMITED"
-            ? "Too many attempts. Please wait a few minutes."
-            : "That code is incorrect or has expired. Check it or request a new one."
+            ? t.rateLimitedShort
+            : t.wrongCode
       );
     } finally {
       setBusy(false);
@@ -112,7 +117,7 @@ function LoginForm() {
       setCodeError(null);
       setCooldown(RESEND_SECONDS);
     } catch {
-      setEmailError("Couldn't start the demo. Please try again.");
+      setEmailError(t.demoFailed);
     } finally {
       setBusy(false);
     }
@@ -121,9 +126,12 @@ function LoginForm() {
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-bg">
       <div className="v2-sheet border border-line max-w-sm w-full p-6 sm:p-8">
-        <Link href="/" className="text-ink flex mb-6 pb-5 border-b border-line">
-          <Logo className="text-xl" markClassName="w-6 h-6" />
-        </Link>
+        <div className="flex items-center justify-between gap-3 mb-6 pb-5 border-b border-line">
+          <Link href="/" className="text-ink flex">
+            <Logo className="text-xl" markClassName="w-6 h-6" />
+          </Link>
+          <LanguageToggle />
+        </div>
 
         {step === "email" ? (
           <form
@@ -135,11 +143,11 @@ function LoginForm() {
             noValidate
           >
             <div>
-              <h1 className="font-display text-2xl text-ink">Owner login</h1>
-              <p className="text-sm text-text-2 mt-1">We&rsquo;ll email you a one-time code. No password needed.</p>
+              <h1 className="font-display text-2xl text-ink">{t.title}</h1>
+              <p className="text-sm text-text-2 mt-1">{t.intro}</p>
             </div>
             <Field
-              label="Email"
+              label={t.email}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -149,19 +157,19 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
             />
             <Button type="submit" loading={busy} full>
-              Send code
+              {t.sendCode}
             </Button>
             <p className="text-xs text-text-2 text-center">
-              New to Revyu?{" "}
+              {t.newHere}{" "}
               <Link href="/signup" className="text-accent font-semibold underline underline-offset-2">
-                Start your free trial
+                {t.startTrial}
               </Link>
             </p>
             {DEMO_EMAIL && (
               <div className="border-t border-line pt-4 mt-1 flex flex-col gap-2 items-center">
-                <p className="text-xs text-text-2">Want to explore first?</p>
+                <p className="text-xs text-text-2">{t.exploreFirst}</p>
                 <Button type="button" variant="secondary" full loading={busy} onClick={startDemo}>
-                  Try demo account
+                  {t.tryDemo}
                 </Button>
               </div>
             )}
@@ -175,26 +183,26 @@ function LoginForm() {
             }}
           >
             <div>
-              <h1 className="font-display text-2xl text-ink">{isDemo ? "Enter the demo code" : "Check your email"}</h1>
+              <h1 className="font-display text-2xl text-ink">{isDemo ? t.demoTitle : t.checkEmail}</h1>
               {isDemo ? (
                 <p className="text-sm text-text-2 mt-1 leading-relaxed">
-                  Use code <strong className="text-ink font-mono tracking-widest">{DEMO_OTP}</strong> to log into the demo dashboard.
+                  {t.demoUseBefore} <strong className="text-ink font-mono tracking-widest">{DEMO_OTP}</strong> {t.demoUseAfter}
                 </p>
               ) : (
                 <p className="text-sm text-text-2 mt-1 leading-relaxed">
-                  If this email has an account, we sent a 6-digit code and a login link to <strong className="text-ink">{email}</strong>.{" "}
+                  {t.sentBefore} <strong className="text-ink">{email}</strong>{lang === "hi" ? "" : "."}{" "}
                   <button
                     type="button"
                     className="text-accent font-semibold underline underline-offset-2 cursor-pointer"
                     onClick={() => setStep("email")}
                   >
-                    Change email
+                    {t.changeEmail}
                   </button>
                 </p>
               )}
             </div>
             <Field
-              label="6-digit code"
+              label={t.codeLabel}
               inputMode="numeric"
               autoComplete="one-time-code"
               autoFocus
@@ -209,7 +217,7 @@ function LoginForm() {
               className="font-mono tabular-nums text-lg tracking-[0.5em]"
             />
             <Button type="submit" loading={busy} disabled={code.length !== 6} full>
-              Log in
+              {t.logIn}
             </Button>
             <div className="text-sm text-text-2 text-center">
               {isDemo ? (
@@ -218,12 +226,12 @@ function LoginForm() {
                   className="text-accent font-semibold cursor-pointer underline underline-offset-2"
                   onClick={() => { setStep("email"); setIsDemo(false); setEmail(""); }}
                 >
-                  Back to login
+                  {t.backToLogin}
                 </button>
               ) : (
                 <>
                   {cooldown > 0 ? (
-                    <span>Resend available in {cooldown}s</span>
+                    <span>{t.resendIn(cooldown)}</span>
                   ) : (
                     <button
                       type="button"
@@ -231,15 +239,15 @@ function LoginForm() {
                       disabled={busy}
                       onClick={() => sendCode(true)}
                     >
-                      {busy ? "Sending…" : "Resend code"}
+                      {busy ? t.sending : t.resend}
                     </button>
                   )}
                   {resent && cooldown > 0 && (
                     <p role="status" className="mt-1 text-xs text-success">
-                      A new code is on its way.
+                      {t.newCodeSent}
                     </p>
                   )}
-                  <p className="mt-2 text-xs">Not there after a minute? Check your spam folder.</p>
+                  <p className="mt-2 text-xs">{t.spamHint}</p>
                 </>
               )}
             </div>
