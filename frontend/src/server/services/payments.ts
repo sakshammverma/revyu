@@ -64,6 +64,8 @@ export interface PaymentProvider {
   verifyWebhookSignature(payload: Uint8Array, signature: string): boolean;
   /** atCycleEnd: stop renewing but keep the paid cycle (owner cancel); else cancel now. */
   cancelSubscription(subscriptionId: string, opts?: { atCycleEnd?: boolean }): Promise<void>;
+  /** Move an authorised, not yet charged mandate's first debit (cards and eMandate; UPI refuses). */
+  rescheduleFirstCharge(subscriptionId: string, startAt: Date): Promise<void>;
   refundPayment(paymentId: string): Promise<void>;
 }
 
@@ -131,6 +133,10 @@ export class MockPaymentProvider implements PaymentProvider {
     assertLocal();
   }
 
+  async rescheduleFirstCharge(): Promise<void> {
+    assertLocal();
+  }
+
   async refundPayment(): Promise<void> {
     assertLocal();
   }
@@ -157,10 +163,10 @@ export class RazorpayProvider implements PaymentProvider {
     return Boolean(this.keyId && this.keySecret);
   }
 
-  private async post(path: string, json: unknown, failure: string): Promise<Record<string, unknown>> {
+  private async post(path: string, json: unknown, failure: string, method = "POST"): Promise<Record<string, unknown>> {
     try {
       const resp = await fetch(RAZORPAY_API_BASE + path, {
-        method: "POST",
+        method,
         headers: {
           Authorization: "Basic " + Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64"),
           "Content-Type": "application/json",
@@ -255,6 +261,15 @@ export class RazorpayProvider implements PaymentProvider {
 
   async cancelSubscription(subscriptionId: string, opts: { atCycleEnd?: boolean } = {}): Promise<void> {
     await this.post(`/subscriptions/${subscriptionId}/cancel`, { cancel_at_cycle_end: opts.atCycleEnd ? 1 : 0 }, "Cancel failed");
+  }
+
+  async rescheduleFirstCharge(subscriptionId: string, startAt: Date): Promise<void> {
+    await this.post(
+      `/subscriptions/${subscriptionId}`,
+      { start_at: Math.floor(startAt.getTime() / 1000), schedule_change_at: "now", customer_notify: 0 },
+      "Reschedule failed",
+      "PATCH",
+    );
   }
 
   async refundPayment(paymentId: string): Promise<void> {

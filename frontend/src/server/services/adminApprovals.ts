@@ -19,6 +19,7 @@ import { DAY_MS, latestSubscription, periodDays, releaseSignupPayment } from "./
 import { TRIAL_DAYS } from "./trial";
 import { issueWelcomeLink } from "./ownerAuth";
 import { buildFlowConfig } from "./flow";
+import { getProviderByName } from "./payments";
 import { buildReviewUrl, getPlaceSnapshot, PlacesUnavailableError } from "./places";
 import { pyIso } from "./pyDate";
 import { voidReward } from "./referrals";
@@ -163,6 +164,22 @@ export async function approveOutlet(db: DbLike, outletId: string, body: z.infer<
       .update(subscriptions)
       .set({ currentPeriodEnd: new Date(now.getTime() + (TRIAL_DAYS + periodDays(sub.plan)) * DAY_MS) })
       .where(eq(subscriptions.id, sub.id));
+  }
+
+  // A signup mandate's first debit was set at checkout to checkout + trial. The
+  // trial starts now, so a slow approval would charge that many days early: move
+  // the debit to the real trial end. Cards and eMandate allow it; UPI AutoPay
+  // refuses, and the founder is told to approve UPI signups quickly.
+  if (sub && sub.status === "pending" && sub.mandateStatus === "active" && !sub.cancelledAt && sub.razorpaySubscriptionId && !sub.razorpayOrderId) {
+    const trialEnd = new Date(now.getTime() + TRIAL_DAYS * DAY_MS);
+    try {
+      await getProviderByName(sub.provider).rescheduleFirstCharge(sub.razorpaySubscriptionId, trialEnd);
+    } catch (err) {
+      console.error(
+        `First AutoPay debit of ${sub.razorpaySubscriptionId} (subscription ${sub.id}) stays on its checkout date; the gateway refused the move:`,
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   // SRS-19.5: email the owner their dashboard link (QR + print files live there).

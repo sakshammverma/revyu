@@ -134,6 +134,32 @@ describe("wallet routes", () => {
       expect(json.detail.error.message).toMatch(/transfer code/);
     }));
 
+  it("locks a network out after 5 'already a member' answers a day, without counting real sign-ups", () =>
+    inTx(async (tx) => {
+      const { outlet } = await world(tx);
+      await joinWallet(outlet.slug);
+      holder.limits = true;
+      try {
+        const ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.7`;
+        const post = (phone: string) =>
+          postCode(
+            makeRequest(flow(outlet.slug, "join"), {
+              body: { name: "Probe", phone, consent: false },
+              headers: { "x-forwarded-for": ip },
+            }),
+            slugCtx(outlet.slug),
+          );
+        // New members do not count toward the lockout.
+        for (const p of ["9876500001", "9876500002", "9876500003"]) expect((await post(p)).status).toBe(201);
+        const statuses: number[] = [];
+        for (let i = 0; i < 6; i++) statuses.push((await post("98765 43210")).status);
+        expect(statuses).toEqual([409, 409, 409, 409, 409, 429]);
+        expect((await post("9876500009")).status).toBe(429);
+      } finally {
+        holder.limits = false;
+      }
+    }));
+
   it("validates the join body and the number (422), stores the consent choice as sent", () =>
     inTx(async (tx) => {
       const { outlet } = await world(tx);

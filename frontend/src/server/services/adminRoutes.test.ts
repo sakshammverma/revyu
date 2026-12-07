@@ -30,6 +30,7 @@ vi.mock("@/server/env", async (importOriginal) => {
 });
 
 import { GET as listApprovals } from "@/app/api/admin/approvals/route";
+import { MockPaymentProvider } from "@/server/services/payments";
 import { POST as approve } from "@/app/api/admin/approvals/[outletId]/approve/route";
 import { PATCH as patchPlace } from "@/app/api/admin/approvals/[outletId]/place/route";
 import { GET as preview } from "@/app/api/admin/approvals/[outletId]/preview/route";
@@ -211,6 +212,32 @@ describe("approval queue", () => {
       // Second approval is a 404 and sends nothing more (idempotent).
       expect((await call({ place_verified: true, placement_confirmed: true })).status).toBe(404);
       expect((await notesFor(tx, outlet.id)).filter((n) => n.template === "outlet_activated")).toHaveLength(1);
+    }));
+
+  it("approval moves an authorised signup mandate's first debit to the real trial end", () =>
+    inTx(async (tx) => {
+      const { account, outlet } = await pendingOutlet(tx);
+      await tx.insert(subscriptions).values({
+        id: crypto.randomUUID(),
+        accountId: account.id,
+        plan: "monthly",
+        status: "pending",
+        mandateStatus: "active",
+        provider: "mock",
+        razorpaySubscriptionId: "sub_mock_signup",
+      });
+      const spy = vi.spyOn(MockPaymentProvider.prototype, "rescheduleFirstCharge");
+      try {
+        const before = Date.now();
+        expect((await approve(req("/api/x", { place_verified: true, placement_confirmed: true }), ctx(outlet.id))).status).toBe(200);
+        expect(spy).toHaveBeenCalledTimes(1);
+        const [id, at] = spy.mock.calls[0] as unknown as [string, Date];
+        expect(id).toBe("sub_mock_signup");
+        expect(at.getTime() - before).toBeGreaterThanOrEqual(15 * 86_400_000);
+        expect(at.getTime() - Date.now()).toBeLessThanOrEqual(15 * 86_400_000);
+      } finally {
+        spy.mockRestore();
+      }
     }));
 
   it("request-info keeps the outlet pending and emails the question", () =>
