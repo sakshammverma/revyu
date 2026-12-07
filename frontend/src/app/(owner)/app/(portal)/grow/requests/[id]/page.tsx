@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { PaymentSettleNotice } from "@/components/dashboard/PaymentSettleNotice";
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { Btn, TextArea } from "@/components/ui/kit";
+import { handledAsDemo } from "@/lib/dashboard/api";
+import { useSettlePayment } from "@/lib/dashboard/settlePayment";
 import { HubApiError, formatMoney, growthApi, type ServiceRequest } from "@/lib/hub/api";
-import { growText } from "@/lib/i18n/owner/account";
+import { growText, paymentSettleText } from "@/lib/i18n/owner/account";
 import { common } from "@/lib/i18n/owner/common";
 import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { useAsync } from "@/lib/useAsync";
@@ -25,8 +28,14 @@ export default function RequestPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useStrings(growText);
+  const ps = useStrings(paymentSettleText);
   const c = useStrings(common);
   const lang = useOwnerLang();
+  const settle = useSettlePayment(async () => {
+    const next = await growthApi.request(id);
+    setReq(next);
+    return !!next.paid;
+  });
 
   async function run(fn: () => Promise<ServiceRequest>) {
     if (busy) return;
@@ -36,7 +45,7 @@ export default function RequestPage() {
       setReq(await fn());
       setMsg("");
     } catch (e) {
-      setError(e instanceof HubApiError ? e.message : c.somethingWrong);
+      if (!handledAsDemo(e)) setError(e instanceof HubApiError ? e.message : c.somethingWrong);
     } finally {
       setBusy(false);
     }
@@ -46,9 +55,18 @@ export default function RequestPage() {
     if (!req) return;
     setBusy(true);
     setError(null);
+    let info, r;
     try {
-      const info = await growthApi.payRequest(req.id);
-      const r = await runCheckout(info, req.service_name);
+      info = await growthApi.payRequest(req.id);
+      r = await runCheckout(info, req.service_name);
+    } catch (e) {
+      // Only here (starting the payment, or the owner closing Razorpay) has nothing been charged.
+      if (!(e instanceof CheckoutCancelled) && !handledAsDemo(e))
+        setError(e instanceof HubApiError ? e.message : ps.startFailed);
+      setBusy(false);
+      return;
+    }
+    try {
       setReq(
         await growthApi.confirmRequestPayment(req.id, {
           razorpay_payment_id: r.razorpay_payment_id,
@@ -56,9 +74,9 @@ export default function RequestPage() {
           razorpay_signature: r.razorpay_signature,
         })
       );
-    } catch (e) {
-      if (!(e instanceof CheckoutCancelled))
-        setError(e instanceof HubApiError ? e.message : t.payFailed);
+    } catch {
+      // Razorpay took the payment; the server's webhook confirms it shortly. Never invite a second payment.
+      settle.startConfirming();
     } finally {
       setBusy(false);
     }
@@ -121,6 +139,8 @@ export default function RequestPage() {
         <Card title={req.paid ? t.paymentReceived : t.payment}>
           {req.paid ? (
             <p className="text-sm text-ink">{t.thanksReceived(formatMoney(req.quoted_amount_minor, req.currency_code))}</p>
+          ) : settle.phase !== "idle" ? (
+            <PaymentSettleNotice phase={settle.phase} />
           ) : (
             <>
               <p className="text-sm text-text-2">{t.payToStart}</p>

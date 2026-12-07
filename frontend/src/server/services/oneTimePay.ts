@@ -98,3 +98,22 @@ export async function confirmPayment(
   const [current] = await db.select().from(servicePayments).where(eq(servicePayments.id, pay.id)).limit(1);
   return current;
 }
+
+/**
+ * `order.paid` webhook (signature already verified by the route): marks the
+ * matching one-time order paid. Returns the row, or null if the order isn't one
+ * of ours. Idempotent: an already-paid row is returned unchanged.
+ */
+export async function markOrderPaidFromWebhook(db: DbLike, orderId: string, paymentId: string | undefined): Promise<ServicePayment | null> {
+  const [pay] = await db.select().from(servicePayments).where(eq(servicePayments.providerOrderId, orderId)).limit(1);
+  if (!pay) return null;
+  if (pay.status === "paid") return pay;
+  const [updated] = await db
+    .update(servicePayments)
+    .set({ status: "paid", providerPaymentId: paymentId ?? null, paidAt: new Date() })
+    .where(and(eq(servicePayments.id, pay.id), eq(servicePayments.status, "created")))
+    .returning();
+  if (updated) return updated;
+  const [current] = await db.select().from(servicePayments).where(eq(servicePayments.id, pay.id)).limit(1);
+  return current ?? null;
+}

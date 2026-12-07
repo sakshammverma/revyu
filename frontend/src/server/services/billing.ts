@@ -12,13 +12,13 @@
  * `pending_payment` rows are invisible everywhere (no queue entry, no QR, no
  * flow): they exist only so the checkout has something to attach to.
  */
-import { and, desc, eq, gt, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 
 import { schema, type DbLike } from "@/server/db";
 import { getProviderByName, PaymentProviderUnavailableError } from "./payments";
 import { markRefereePaid } from "./referrals";
 
-const { outlets, payments, subscriptions } = schema;
+const { notifications, outlets, payments, subscriptions } = schema;
 
 export type Subscription = typeof subscriptions.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
@@ -106,6 +106,10 @@ export async function markCheckoutComplete(db: DbLike, subscription: Subscriptio
     subscription.mandateStatus = "active";
   }
 
+  // Paying again from the dashboard (during the trial, to switch plan or to fix a
+  // failing card) must replace the earlier mandate, not run beside it.
+  await supersedeOtherSubscriptions(db, subscription.accountId, subscription.id);
+
   const [outlet] = await db.select().from(outlets).where(eq(outlets.accountId, subscription.accountId)).limit(1);
   if (outlet && outlet.state === "pending_payment") {
     await db.update(outlets).set({ state: "pending_approval", submittedAt: now, updatedAt: now }).where(eq(outlets.id, outlet.id));
@@ -113,6 +117,51 @@ export async function markCheckoutComplete(db: DbLike, subscription: Subscriptio
     outlet.submittedAt = now;
   }
   return outlet ?? null;
+}
+
+/** Statuses whose provider mandate may still charge the owner. */
+const LIVE_SUBSCRIPTION_STATUSES = ["pending", "active", "past_due"];
+export const SUPERSEDED = "superseded";
+
+/**
+ * A confirmed checkout replaces every other live subscription on the account:
+ * each is marked `superseded` (not `cancelled`, so the cancellation-expiry job
+ * never deactivates the outlet over it) and its recurring mandate is cancelled
+ * at the gateway. Without this, a trial owner who pays early is charged again
+ * by the signup mandate at trial end, and a past-due owner's old mandate keeps
+ * failing and suspends a paid outlet.
+ */
+export async function supersedeOtherSubscriptions(db: DbLike, accountId: string, keepId: string): Promise<void> {
+  const others = await db
+    .update(subscriptions)
+    .set({ status: SUPERSEDED, graceUntil: null })
+    .where(
+      and(
+        eq(subscriptions.accountId, accountId),
+        ne(subscriptions.id, keepId),
+        inArray(subscriptions.status, LIVE_SUBSCRIPTION_STATUSES),
+      ),
+    )
+    .returning();
+  for (const sub of others) await cancelMandate(sub);
+}
+
+/**
+ * Best effort: a gateway failure is logged for the founder to cancel by hand,
+ * never thrown, because the owner's new payment has already been taken.
+ */
+export async function cancelMandate(sub: Subscription): Promise<void> {
+  // Only an authorised recurring mandate can charge; one-time orders and
+  // never-authorised checkouts have nothing to cancel.
+  if (!sub.razorpaySubscriptionId || sub.razorpayOrderId || sub.mandateStatus !== "active") return;
+  try {
+    await getProviderByName(sub.provider).cancelSubscription(sub.razorpaySubscriptionId);
+  } catch (err) {
+    console.error(
+      `Superseded mandate ${sub.razorpaySubscriptionId} (subscription ${sub.id}) was not cancelled at the gateway; cancel it by hand:`,
+      err instanceof Error ? err.message : err,
+    );
+  }
 }
 
 /**
@@ -136,6 +185,43 @@ export async function hasPaidPeriod(db: DbLike, accountId: string): Promise<bool
 }
 
 /**
+ * The signup mandate is authorised and its first charge is still to come (it
+ * lands around the end of the trial). Such an owner has set up payment: they
+ * must not be locked or told to "choose a plan" while the debit is in flight.
+ */
+export async function hasAuthorisedMandate(db: DbLike, accountId: string): Promise<boolean> {
+  const [sub] = await db
+    .select({ id: subscriptions.id })
+    .from(subscriptions)
+    .where(
+      and(
+        eq(subscriptions.accountId, accountId),
+        eq(subscriptions.status, "pending"),
+        eq(subscriptions.mandateStatus, "active"),
+        isNull(subscriptions.cancelledAt),
+      ),
+    )
+    .limit(1);
+  return Boolean(sub);
+}
+
+/**
+ * Suspended by the founder by hand (policy breach, abuse), not for non-payment.
+ * The override is audited as an `admin_state_override` row "x -> suspended: why";
+ * such an outlet must not unsuspend itself by paying.
+ */
+export async function founderSuspended(db: DbLike, outlet: Pick<Outlet, "id" | "state">): Promise<boolean> {
+  if (outlet.state !== "suspended") return false;
+  const [last] = await db
+    .select({ error: notifications.error })
+    .from(notifications)
+    .where(and(eq(notifications.outletId, outlet.id), eq(notifications.template, "admin_state_override")))
+    .orderBy(desc(notifications.createdAt))
+    .limit(1);
+  return Boolean(last?.error && / -> suspended:/.test(last.error));
+}
+
+/**
  * SRS-19.7: on rejection, cancel any mandate and refund any captured payment.
  * Returns human-readable problems (empty if all clean); never throws on a
  * gateway hiccup so it can't block the admin's rejection.
@@ -145,7 +231,7 @@ export async function releaseSignupPayment(db: DbLike, accountId: string): Promi
   const subs = await db.select().from(subscriptions).where(eq(subscriptions.accountId, accountId));
   for (const sub of subs) {
     const provider = getProviderByName(sub.provider);
-    if (sub.razorpaySubscriptionId && sub.status !== "cancelled" && sub.status !== "abandoned") {
+    if (sub.razorpaySubscriptionId && !["cancelled", "abandoned", SUPERSEDED].includes(sub.status)) {
       try {
         await provider.cancelSubscription(sub.razorpaySubscriptionId);
       } catch (err) {

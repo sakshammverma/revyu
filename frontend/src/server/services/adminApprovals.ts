@@ -15,14 +15,15 @@ import { schema, type DbLike } from "@/server/db";
 import { getEnv } from "@/server/env";
 import { HttpError } from "@/server/http";
 import { notify } from "@/server/notifications";
-import { latestSubscription, releaseSignupPayment } from "./billing";
+import { DAY_MS, latestSubscription, periodDays, releaseSignupPayment } from "./billing";
+import { TRIAL_DAYS } from "./trial";
 import { issueWelcomeLink } from "./ownerAuth";
 import { buildFlowConfig } from "./flow";
 import { buildReviewUrl, getPlaceSnapshot, PlacesUnavailableError } from "./places";
 import { pyIso } from "./pyDate";
 import { voidReward } from "./referrals";
 
-const { accounts, outlets } = schema;
+const { accounts, outlets, subscriptions } = schema;
 
 export const approveBody = z.object({
   place_verified: z.boolean(),
@@ -152,6 +153,17 @@ export async function approveOutlet(db: DbLike, outletId: string, body: z.infer<
     .where(and(eq(outlets.id, outletId), eq(outlets.state, "pending_approval")))
     .returning();
   if (!claimed) throw new HttpError(404, "OUTLET_NOT_FOUND"); // lost a race with another approve/reject
+
+  // A one-time signup payment (annual order, or the fallback when no mandate could
+  // be set up) pays for the period after the free trial, which starts now, not at
+  // checkout: otherwise the trial and any wait for approval eat into what was paid.
+  const sub = await latestSubscription(db, claimed.accountId);
+  if (sub && sub.status === "active" && sub.mandateStatus === "not_applicable" && !sub.cancelledAt) {
+    await db
+      .update(subscriptions)
+      .set({ currentPeriodEnd: new Date(now.getTime() + (TRIAL_DAYS + periodDays(sub.plan)) * DAY_MS) })
+      .where(eq(subscriptions.id, sub.id));
+  }
 
   // SRS-19.5: email the owner their dashboard link (QR + print files live there).
   const [account] = await db.select().from(accounts).where(eq(accounts.id, claimed.accountId)).limit(1);

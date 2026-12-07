@@ -4,8 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/portal/AppShell";
+import { DemoReadOnlyNotice } from "@/components/portal/DemoReadOnlyNotice";
 import { OwnerProvider } from "@/components/portal/OwnerContext";
-import { SignupStatus } from "@/components/marketing/SignupStatus";
+import { PreLiveCard } from "@/components/portal/PreLiveCard";
 import { Button, Skeleton, ToastProvider } from "@/components/ui";
 import { Logo } from "@/components/ui/Logo";
 import { logout } from "@/lib/dashboard/api";
@@ -34,6 +35,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
   const st = useStrings(shellText);
   return (
     <ToastProvider>
+      <DemoReadOnlyNotice />
       <OwnerProvider
         loading={
           <div className="min-h-screen bg-bg p-6 flex flex-col gap-4 max-w-5xl mx-auto" aria-busy="true" aria-label={st.loadingDashboard}>
@@ -62,7 +64,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
               <Logo className="text-xl" markClassName="w-6 h-6" />
             </Link>
             <div className="w-full">
-              <SignupStatus signupId={outlet.outlet_id} />
+              <PreLiveCard outletId={outlet.outlet_id} initialState={outlet.state} />
             </div>
             <LogOutButton />
           </main>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { TabProps } from "@/components/hub-editor/PageTab";
 import { Icon } from "@/components/hub/Icons";
 import { Btn, Card, EmptyState, Sheet, Switch, TextArea, TextInput } from "@/components/ui/kit";
+import { handledAsDemo } from "@/lib/dashboard/api";
 import { HubApiError, formatMoney, type BadgeInput, type LoyaltyState, type MemberRow } from "@/lib/hub/api";
 import { common } from "@/lib/i18n/owner/common";
 import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
@@ -53,7 +54,7 @@ export function RewardsTab({ api, reload, toast }: TabProps) {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- sync with external/async source on mount
   useEffect(() => { load().catch(() => setLoadFailed(true)); }, [load]);
 
-  const fail = (e: unknown) => toast(e instanceof HubApiError ? e.message : cm.somethingWrong, "error");
+  const fail = (e: unknown) => { if (!handledAsDemo(e)) toast(e instanceof HubApiError ? e.message : cm.somethingWrong, "error"); };
 
   async function act(fn: () => Promise<void>) {
     if (acting) return;
@@ -75,7 +76,7 @@ export function RewardsTab({ api, reload, toast }: TabProps) {
       await reload();
       toast(t.badgeSaved);
     } catch (err) {
-      setError(err instanceof HubApiError ? err.message : t.saveFailed);
+      if (!handledAsDemo(err)) setError(err instanceof HubApiError ? err.message : t.saveFailed);
     } finally {
       setBusy(false);
     }

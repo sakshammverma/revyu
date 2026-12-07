@@ -28,12 +28,25 @@ export interface FlowConfig {
 // A request on a stalled 4G link must fail in bounded time, or the button sits on "Sending…" forever.
 const TIMEOUT_MS = 12_000;
 
+/**
+ * AbortSignal.timeout() needs Safari 16 / Chrome 103. On older phones (and the
+ * in-app browsers built on them) calling it throws, which used to make every
+ * private-feedback send fail, so fall back to a controller and a timer.
+ */
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+  if (typeof AbortController === "undefined") return undefined;
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), ms);
+  return controller.signal;
+}
+
 export async function createSession(slug: string, sessionId: string, deviceHash: string) {
   return fetch(`${API_BASE}/api/flow/${slug}/session`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ session_id: sessionId, device_hash: deviceHash }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: timeoutSignal(TIMEOUT_MS),
   }).catch(() => {
     // Never block the flow on a network failure (04-ARCHITECTURE.md §3.1).
   });
@@ -55,7 +68,7 @@ export async function submitFeedback(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: timeoutSignal(TIMEOUT_MS),
     });
     if (res.ok) return "ok";
     if (res.status === 400) return "session";

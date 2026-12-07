@@ -2,18 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { hubStrings, menuTitle } from "@/lib/flow/hubStrings";
+import type { FlowLang } from "@/lib/flow/strings";
 import { beacon, formatMoney, type MenuItemData, type MenuPayload } from "@/lib/hub/api";
 
-const DIET: Record<string, { label: string; color: string }> = {
-  veg: { label: "Veg", color: "#449127" },
-  non_veg: { label: "Non-veg", color: "#c62445" },
-  vegan: { label: "Vegan", color: "#2f7a16" },
-  egg: { label: "Egg", color: "#b7791f" },
+const DIET_COLOR: Record<string, string> = {
+  veg: "#449127",
+  non_veg: "#c62445",
+  vegan: "#2f7a16",
+  egg: "#b7791f",
 };
 
-export function PriceText({ item }: { item: MenuItemData }) {
+export function PriceText({ item, lang = "en" }: { item: MenuItemData; lang?: FlowLang }) {
   if (item.price_on_request || item.amount_minor === null)
-    return <span className="text-sm text-text-2">Price on request</span>;
+    return <span className="text-sm text-text-2">{hubStrings(lang).priceOnRequest}</span>;
   return (
     <span className="text-sm font-semibold text-ink whitespace-nowrap">
       {item.price_prefix ? `${item.price_prefix} ` : ""}
@@ -22,7 +24,8 @@ export function PriceText({ item }: { item: MenuItemData }) {
   );
 }
 
-export function MenuView({ data }: { data: MenuPayload }) {
+export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: FlowLang }) {
+  const t = hubStrings(lang);
   const cats = useMemo(() => (data.categories ?? []).filter((c) => c.items.length), [data.categories]);
   const [active, setActive] = useState(cats[0]?.id ?? "");
   const [query, setQuery] = useState("");
@@ -61,7 +64,7 @@ export function MenuView({ data }: { data: MenuPayload }) {
 
   if (!cats.length)
     return (
-      <p className="v2-sheet border border-line p-6 text-sm text-text-2 text-center">Nothing listed yet.</p>
+      <p className="v2-sheet border border-line p-6 text-sm text-text-2 text-center">{t.nothingListed}</p>
     );
 
   return (
@@ -71,8 +74,8 @@ export function MenuView({ data }: { data: MenuPayload }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${data.label?.toLowerCase() ?? "items"}`}
-          aria-label="Search"
+          placeholder={data.label ? t.searchIn(menuTitle(t, data.label)) : t.search}
+          aria-label={t.search}
           className="w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
         />
       )}
@@ -120,9 +123,9 @@ export function MenuView({ data }: { data: MenuPayload }) {
                       {i.dietary.map((d) => (
                         <span
                           key={d}
-                          title={DIET[d]?.label}
+                          title={t.diet[d]}
                           className="w-2.5 h-2.5 rounded-full inline-block"
-                          style={{ background: DIET[d]?.color }}
+                          style={{ background: DIET_COLOR[d] }}
                         />
                       ))}
                     </span>
@@ -130,9 +133,9 @@ export function MenuView({ data }: { data: MenuPayload }) {
                       <span className="block text-sm text-text-2 mt-0.5 line-clamp-2">{i.description}</span>
                     )}
                     <span className="flex items-center gap-2 mt-1.5">
-                      <PriceText item={i} />
-                      {i.duration_min && <span className="text-xs text-text-2">· {i.duration_min} min</span>}
-                      {!i.available && <span className="text-xs font-semibold text-text-2">· Unavailable</span>}
+                      <PriceText item={i} lang={lang} />
+                      {i.duration_min && <span className="text-xs text-text-2">· {t.minutes(i.duration_min)}</span>}
+                      {!i.available && <span className="text-xs font-semibold text-text-2">· {t.itemUnavailable}</span>}
                     </span>
                   </span>
                   {i.photo_url && (
@@ -152,7 +155,7 @@ export function MenuView({ data }: { data: MenuPayload }) {
           </ul>
         </section>
       ))}
-      {q && !shown.length && <p className="text-sm text-text-2 text-center py-6">No matches.</p>}
+      {q && !shown.length && <p className="text-sm text-text-2 text-center py-6">{t.noMatches}</p>}
 
       {open && (
         <div
@@ -161,7 +164,7 @@ export function MenuView({ data }: { data: MenuPayload }) {
           aria-modal="true"
           aria-label={open.name}
         >
-          <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={() => setOpen(null)} />
+          <button type="button" aria-label={t.close} className="absolute inset-0 bg-black/40" onClick={() => setOpen(null)} />
           <div className="relative w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 max-h-[85vh] overflow-y-auto">
             {open.photo_url && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -169,11 +172,11 @@ export function MenuView({ data }: { data: MenuPayload }) {
             )}
             <h3 className="font-display text-xl text-ink">{open.name}</h3>
             <div className="mt-1">
-              <PriceText item={open} />
+              <PriceText item={open} lang={lang} />
             </div>
             {open.description && <p className="text-sm text-text-2 mt-3 leading-relaxed">{open.description}</p>}
             <button type="button" onClick={() => setOpen(null)} className="btn-pill-light w-full min-h-[48px] mt-5">
-              Close
+              {t.close}
             </button>
           </div>
         </div>

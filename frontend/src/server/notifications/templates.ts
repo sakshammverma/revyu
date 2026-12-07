@@ -21,6 +21,7 @@ export const TEMPLATES = [
   "zero_scan_nudge",
   "gap_report",
   "service_update",
+  "plan_ending",
 ] as const;
 
 export type Template = (typeof TEMPLATES)[number];
@@ -111,6 +112,13 @@ export function render(template: string, data: TemplateData): [subject: string, 
         `Your payment for ${s(data.business_name)} didn't go through. ` +
           `You have ${d(data.grace_days, 7)} days before collection ` +
           `pauses. Update your payment method: ${d(data.payment_link, "")}`,
+      ];
+    case "plan_ending":
+      return [
+        "Your Revyu plan ends soon",
+        `The plan for ${s(data.business_name)} was paid once and does not renew by itself. It ends on ` +
+          `${s(data.ends_on)}; after that customers who scan see a neutral page. Choose a plan to keep ` +
+          `collecting, with the same QR code: ${s(data.payment_link)}`,
       ];
     case "trial_reminder":
       return [

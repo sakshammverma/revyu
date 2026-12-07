@@ -110,11 +110,33 @@ export async function getFlowConfig(db: DbLike, slug: string): Promise<FlowConfi
   return outlet ? buildFlowConfig(db, outlet) : null;
 }
 
+/**
+ * Sessions and private feedback exist only for an outlet whose QR is live. The
+ * page never offers the flow otherwise (neutral screen, or preview, which
+ * records nothing), so this only refuses scripts: they can't store messages
+ * or email the owner of a draft, suspended or cancelled outlet.
+ */
+export function requireCollecting(outlet: Outlet): void {
+  if (!isCollecting(outlet.state)) throw new HttpError(409, "NOT_COLLECTING");
+}
+
+/** The flow session must exist and belong to this outlet. */
+export async function requireSession(db: DbLike, outlet: Outlet, sessionId: string): Promise<{ id: string }> {
+  const [session] = await db
+    .select({ id: customerSessions.id, outletId: customerSessions.outletId })
+    .from(customerSessions)
+    .where(eq(customerSessions.id, sessionId))
+    .limit(1);
+  if (!session || session.outletId !== outlet.id) throw new HttpError(400, "INVALID_SESSION");
+  return { id: session.id };
+}
+
 export async function createSession(
   db: DbLike,
   outlet: Outlet,
   input: { sessionId: string; deviceHash: string | null },
 ): Promise<{ session_id: string; started_at: string }> {
+  requireCollecting(outlet);
   // Idempotent by session_id: a client retry or a React effect firing twice
   // must not error the customer flow. ON CONFLICT replaces the old
   // catch-IntegrityError-and-reread dance.
@@ -150,12 +172,8 @@ export async function submitFeedback(
     defer?: (task: () => Promise<void>) => void;
   },
 ): Promise<{ id: string; created_at: string }> {
-  const [session] = await db
-    .select({ id: customerSessions.id, outletId: customerSessions.outletId })
-    .from(customerSessions)
-    .where(eq(customerSessions.id, input.sessionId))
-    .limit(1);
-  if (!session || session.outletId !== outlet.id) throw new HttpError(400, "INVALID_SESSION");
+  requireCollecting(outlet);
+  const session = await requireSession(db, outlet, input.sessionId);
 
   const message = input.message.trim();
   if (!message) throw new HttpError(400, "EMPTY_MESSAGE");

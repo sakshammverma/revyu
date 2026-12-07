@@ -5,10 +5,13 @@ import { Section } from "@/components/chrome/Grid";
 export function LegalPage({
   title,
   subtitle = "Standard merchant terms & conditions",
+  updated,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** "Last updated" date shown under the subtitle. */
+  updated?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -18,6 +21,7 @@ export function LegalPage({
           <MonoLabel tone="muted">Legal Documentation</MonoLabel>
           <h1 className="heading-h1 font-display mt-4 text-ink tracking-tight">{title}</h1>
           <p className="mt-3 text-sm text-text-2">{subtitle}</p>
+          {updated ? <p className="mt-1 text-xs text-text-muted">Last updated: {updated}</p> : null}
         </div>
       </Section>
 

@@ -11,6 +11,7 @@ import { logout } from "@/lib/dashboard/api";
 import { common, navText } from "@/lib/i18n/owner/common";
 import { useStrings } from "@/lib/i18n/owner/core";
 import { useCaptureInstallPrompt } from "@/lib/installPrompt";
+import { supportMailto, supportWhatsAppHref } from "@/lib/support";
 import { LanguageToggle } from "./LanguageSwitch";
 import { useOwner } from "./OwnerContext";
 import { isActive, MOBILE_PRIMARY, NAV, type NavItem } from "./nav";
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useStrings(common);
   const label = (n: NavItem) => nt[n.href as keyof typeof nt] as { label: string; tab?: string } | undefined;
   const current = NAV.find((n) => isActive(pathname, n.href));
+  const whatsApp = supportWhatsAppHref(t.whatsAppHello);
   const moreActive = pathname.startsWith("/app/more") || NAV.some((n) => !MOBILE_PRIMARY.includes(n.href) && isActive(pathname, n.href));
 
   async function handleLogout() {
@@ -82,11 +84,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="p-3 border-t border-line flex flex-col gap-1">
           <a
-            href="mailto:support@revyu.co.in"
+            href={supportMailto}
             className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle"
           >
-            {t.help}
+            {whatsApp ? t.helpEmail : t.help}
           </a>
+          {whatsApp && (
+            <a
+              href={whatsApp}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle"
+            >
+              {t.helpWhatsApp}
+            </a>
+          )}
           <button
             onClick={handleLogout}
             className="px-3 min-h-[40px] flex items-center rounded-[var(--r-control)] text-sm text-text-2 hover:bg-paper-subtle text-left cursor-pointer"

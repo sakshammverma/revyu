@@ -9,7 +9,9 @@ import { and, eq, gt } from "drizzle-orm";
 import { schema, type DbLike } from "@/server/db";
 import { getEnv } from "@/server/env";
 import { notify } from "@/server/notifications";
-import { DAY_MS, markCheckoutComplete, periodDays, recordPayment, type Outlet, type Subscription } from "./billing";
+import { cancelMandate, DAY_MS, founderSuspended, markCheckoutComplete, periodDays, recordPayment, SUPERSEDED, type Outlet, type Subscription } from "./billing";
+import { fulfilServicePayment } from "./growth";
+import { markOrderPaidFromWebhook } from "./oneTimePay";
 import { notifySignupReceived } from "./signup";
 
 const { accounts, outlets, payments, subscriptions } = schema;
@@ -54,8 +56,9 @@ async function accountOutlet(db: DbLike, accountId: string): Promise<Outlet | nu
 }
 
 async function activateIfLive(db: DbLike, outlet: Outlet | null): Promise<void> {
-  if (outlet && PAYABLE_STATES.includes(outlet.state)) {
-    // SRS-12.4 unlock dashboard; SRS-12.9 reactivates collection.
+  if (outlet && PAYABLE_STATES.includes(outlet.state) && !(await founderSuspended(db, outlet))) {
+    // SRS-12.4 unlock dashboard; SRS-12.9 reactivates collection. Never an outlet the
+    // founder suspended by hand: paying doesn't lift that.
     await db.update(outlets).set({ state: "active", updatedAt: new Date() }).where(eq(outlets.id, outlet.id));
   }
 }
@@ -82,17 +85,37 @@ async function recordPaymentIdempotent(db: DbLike, sub: Subscription, paymentEnt
   });
 }
 
+/**
+ * Events for a mandate the owner has since replaced by paying again. Its state
+ * must never flow into the outlet (or supersede the newer, paid subscription).
+ * If it still charged, the money is recorded and flagged for a refund.
+ */
+async function ignoreSuperseded(db: DbLike, sub: Subscription, chargedEntity?: unknown): Promise<boolean> {
+  if (sub.status !== SUPERSEDED) return false;
+  const paymentId = chargedEntity === undefined ? undefined : str(dig(chargedEntity, "id"));
+  if (paymentId) {
+    const [seen] = await db.select({ id: payments.id }).from(payments).where(eq(payments.providerPaymentId, paymentId)).limit(1);
+    if (!seen) {
+      await recordPaymentIdempotent(db, sub, chargedEntity, "captured");
+      console.error(`Superseded subscription ${sub.id} was charged (${paymentId}); refund it by hand.`);
+    }
+  }
+  await cancelMandate({ ...sub, mandateStatus: "active" });
+  return true;
+}
+
 async function onSubscriptionAuthenticated(db: DbLike, entity: unknown) {
   // Mandate authorised at signup: same transition as the signed checkout
   // confirm, whichever arrives first.
   const sub = await subscriptionFromEntity(db, entity);
-  if (sub) await notifySignupReceived(db, await markCheckoutComplete(db, sub));
+  if (!sub || (await ignoreSuperseded(db, sub))) return;
+  await notifySignupReceived(db, await markCheckoutComplete(db, sub));
 }
 
 async function onSubscriptionActivated(db: DbLike, entity: unknown) {
   // Fires when the deferred start date arrives (end of trial).
   const sub = await subscriptionFromEntity(db, entity);
-  if (!sub) return;
+  if (!sub || (await ignoreSuperseded(db, sub))) return;
   await db
     .update(subscriptions)
     .set({ status: "active", mandateStatus: "active" })
@@ -104,7 +127,7 @@ async function onSubscriptionActivated(db: DbLike, entity: unknown) {
 
 async function onSubscriptionCharged(db: DbLike, entity: unknown) {
   const sub = await subscriptionFromEntity(db, entity);
-  if (!sub) return;
+  if (!sub || (await ignoreSuperseded(db, sub, dig(entity, "payment", "entity")))) return;
   await recordPaymentIdempotent(db, sub, dig(entity, "payment", "entity"), "captured");
   // Razorpay's own period end, so a replayed or late delivery sets the same
   // value instead of extending paid access again from "now".
@@ -124,7 +147,7 @@ async function onPaymentFailed(db: DbLike, entity: unknown) {
   const paymentEntity = dig(entity, "payment", "entity");
   const providerSubId = str(dig(paymentEntity, "subscription_id"));
   const sub = providerSubId ? await findByProviderSubscriptionId(db, providerSubId) : null;
-  if (!sub) return;
+  if (!sub || sub.status === SUPERSEDED) return;
   if (await isReplayOrStale(db, sub, paymentEntity)) return;
 
   await db
@@ -146,7 +169,7 @@ async function onPaymentFailed(db: DbLike, entity: unknown) {
         data: {
           business_name: outlet.businessName,
           grace_days: GRACE_PERIOD_DAYS,
-          payment_link: `${getEnv().frontendBaseUrl.replace(/\/+$/, "")}/app/login`,
+          payment_link: `${getEnv().frontendBaseUrl.replace(/\/+$/, "")}/app/billing`,
         },
       });
     }
@@ -190,7 +213,7 @@ async function isReplayOrStale(db: DbLike, sub: Subscription, paymentEntity: unk
 async function onSubscriptionHalted(db: DbLike, entity: unknown) {
   // Grace expired, unpaid -> suspended, collection stops (OD-18).
   const sub = await subscriptionFromEntity(db, entity);
-  if (!sub) return;
+  if (!sub || sub.status === SUPERSEDED) return;
   await db.update(subscriptions).set({ status: "cancelled" }).where(eq(subscriptions.id, sub.id));
   const outlet = await accountOutlet(db, sub.accountId);
   if (outlet) await db.update(outlets).set({ state: "suspended", updatedAt: new Date() }).where(eq(outlets.id, outlet.id));
@@ -198,7 +221,8 @@ async function onSubscriptionHalted(db: DbLike, entity: unknown) {
 
 async function onSubscriptionCancelled(db: DbLike, entity: unknown) {
   const sub = await subscriptionFromEntity(db, entity);
-  if (!sub) return;
+  // Our own cancel of a replaced mandate: no period-end deactivation.
+  if (!sub || sub.status === SUPERSEDED) return;
   // Access and collection continue to period end, then the cancellation-expiry
   // job transitions the outlet to deactivated.
   await db.update(subscriptions).set({ cancelledAt: new Date() }).where(eq(subscriptions.id, sub.id));
@@ -213,7 +237,14 @@ async function onOrderPaid(db: DbLike, entity: unknown) {
   // One-time orders aren't linked via razorpay_subscription_id (mandate-only):
   // the checkout stored the order id on the subscription row.
   const [sub] = await db.select().from(subscriptions).where(eq(subscriptions.razorpayOrderId, orderId)).limit(1);
-  if (!sub) return;
+  if (!sub) {
+    // A print-kit or service-quote order: the webhook completes it when the
+    // browser's confirm never arrived (e.g. lost switching back from a UPI app).
+    const pay = await markOrderPaidFromWebhook(db, orderId, str(dig(paymentEntity, "id")));
+    if (pay) await fulfilServicePayment(db, pay);
+    return;
+  }
+  if (await ignoreSuperseded(db, sub, paymentEntity)) return;
   await recordPaymentIdempotent(db, sub, paymentEntity, "captured");
   const outlet = await markCheckoutComplete(db, sub); // signup: -> pending_approval
   await notifySignupReceived(db, outlet);

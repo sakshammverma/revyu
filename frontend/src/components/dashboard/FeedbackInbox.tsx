@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/hub/Icons";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { Card, EmptyState, useToast } from "@/components/ui";
-import { resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
+import { handledAsDemo, resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
 import { common } from "@/lib/i18n/owner/common";
 import { useOwnerLang, type OwnerLang } from "@/lib/i18n/owner/core";
 import { feedbackText } from "@/lib/i18n/owner/dashboard";
@@ -81,10 +81,10 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
       toast(resolved ? t.markedResolved : t.reopened, {
         ...(offerUndo && { actionLabel: common[lang].undo, onAction: () => setResolved(id, !resolved, false) }),
       });
-    } catch {
+    } catch (e) {
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, resolved: !resolved } : i)));
       adjustUnread(resolved ? 1 : -1);
-      toast(t.couldntSave, { tone: "error" });
+      if (!handledAsDemo(e)) toast(t.couldntSave, { tone: "error" });
     }
   }
 

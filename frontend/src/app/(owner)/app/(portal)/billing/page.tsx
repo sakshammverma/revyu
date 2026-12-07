@@ -4,13 +4,28 @@ import { useEffect, useRef, useState } from "react";
 
 import { useOwner } from "@/components/portal/OwnerContext";
 import { Button, Card, EmptyState, ErrorState, StatusPill, useToast } from "@/components/ui";
-import { confirmBilling, createBillingCheckout, type BillingStatus } from "@/lib/dashboard/api";
+import { Btn, Sheet } from "@/components/ui/kit";
+import {
+  cancelBilling,
+  confirmBilling,
+  createBillingCheckout,
+  DashboardApiError,
+  handledAsDemo,
+  type BillingStatus,
+} from "@/lib/dashboard/api";
 import { formatMoney } from "@/lib/format";
 import { billingText } from "@/lib/i18n/owner/account";
 import { formatDay, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { CheckoutCancelled, runCheckout } from "@/lib/signup/checkout";
 
 const PAYMENT_TONE = { captured: "success", refunded: "neutral", failed: "alert", authorized: "info" } as const;
+
+/** "Monthly" / "मासिक" for a plan code; an unknown code is shown as the server sent it. */
+function planLabel(code: string | null, t: { monthly: string; annual: string }): string | null {
+  if (code === "monthly") return t.monthly;
+  if (code === "annual") return t.annual;
+  return code;
+}
 
 export default function BillingPage() {
   const { billing, outlet, refresh } = useOwner();
@@ -37,7 +52,11 @@ export default function BillingPage() {
       const { checkout } = await createBillingCheckout(plan);
       result = await runCheckout(checkout, outlet.business_name);
     } catch (e) {
-      if (!(e instanceof CheckoutCancelled)) {
+      if (e instanceof DashboardApiError && e.code === "ALREADY_SUBSCRIBED") {
+        // A plan is already running (paid in another tab, or the webhook got there first).
+        await refresh();
+        toast(t.alreadySubscribed, { tone: "info" });
+      } else if (!(e instanceof CheckoutCancelled) && !handledAsDemo(e)) {
         toast(t.startFailed, { tone: "error" });
       }
       setBusyPlan(null);
@@ -78,6 +97,10 @@ export default function BillingPage() {
 
       {billing.can_pay && !paid && (
         <Card title={isPaid ? t.switchOrRenew : t.choosePlan}>
+          {/* Trial with the payment set up at signup: paying now replaces it (server-side). */}
+          {billing.state === "trial" && billing.subscription_status !== null && (
+            <p className="text-sm text-text-2 mb-4 rounded-xl border border-line bg-paper-subtle p-3">{t.trialMandateNote}</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {monthly && (
               <PlanCard
@@ -107,6 +130,8 @@ export default function BillingPage() {
           <p className="text-xs text-text-2 mt-4">{t.secureNote}</p>
         </Card>
       )}
+
+      {billing.can_cancel && !billing.cancels_at && !paid && <CancelPlan billing={billing} onCancelled={refresh} />}
 
       <Card title={t.historyTitle}>
         {billing.payments.length === 0 ? (
@@ -203,8 +228,16 @@ function StatusCard({ billing, isPaid }: { billing: BillingStatus; isPaid: boole
   let title: string;
   let body: string;
   if (isPaid) {
-    title = t.subscribed(billing.plan);
-    body = billing.current_period_end ? t.renewsOn(formatDay(billing.current_period_end, lang)) : t.subscriptionActive;
+    title = t.subscribed(planLabel(billing.plan, t));
+    body = billing.cancels_at
+      ? t.endsOn(formatDay(billing.cancels_at, lang))
+      : billing.current_period_end
+        ? t.renewsOn(formatDay(billing.current_period_end, lang))
+        : t.subscriptionActive;
+  } else if (billing.cancels_at) {
+    // Cancelled while the outlet is in another state (e.g. trial): it still runs until then.
+    title = t.subscribed(planLabel(billing.plan, t));
+    body = t.endsOn(formatDay(billing.cancels_at, lang));
   } else if (billing.state === "trial") {
     title = t.trialTitle(billing.trial_days_left ?? 0);
     body = t.trialBody;
@@ -266,5 +299,52 @@ function PlanCard({
         {t.pay(price)}
       </Button>
     </div>
+  );
+}
+
+function CancelPlan({ billing, onCancelled }: { billing: BillingStatus; onCancelled: () => Promise<void> }) {
+  const t = useStrings(billingText);
+  const lang = useOwnerLang();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const periodEnd = billing.current_period_end ? formatDay(billing.current_period_end, lang) : null;
+
+  async function cancel() {
+    setBusy(true);
+    try {
+      const next = await cancelBilling();
+      setOpen(false);
+      const end = next.cancels_at ?? next.current_period_end;
+      toast(t.cancelledToast(end ? formatDay(end, lang) : null));
+      await onCancelled();
+    } catch (e) {
+      if (!handledAsDemo(e)) toast(t.cancelFailed, { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title={t.cancelTitle}>
+      <p className="text-sm text-text-2">{t.cancelNote}</p>
+      <Btn variant="danger" className="mt-3" onClick={() => setOpen(true)}>
+        {t.cancelButton}
+      </Btn>
+      <Sheet open={open} title={t.cancelConfirmTitle} onClose={() => !busy && setOpen(false)}>
+        <div className="flex flex-col gap-3 text-sm text-text-2">
+          <p>{t.cancelConfirmBody(periodEnd)}</p>
+          <p>{t.cancelQrNote}</p>
+        </div>
+        <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+          <Btn variant="light" disabled={busy} onClick={() => setOpen(false)}>
+            {t.keepPlan}
+          </Btn>
+          <Btn variant="danger" busy={busy} onClick={cancel}>
+            {t.confirmCancel}
+          </Btn>
+        </div>
+      </Sheet>
+    </Card>
   );
 }

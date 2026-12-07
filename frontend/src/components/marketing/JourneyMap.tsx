@@ -253,7 +253,7 @@ export function JourneyMap() {
               </div>
               <Conn delay={1.2} />
               <div className="flex-1">
-                <Node order={4} stacked tone="private" icon="inbox" title="It lands in your inbox" text="With an email alert, so you can put it right the same day." />
+                <Node order={4} stacked tone="private" icon="inbox" title="It lands in your inbox" text="With an email alert, so you can put it right quickly." />
               </div>
             </div>
           </div>

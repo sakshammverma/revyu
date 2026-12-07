@@ -71,8 +71,9 @@ export async function runCheckout(
     const rzp = new Razorpay({
       key: checkout.key_id,
       name: "Revyu",
+      // A dashboard checkout has no trial (trial_days 0): the first charge is today, so don't mention one.
       description:
-        checkout.mode === "mandate"
+        checkout.mode === "mandate" && checkout.trial_days > 0
           ? `Authorise payment · first charge after your ${checkout.trial_days}-day trial`
           : `Revyu for ${businessName}`,
       ...(checkout.subscription_id

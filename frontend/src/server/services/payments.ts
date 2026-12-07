@@ -62,7 +62,8 @@ export interface PaymentProvider {
   createOrder(args: CreateOrderArgs): Promise<CheckoutIntent>;
   verifyCheckoutSignature(args: VerifyCheckoutArgs): boolean;
   verifyWebhookSignature(payload: Uint8Array, signature: string): boolean;
-  cancelSubscription(subscriptionId: string): Promise<void>;
+  /** atCycleEnd: stop renewing but keep the paid cycle (owner cancel); else cancel now. */
+  cancelSubscription(subscriptionId: string, opts?: { atCycleEnd?: boolean }): Promise<void>;
   refundPayment(paymentId: string): Promise<void>;
 }
 
@@ -252,8 +253,8 @@ export class RazorpayProvider implements PaymentProvider {
     return safeEqual(hmacHex(this.webhookSecret, payload), signature);
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<void> {
-    await this.post(`/subscriptions/${subscriptionId}/cancel`, { cancel_at_cycle_end: 0 }, "Cancel failed");
+  async cancelSubscription(subscriptionId: string, opts: { atCycleEnd?: boolean } = {}): Promise<void> {
+    await this.post(`/subscriptions/${subscriptionId}/cancel`, { cancel_at_cycle_end: opts.atCycleEnd ? 1 : 0 }, "Cancel failed");
   }
 
   async refundPayment(paymentId: string): Promise<void> {

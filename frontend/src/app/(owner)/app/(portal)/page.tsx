@@ -93,12 +93,13 @@ export default function OverviewPage() {
 
       <StateBanner overview={overview} price={price} />
 
-      {locked && billing && (
+      {/* Shown even if billing failed to load: a locked owner always gets a way to pay. */}
+      {locked && (
         <UnlockCard
           scans={overview?.scans ?? null}
-          completed={billing.scans_waiting}
+          completed={billing?.scans_waiting ?? null}
           feedbackCount={overview?.feedback_count ?? 0}
-          creditsLeft={billing.credits_left}
+          creditsLeft={billing?.credits_left ?? null}
           suspended={outlet.state === "suspended"}
           price={price}
         />
@@ -204,6 +205,20 @@ function TrialRing({ left, total }: { left: number; total: number }) {
 function StateBanner({ overview, price }: { overview: Overview | null; price: string | null }) {
   const { outlet, billing } = useOwner();
   const t = useStrings(overviewText);
+  if (outlet.state === "deactivated") {
+    // Cancelled and the paid period is over: the QR on the counter collects nothing.
+    return (
+      <div role="alert" className="rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+        <div>
+          <p className="font-semibold text-alert">{t.deactivatedTitle}</p>
+          <p className="text-sm text-text-2">{t.deactivatedBody}</p>
+        </div>
+        <Button href="/app/billing" variant="danger" className="shrink-0">
+          {t.choosePlan}
+        </Button>
+      </div>
+    );
+  }
   if (!billing) return null;
 
   if (outlet.state === "trial" && billing.trial_days_left !== null) {
@@ -264,7 +279,7 @@ function UnlockCard({
   price,
 }: {
   scans: number | null; // null until the overview request answers; never show a made-up 0
-  completed: number;
+  completed: number | null; // null when billing could not be read
   feedbackCount: number;
   creditsLeft: number | null;
   suspended: boolean;
@@ -277,9 +292,11 @@ function UnlockCard({
         {suspended ? t.collectionPaused : t.dashboardLocked}
       </p>
       <h2 className="font-display text-2xl sm:text-3xl text-ink mt-2">
-        {scans === null
-          ? t.reviewsWaiting(completed)
-          : t.scansAndReviewsWaiting(scans, completed)}
+        {completed === null
+          ? t.unlockTitle
+          : scans === null
+            ? t.reviewsWaiting(completed)
+            : t.scansAndReviewsWaiting(scans, completed)}
       </h2>
       {feedbackCount > 0 && (
         <p className="mt-1 font-semibold text-ink">

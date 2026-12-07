@@ -79,6 +79,19 @@ describe("trial day-15 check (ported from test_hardening.py)", () => {
       expect(await mails(db, outlet.id, "trial_threshold")).toHaveLength(0);
     }));
 
+  it("waits for an authorised mandate's debit instead of locking, then locks once the grace is gone", () =>
+    inRolledBackTx(async (db) => {
+      const account = await makeAccount(db);
+      const outlet = await makeOutlet(db, account, { state: "trial", activatedAt: new Date(Date.now() - 16 * DAY) });
+      await makeSub(db, account.id, { status: "pending", mandateStatus: "active", razorpaySubscriptionId: "sub_m1" });
+      await runTrialDay15Check(db);
+      expect((await reload(db, outlet.id)).state).toBe("trial");
+      expect(await mails(db, outlet.id, "trial_threshold")).toHaveLength(0);
+      // The debit never came: 21 days in, it is treated as unpaid.
+      await runTrialDay15Check(db, new Date(Date.now() + 5 * DAY));
+      expect((await reload(db, outlet.id)).state).toBe("locked");
+    }));
+
   it("leaves young trials alone but reminds at day 10, once", () =>
     inRolledBackTx(async (db) => {
       const young = await makeOutlet(db, await makeAccount(db), { state: "trial", activatedAt: new Date(Date.now() - 3 * DAY) });
@@ -142,6 +155,25 @@ describe("cancellation expiry", () => {
     }));
 });
 
+describe("one-time plans", () => {
+  it("warn once before the paid period ends, then end like a cancellation", () =>
+    inRolledBackTx(async (db) => {
+      const account = await makeAccount(db);
+      const outlet = await makeOutlet(db, account, { state: "active" });
+      const sub = await makeSub(db, account.id, { mandateStatus: "not_applicable", currentPeriodEnd: new Date(Date.now() + 3 * DAY) });
+      await runCancellationExpiry(db);
+      await runCancellationExpiry(db);
+      expect(await mails(db, outlet.id, "plan_ending")).toHaveLength(1);
+      expect((await reload(db, outlet.id)).state).toBe("active");
+
+      const later = new Date(Date.now() + 4 * DAY);
+      await runCancellationExpiry(db, later);
+      await runCancellationExpiry(db, later); // the first run marks it ended, the next deactivates
+      expect((await reload(db, outlet.id)).state).toBe("deactivated");
+      expect((await db.select().from(subscriptions).where(eq(subscriptions.id, sub.id)))[0].status).toBe("expired");
+    }));
+});
+
 describe("payment grace reminders", () => {
   it("reminds on day 3, once a day, and ignores other days", () =>
     inRolledBackTx(async (db) => {
@@ -158,6 +190,23 @@ describe("payment grace reminders", () => {
       expect(await mails(db, day1.id, "payment_failed")).toHaveLength(0);
       await runPaymentGraceReminders(db); // already reminded today
       expect(await mails(db, day3.id, "payment_failed")).toHaveLength(1);
+    }));
+});
+
+describe("payment grace end", () => {
+  it("a late cron run still sends the day-6 reminder once; when grace runs out collection pauses", () =>
+    inRolledBackTx(async (db) => {
+      const a = await makeAccount(db);
+      const outlet = await makeOutlet(db, a, { state: "past_due" });
+      // 6 days and 20 hours into the grace period.
+      await makeSub(db, a.id, { status: "past_due", graceUntil: new Date(Date.now() + 4 * 3_600_000) });
+      await runPaymentGraceReminders(db);
+      await runPaymentGraceReminders(db);
+      expect(await mails(db, outlet.id, "payment_failed")).toHaveLength(1);
+
+      await runPaymentGraceReminders(db, new Date(Date.now() + 5 * 3_600_000));
+      expect((await reload(db, outlet.id)).state).toBe("suspended");
+      expect(await mails(db, outlet.id, "collection_paused")).toHaveLength(1);
     }));
 });
 

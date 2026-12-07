@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { EmailCapture } from "@/components/marketing/EmailCapture";
 import { Logo } from "@/components/ui/Logo";
+import { BUSINESS, businessMailto } from "@/lib/business";
 import { Price } from "@/lib/pricing";
 
 const COLUMNS = [
@@ -29,6 +30,8 @@ const COLUMNS = [
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
       { href: "/refund-policy", label: "Refund Policy" },
+      { href: "/shipping-policy", label: "Shipping Policy" },
+      { href: "/contact", label: "Contact" },
       { href: "/credits", label: "Photo Credits" },
     ],
   },
@@ -75,7 +78,13 @@ export function Footer() {
             <span aria-hidden className="w-2 h-2 rounded-full bg-[#5fd068]" />
             <span>Google link shown at every rating · no incentives, ever</span>
           </div>
-          <p>© {new Date().getFullYear()} Revyu. All rights reserved.</p>
+          <p className="text-center sm:text-right">
+            © {new Date().getFullYear()} {BUSINESS.tradingName} · operated by {BUSINESS.operatorName} ({BUSINESS.entityType}),{" "}
+            {BUSINESS.country} ·{" "}
+            <a href={businessMailto} className="hover:text-white hover:underline">
+              {BUSINESS.email}
+            </a>
+          </p>
         </div>
       </footer>
     </div>

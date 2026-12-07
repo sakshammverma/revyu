@@ -124,7 +124,7 @@ export function FeatureBento() {
 
         {/* Private inbox */}
         <Tile className="lg:col-span-2" order={2}>
-          <TileHead kicker="Private inbox" title="Hear it before it festers" body="Any customer, at any rating, can write to you privately. You get an email and can reply the same day." />
+          <TileHead kicker="Private inbox" title="Hear it before it festers" body="Any customer, at any rating, can write to you privately. You get an email alert and can reply straight away." />
           <div className="mt-5 rounded-xl border border-line bg-bg p-3.5">
             <div className="flex items-center justify-between text-xs">
               <span className="rounded-full bg-warning-50 px-2 py-0.5 font-bold text-warning">2★ private</span>

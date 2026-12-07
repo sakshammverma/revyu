@@ -56,6 +56,30 @@ export const MAX_CREDITS_PER_IP_PER_DAY = 3;
 
 const MAX_PAYLOAD_STR = 64;
 
+/** Named link-preview fetchers and crawlers (matched case-insensitively anywhere in the UA). */
+const KNOWN_BOTS =
+  /facebookexternalhit|facebookcatalog|facebot|telegrambot|twitterbot|slackbot|slack-imgproxy|discordbot|googlebot|google-inspectiontool|adsbot-google|apis-google|mediapartners-google|bingbot|bingpreview|linkedinbot|embedly|skypeuripreview|pinterestbot|redditbot|applebot|yandexbot|duckduckbot|baiduspider|petalbot|semrushbot|ahrefsbot|headlesschrome|lighthouse/i;
+/**
+ * Generic markers: "bot" / "crawler" / "spider" / "preview" as a word, or a
+ * product token like "SomeBot/1.0". Deliberately not a bare substring, so a
+ * phone like a Cubot ("CUBOT X30") still counts as a person.
+ */
+const GENERIC_BOT = /\b(?:bot|bots|crawler|spider|preview)\b|[a-z]bot\/|crawler\/|spider\//i;
+
+/**
+ * True for link-preview fetchers and crawlers, which must not count as a QR
+ * scan (or trigger the owner's first-scan email). WhatsApp's preview fetcher
+ * sends "WhatsApp/2.x"; a person in WhatsApp's in-app browser sends a normal
+ * "Mozilla/5.0 ..." UA, so only the former is matched. A missing UA is never a
+ * real phone browser.
+ */
+export function isLinkPreviewBot(userAgent: string | null | undefined): boolean {
+  const ua = (userAgent ?? "").trim();
+  if (!ua) return true;
+  if (/^whatsapp\//i.test(ua)) return true;
+  return KNOWN_BOTS.test(ua) || GENERIC_BOT.test(ua);
+}
+
 /**
  * CR-1: event payloads carry counts, ids and flags only (e.g. {length},
  * {changed: true}, {tag_ids}). Drop any free text so a buggy or hostile client
@@ -113,7 +137,7 @@ export async function recordEvents(db: DbLike, batch: EventBatch): Promise<{ acc
     // clock, no metering, no funnel pollution from demos or previews.
     if (NON_RECORDING_STATES.has(outlet.state)) return { accepted: 0 };
 
-    const valid = batch.events.filter((e) => VALID_EVENT_TYPES.has(e.type));
+    let valid = batch.events.filter((e) => VALID_EVENT_TYPES.has(e.type));
 
     let firstScan = false;
     if (batch.events.some((e) => e.type === "scan")) {
@@ -134,6 +158,23 @@ export async function recordEvents(db: DbLike, batch: EventBatch): Promise<{ acc
         session = undefined;
         sessionId = null;
       }
+    }
+
+    // "Yes, I posted it" is counted once per session: the back gesture from the
+    // thank-you screen shows the question again, and a second tap is not a second post.
+    if (sessionId && valid.some((e) => e.type === "post_confirmed")) {
+      const [already] = await tx
+        .select({ id: events.id })
+        .from(events)
+        .where(and(eq(events.sessionId, sessionId), eq(events.type, "post_confirmed")))
+        .limit(1);
+      let keep = already === undefined;
+      valid = valid.filter((e) => {
+        if (e.type !== "post_confirmed") return true;
+        const first = keep;
+        keep = false;
+        return first;
+      });
     }
 
     // Decided before this batch is stored, so its own rating_selected can't vouch for it.

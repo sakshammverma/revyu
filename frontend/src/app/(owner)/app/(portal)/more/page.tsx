@@ -14,6 +14,7 @@ import { logout } from "@/lib/dashboard/api";
 import { common, navText } from "@/lib/i18n/owner/common";
 import { useStrings } from "@/lib/i18n/owner/core";
 import { shellText } from "@/lib/i18n/owner/shell";
+import { SUPPORT_EMAIL, supportMailto, supportWhatsAppHref } from "@/lib/support";
 
 const SECTIONS = [
   { key: "Daily", groups: ["Daily"] },
@@ -50,6 +51,7 @@ export default function MorePage() {
   const nt = useStrings(navText);
   const t = useStrings(common);
   const st = useStrings(shellText);
+  const whatsApp = supportWhatsAppHref(t.whatsAppHello);
   const entry = (href: string) => nt[href as keyof typeof nt] as { label: string; note: string };
   const sectionTitle = (key: (typeof SECTIONS)[number]["key"]) => (key === "Grow" ? nt.growSection : nt.groups[key]);
 
@@ -102,12 +104,24 @@ export default function MorePage() {
             {sec.key === "Account" && (
               <>
                 <InstallAppRow className={ROW} />
+                {whatsApp && (
+                  <li>
+                    <a href={whatsApp} target="_blank" rel="noreferrer" className={ROW}>
+                      <Tile icon="whatsapp" tone="neutral" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-ink">{t.helpWhatsApp}</span>
+                        <span className="block text-sm text-text-2 leading-snug">{st.helpSupport}</span>
+                      </span>
+                      <Icon name="chevron" className="w-5 h-5 text-text-muted shrink-0" />
+                    </a>
+                  </li>
+                )}
                 <li>
-                  <a href="mailto:support@revyu.co.in" className={ROW}>
+                  <a href={supportMailto} className={ROW}>
                     <Tile icon="help" tone="neutral" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-ink">{st.helpSupport}</span>
-                      <span className="block text-sm text-text-2 leading-snug">support@revyu.co.in</span>
+                      <span className="block font-semibold text-ink">{whatsApp ? t.helpEmail : st.helpSupport}</span>
+                      <span className="block text-sm text-text-2 leading-snug">{SUPPORT_EMAIL}</span>
                     </span>
                     <Icon name="chevron" className="w-5 h-5 text-text-muted shrink-0" />
                   </a>

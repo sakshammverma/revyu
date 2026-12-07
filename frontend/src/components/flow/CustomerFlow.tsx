@@ -5,7 +5,17 @@ import { FlowButton } from "@/components/flow/Button";
 import { StarRating } from "@/components/flow/StarRating";
 import { TagChips } from "@/components/flow/TagChips";
 import { copyToClipboard } from "@/lib/flow/clipboard";
-import { clearSavedFlow, loadSavedFlow, saveFlow } from "@/lib/flow/resume";
+import {
+  clearPrivateDraft,
+  clearSavedFlow,
+  loadPrivateDraft,
+  loadSavedFlow,
+  markPostConfirmed,
+  savePrivateDraft,
+  saveFlow,
+  wasPostConfirmed,
+} from "@/lib/flow/resume";
+import { googleReviewHref } from "@/lib/flow/googleLink";
 import { assembleDraft } from "@/lib/flow/draft";
 import { submitFeedback, type FeedbackResult, type FlowConfig } from "@/lib/flow/api";
 import { createSession } from "@/lib/flow/api";
@@ -136,12 +146,18 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
   const restored = useRef(false);
   useEffect(() => {
     if (restored.current) return;
+    // The private message being typed survives a reload too (kept apart from the step).
+    const typed = preview ? null : loadPrivateDraft(slug, sessionId);
+    if (typed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from sessionStorage once on mount (not available during SSR)
+      setFeedbackText(typed.message);
+      setContact(typed.contact);
+    }
     const saved = loadSavedFlow(slug, sessionId);
     if (saved && saved.step !== "rating") {
       started.current = true;
       const cameBack = saved.step === LEFT_FOR_GOOGLE;
       const next = (cameBack ? "returned" : saved.step) as Step;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from sessionStorage once on mount (not available during SSR)
       setRating(saved.rating);
       setSelectedTagIds(new Set(saved.tagIds));
       setDraft(saved.draft);
@@ -167,6 +183,11 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     }
     saveFlow(slug, sessionId, { step, rating, tagIds: Array.from(selectedTagIds), draft, draftEdited });
   }, [preview, slug, sessionId, step, rating, selectedTagIds, draft, draftEdited]);
+
+  useEffect(() => {
+    if (preview || !restored.current) return;
+    savePrivateDraft(slug, sessionId, { message: feedbackText, contact });
+  }, [preview, slug, sessionId, feedbackText, contact]);
 
   // Google often opens in the Maps app or a new tab, leaving this page alive
   // underneath. When the customer comes back to it, ask how it went.
@@ -213,6 +234,12 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
   const hasDraft = draft.trim().length > 0;
 
   function handleRate(value: number) {
+    if (value <= 3 && value !== rating) {
+      // Back from a 4-5 star draft to a low rating: that draft no longer speaks for
+      // the customer, so it must not be shown again or copied by the sticky bar.
+      setDraft("");
+      setDraftEdited(false);
+    }
     setRating(value);
     emit("rating_selected", { rating: value });
     if (value <= 3) {
@@ -281,7 +308,8 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
       draft,
       draftEdited,
     });
-    window.location.href = googleUrl;
+    // Same tap, same URL; only an Android in-app browser is handed to Chrome (lib/flow/googleLink.ts).
+    window.location.href = googleReviewHref(googleUrl, navigator.userAgent);
   }
 
   // The sticky "Post publicly on Google": still one tap to Google at every step,
@@ -295,8 +323,15 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     goToGoogle();
   }
 
+  // Once per session: back from "done" shows the question again, and a second
+  // "Yes" is not a second post (the server drops repeats as well).
+  const postConfirmed = useRef(false);
   function handlePosted() {
-    emit("post_confirmed", { rating });
+    if (!postConfirmed.current && !wasPostConfirmed(slug, sessionId)) {
+      emit("post_confirmed", { rating });
+      if (!preview) markPostConfirmed(slug, sessionId);
+    }
+    postConfirmed.current = true;
     setStep("done");
   }
 
@@ -328,6 +363,8 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     if (result === "ok") {
       feedbackId.current = null;
       setFeedbackText("");
+      setContact("");
+      clearPrivateDraft(slug);
       emit("private_feedback_submitted", { rating });
       setStep("private_sent");
     } else {
@@ -335,12 +372,17 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     }
   }
 
-  // Back online after a failed send: try again once, without another tap.
+  // Back online after a failed send: try again once, without another tap. Through a
+  // ref, so edits made while offline are what gets sent, not the failed version.
+  const sendFeedbackRef = useRef(handleSendFeedback);
+  useEffect(() => {
+    sendFeedbackRef.current = handleSendFeedback;
+  });
   useEffect(() => {
     if (feedbackError !== "failed") return;
-    window.addEventListener("online", handleSendFeedback, { once: true });
-    return () => window.removeEventListener("online", handleSendFeedback);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const retry = () => void sendFeedbackRef.current();
+    window.addEventListener("online", retry, { once: true });
+    return () => window.removeEventListener("online", retry);
   }, [feedbackError]);
 
   if (!config.collecting && !preview) {
@@ -353,8 +395,16 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
 
   const progressIndex = PROGRESS_STEPS.indexOf(step);
   // Steps where the always-available alternatives live in a sticky bar.
+  // Every step after rating, handoff included (CR-3): the private entry must never
+  // disappear, and with no Google link the handoff would otherwise be a dead end.
   const showStickyOptions =
-    step === "rating" || step === "tags" || step === "draft" || step === "private" || step === "returned" || step === "done";
+    step === "rating" ||
+    step === "tags" ||
+    step === "draft" ||
+    step === "handoff" ||
+    step === "private" ||
+    step === "returned" ||
+    step === "done";
   // Devanagari sits taller than Latin: give its headings room so matras aren't clipped.
   const titleClass = `font-display tracking-tight text-ink ${lang === "hi" ? "leading-snug" : "leading-tight"}`;
   const h1Class = `${titleClass} text-[26px] sm:text-[28px]`;
@@ -512,7 +562,15 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
           </div>
         )}
 
-        {step === "handoff" && <HandoffScreen t={t} copied={copied} onContinue={googleUrl ? goToGoogle : undefined} draft={draft} />}
+        {step === "handoff" && (
+          <HandoffScreen
+            t={t}
+            copied={copied}
+            onCopied={() => setCopied(true)}
+            onContinue={googleUrl ? goToGoogle : undefined}
+            draft={draft}
+          />
+        )}
 
         {step === "returned" && (
           <ReturnedScreen t={t} titleClass={titleClass} draft={hasDraft ? draft : ""} onPosted={handlePosted} />
@@ -570,7 +628,35 @@ function BackLink({ onClick, label }: { onClick: () => void; label: string }) {
   );
 }
 
-function HandoffScreen({ t, copied, draft, onContinue }: { t: FlowStrings; copied: boolean; draft: string; onContinue?: () => void }) {
+function HandoffScreen({
+  t,
+  copied,
+  draft,
+  onCopied,
+  onContinue,
+}: {
+  t: FlowStrings;
+  copied: boolean;
+  draft: string;
+  onCopied: () => void;
+  onContinue?: () => void;
+}) {
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+
+  async function copyAgain() {
+    if (await copyToClipboard(draft)) {
+      onCopied();
+      return;
+    }
+    // Still blocked: select the text so the phone's own Copy is one tap away.
+    const box = boxRef.current;
+    if (box) {
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, draft.length);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className={`p-3.5 rounded-xl border flex items-center gap-3 ${copied ? "bg-success-50 border-success/25" : "bg-paper-subtle/60 border-line"}`}>
@@ -587,8 +673,29 @@ function HandoffScreen({ t, copied, draft, onContinue }: { t: FlowStrings; copie
       </div>
 
       {!copied && (
-        <div className="text-sm text-ink select-all border border-line bg-paper-subtle/50 rounded-xl p-3.5 leading-relaxed italic">
-          &ldquo;{draft}&rdquo;
+        // Copying failed (no clipboard access in this browser): the draft in a box the
+        // customer can select from, plus another try at copying it for them.
+        <div className="flex flex-col gap-2">
+          <label htmlFor="handoff-draft" className="sr-only">
+            {t.draftTitle}
+          </label>
+          <textarea
+            id="handoff-draft"
+            ref={boxRef}
+            readOnly
+            value={draft}
+            rows={4}
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full min-h-[104px] resize-none rounded-xl border border-line bg-paper-subtle/50 p-3.5 text-sm leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+          />
+          <button
+            type="button"
+            onClick={copyAgain}
+            className="self-start min-h-[44px] px-3 -ml-1 flex items-center gap-1.5 text-sm font-semibold text-accent-hover cursor-pointer rounded-lg hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <CopyIcon />
+            {t.copyAgain}
+          </button>
         </div>
       )}
 
@@ -782,6 +889,13 @@ function PrivateScreen({
           maxLength={200}
           autoComplete="off"
           enterKeyHint="send"
+          onKeyDown={(e) => {
+            // The keyboard shows "Send", so it has to send.
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              onSend();
+            }
+          }}
           onChange={(e) => onContactChange(e.target.value)}
           className="mt-1 w-full min-h-[44px] rounded-xl border border-line-strong bg-white px-3.5 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
         />

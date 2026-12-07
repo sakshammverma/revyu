@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { schema, type DbLike } from "@/server/db";
 import { addEvent, inRolledBackTx, makeAccount, makeOutlet, makeSession } from "@/server/testing/helpers";
 import { isPlausibleCompletion } from "./events";
-import { MAX_CREDITS_PER_HOUR, recordCompletedFlow } from "./trialMetering";
+import { MAX_CREDITS_PER_DAY, MAX_CREDITS_PER_HOUR, recordCompletedFlow } from "./trialMetering";
 
 const { notifications, outlets, sessions } = schema;
 
@@ -54,6 +54,47 @@ describe("recordCompletedFlow", () => {
         await recordCompletedFlow(db, outlet, await makeSession(db, outlet));
       }
       expect((await reload(db, outlet.id)).trialFlowCount).toBe(MAX_CREDITS_PER_HOUR);
+    }));
+
+  it("stops counting at the daily ceiling, but the flow still completes", () =>
+    inRolledBackTx(async (db) => {
+      const outlet = await makeOutlet(db, await makeAccount(db), { trialFlowCount: MAX_CREDITS_PER_DAY });
+      // A day's worth of credits already counted, spread outside the last hour.
+      const earlier = (hoursAgo: number) => new Date(Date.now() - hoursAgo * 60 * 60 * 1000);
+      await db.insert(sessions).values(
+        Array.from({ length: MAX_CREDITS_PER_DAY }, (_, i) => ({
+          id: crypto.randomUUID(),
+          outletId: outlet.id,
+          deviceHash: crypto.randomUUID(),
+          completed: true,
+          countedForTrial: true,
+          startedAt: earlier(2 + (i % 20)),
+          completedAt: earlier(2 + (i % 20)),
+        })),
+      );
+      const s = await makeSession(db, outlet);
+      expect(await recordCompletedFlow(db, outlet, s)).toBe(false);
+      expect((await reload(db, outlet.id)).trialFlowCount).toBe(MAX_CREDITS_PER_DAY);
+      const [row] = await db.select().from(sessions).where(eq(sessions.id, s.id));
+      expect([row.completed, row.countedForTrial]).toEqual([true, false]);
+    }));
+
+  it("credits older than 24h don't count toward the daily ceiling", () =>
+    inRolledBackTx(async (db) => {
+      const outlet = await makeOutlet(db, await makeAccount(db));
+      const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      await db.insert(sessions).values(
+        Array.from({ length: MAX_CREDITS_PER_DAY }, () => ({
+          id: crypto.randomUUID(),
+          outletId: outlet.id,
+          deviceHash: crypto.randomUUID(),
+          completed: true,
+          countedForTrial: true,
+          startedAt: old,
+          completedAt: old,
+        })),
+      );
+      expect(await recordCompletedFlow(db, outlet, await makeSession(db, outlet))).toBe(true);
     }));
 
   it("counts the same device once within 24h", () =>

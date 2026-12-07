@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 
 import { getDb, schema, type DbLike } from "@/server/db";
+import { getEnv } from "@/server/env";
 import { HttpError } from "@/server/http";
 
 const { accounts, ownerSessions } = schema;
@@ -52,5 +53,15 @@ export async function requireOwner(request: Request, db: DbLike = getDb()): Prom
   if (!token) throw new HttpError(401, "UNAUTHORIZED");
   const account = await resolveOwnerSession(db, token);
   if (!account) throw new HttpError(401, "UNAUTHORIZED");
+  if (isDemoAccount(account) && !["GET", "HEAD"].includes(request.method)) {
+    // Anyone can open the demo with the public code, so it is look-only: nobody can
+    // edit the shop prospects are shown, read-then-change its data, or file requests.
+    throw new HttpError(403, "DEMO_READ_ONLY", "The demo account can't be changed.");
+  }
   return account;
+}
+
+function isDemoAccount(account: Account): boolean {
+  const demo = getEnv().demoAccountEmail.trim().toLowerCase();
+  return demo !== "" && account.ownerEmail.trim().toLowerCase() === demo;
 }

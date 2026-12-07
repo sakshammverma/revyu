@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/compliance",
   title: "Compliance — Revyu",
   description:
-    "The five rules that keep your Google Business Profile safe from penalties and suspensions.",
+    "The five rules Revyu is built on, designed to follow Google's review policies.",
 });
 
 const RULES: { id: string; title: string; short: string; body: string; icon: ReactNode }[] = [
@@ -43,7 +43,7 @@ const RULES: { id: string; title: string; short: string; body: string; icon: Rea
     id: "CR-3",
     title: "Zero sentiment gating",
     short: "The Google link is there at one star and at five.",
-    body: "Every customer sees the Google review link, at every rating, one star through five. No branch, no threshold, no delay, and no visual de-emphasis. Most review tools route only happy customers to Google—that is prohibited, and it is actively enforced by Google against the business profile.",
+    body: "Every customer sees the Google review link, at every rating, one star through five. No branch, no threshold, no delay, and no visual de-emphasis. Some review tools route only happy customers to Google; Revyu never does. Google's policies prohibit that kind of review gating.",
     icon: <path d="M12 3.500l2.600 5.300 5.900.900-4.200 4.100 1 5.800L12 16.900l-5.300 2.700 1-5.800L3.500 9.700l5.900-.900z" />,
   },
   {

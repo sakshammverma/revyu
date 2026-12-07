@@ -12,7 +12,7 @@ import { getEnv } from "@/server/env";
 import { HttpError } from "@/server/http";
 import { render } from "@/server/notifications/templates";
 import { deliver } from "@/server/notifications/transport";
-import { confirmPayment, startPayment } from "./oneTimePay";
+import { confirmPayment, startPayment, type ServicePayment } from "./oneTimePay";
 import { pyIso } from "./pyDate";
 
 const { outlets, printKitOrders, serviceCatalog, serviceRequestEvents, serviceRequests } = schema;
@@ -289,23 +289,41 @@ export async function confirmRequestPayment(
     orderId: body.razorpay_order_id,
     signature: body.razorpay_signature,
   });
+  await fulfilServicePayment(db, pay);
+  return requestDict(db, await reload(db, req.id), true);
+}
+
+/**
+ * What a paid one-time order unlocks. Shared by the browser confirm and the
+ * `order.paid` webhook (whichever lands first), and idempotent, so a confirm
+ * lost on the way back from the UPI app still completes the order once.
+ */
+export async function fulfilServicePayment(db: DbLike, pay: ServicePayment): Promise<void> {
+  if (pay.status !== "paid") return;
+  if (pay.kind === "print_kit") {
+    await db
+      .update(printKitOrders)
+      .set({ status: "paid" })
+      .where(and(eq(printKitOrders.id, pay.refId), eq(printKitOrders.status, "requested")));
+    return;
+  }
+  if (pay.kind !== "service_request") return;
   // Claim paid_at atomically so a double submit logs "Payment received" once.
   const claimed = await db.transaction(async (tx) => {
     const rows = await tx
       .update(serviceRequests)
       .set({ paidAt: pay.paidAt ?? new Date(), updatedAt: new Date() })
-      .where(and(eq(serviceRequests.id, req.id), isNull(serviceRequests.paidAt)))
+      .where(and(eq(serviceRequests.id, pay.refId), isNull(serviceRequests.paidAt)))
       .returning({ id: serviceRequests.id });
-    if (rows.length) await addEvent(tx, req.id, "status_changed", "Payment received", "owner");
+    if (rows.length) await addEvent(tx, pay.refId, "status_changed", "Payment received", "owner");
     return rows.length > 0;
   });
   if (claimed) {
     await tellAdmin(
       "Payment received",
-      `Request ${req.id} was paid (${(pay.amountMinor / 100).toFixed(2)} ${pay.currencyCode}).`,
+      `Request ${pay.refId} was paid (${(pay.amountMinor / 100).toFixed(2)} ${pay.currencyCode}).`,
     );
   }
-  return requestDict(db, await reload(db, req.id), true);
 }
 
 /* ------------------------------------------------------------ print kit */
@@ -392,17 +410,14 @@ export async function confirmPrintKitPayment(
   body: z.infer<typeof payConfirmBody>,
 ) {
   const kit = await ownKit(db, owner, kitId);
-  await confirmPayment(db, owner, {
+  const pay = await confirmPayment(db, owner, {
     kind: "print_kit",
     refId: kit.id,
     paymentId: body.razorpay_payment_id,
     orderId: body.razorpay_order_id,
     signature: body.razorpay_signature,
   });
-  await db
-    .update(printKitOrders)
-    .set({ status: "paid" })
-    .where(and(eq(printKitOrders.id, kit.id), eq(printKitOrders.status, "requested")));
+  await fulfilServicePayment(db, pay);
   const [fresh] = await db.select().from(printKitOrders).where(eq(printKitOrders.id, kit.id)).limit(1);
   return kitDict(fresh);
 }

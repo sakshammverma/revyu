@@ -31,7 +31,11 @@ function Bars({ data, labels, empty }: { data: Record<string, number>; labels: R
 
 // Activity on the owner's QR page. Deliberately separate from the review
 // funnel and from rewards numbers (CR-6.4).
-export function HubInsightsPanel({ outletId, days }: { outletId: string; days: number }) {
+// The API answers at most 365 days. `allTime` (the Insights page's "All time") asks for
+// that maximum and says so, instead of passing a year off as all time.
+export const HUB_INSIGHTS_MAX_DAYS = 365;
+
+export function HubInsightsPanel({ outletId, days, allTime = false }: { outletId: string; days: number; allTime?: boolean }) {
   const api = useMemo(() => ownerHubApi(outletId), [outletId]);
   const q = useAsync(() => api.insights(days), [api, days]);
   const t = useStrings(hubInsightsText);
@@ -47,7 +51,7 @@ export function HubInsightsPanel({ outletId, days }: { outletId: string; days: n
     );
 
   return (
-    <Card title={t.title} description={t.lastDays(d.days)}>
+    <Card title={t.title} description={allTime ? t.longestRange(d.days) : t.lastDays(d.days)}>
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
           [t.pageOpens, d.hub_views],

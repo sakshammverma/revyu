@@ -27,6 +27,15 @@ export const TRIAL_CREDITS = 10; // OD-21
  * it the flows are recorded but stop consuming credits (abuse / burst guard).
  */
 export const MAX_CREDITS_PER_HOUR = 6;
+/**
+ * Rolling 24h ceiling on credits per outlet. A busy single-outlet shop sees
+ * maybe 10-20 customers finish the review flow in a day; 40 leaves a busy day
+ * (a festival, a weekend rush) fully counted while a script rotating IPs
+ * (MAX_CREDITS_PER_IP_PER_DAY each) and dodging the hourly cap can no longer
+ * run the trial counter up around the clock. Flows past it still work and are
+ * recorded; they just don't consume a credit, which only favours the outlet.
+ */
+export const MAX_CREDITS_PER_DAY = 40;
 
 /**
  * Call when a `copy_tapped` event lands for this session. Idempotent: a
@@ -47,7 +56,8 @@ export async function recordCompletedFlow(
   if (claimed.length === 0) return false;
 
   if (await isDuplicate(db, outlet.id, session)) return false;
-  if (await hourlyCeilingHit(db, outlet.id, session.id)) return false;
+  if (await ceilingHit(db, outlet.id, session.id, 60 * 60 * 1000, MAX_CREDITS_PER_HOUR)) return false;
+  if (await ceilingHit(db, outlet.id, session.id, 24 * 60 * 60 * 1000, MAX_CREDITS_PER_DAY)) return false;
 
   await db.update(sessions).set({ countedForTrial: true }).where(eq(sessions.id, session.id));
   const [updated] = await db
@@ -95,8 +105,15 @@ async function isDuplicate(
   return prior !== undefined;
 }
 
-async function hourlyCeilingHit(db: DbLike, outletId: string, sessionId: string): Promise<boolean> {
-  const windowStart = new Date(Date.now() - 60 * 60 * 1000);
+/** Whether `limit` credits were already counted for this outlet in the last `windowMs`. */
+async function ceilingHit(
+  db: DbLike,
+  outletId: string,
+  sessionId: string,
+  windowMs: number,
+  limit: number,
+): Promise<boolean> {
+  const windowStart = new Date(Date.now() - windowMs);
   const [row] = await db
     .select({ n: count() })
     .from(sessions)
@@ -108,7 +125,7 @@ async function hourlyCeilingHit(db: DbLike, outletId: string, sessionId: string)
         ne(sessions.id, sessionId),
       ),
     );
-  return row.n >= MAX_CREDITS_PER_HOUR;
+  return row.n >= limit;
 }
 
 /**

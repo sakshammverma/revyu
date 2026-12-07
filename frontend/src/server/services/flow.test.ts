@@ -120,6 +120,21 @@ describe("submitFeedback", () => {
       ).rejects.toMatchObject({ status: 400, code: "INVALID_SESSION" });
     }));
 
+  it("refuses sessions and feedback once the outlet stops collecting", () =>
+    inRolledBackTx(async (db) => {
+      const account = await makeAccount(db);
+      const outlet = await makeOutlet(db, account);
+      const s = await makeSession(db, outlet);
+      const suspended = { ...outlet, state: "suspended" };
+      await expect(createSession(db, suspended, { sessionId: crypto.randomUUID(), deviceHash: null })).rejects.toMatchObject({
+        status: 409,
+        code: "NOT_COLLECTING",
+      });
+      await expect(
+        submitFeedback(db, suspended, { sessionId: s.id, rating: 2, message: "hi", contact: null }),
+      ).rejects.toMatchObject({ status: 409, code: "NOT_COLLECTING" });
+    }));
+
   it("rejects an unknown session", () =>
     inRolledBackTx(async (db) => {
       const outlet = await makeOutlet(db, await makeAccount(db));

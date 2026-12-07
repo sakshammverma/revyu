@@ -26,9 +26,9 @@ test("robots keeps private and per-outlet pages out of search", async ({ request
   expect(body).toMatch(/Sitemap: .*\/sitemap\.xml/);
 });
 
-test("/admin opens the metrics cockpit instead of a 404", async ({ page }) => {
+test("/admin opens the customer monitor instead of a 404", async ({ page }) => {
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin\/metrics$/);
+  await expect(page).toHaveURL(/\/admin\/customers$/);
 });
 
 test("cross-origin cookie writes are refused", async ({ request }) => {

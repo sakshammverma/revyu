@@ -8,12 +8,12 @@
  * Schedules are UTC (the Python ran on a UTC server without a timezone set).
  */
 import { crc32 } from "node:zlib";
-import { and, desc, eq, gt, gte, isNotNull, lt, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNotNull, isNull, lt, lte, ne, sql } from "drizzle-orm";
 
 import { schema, type DbLike } from "@/server/db";
 import { getEnv } from "@/server/env";
 import { notify, notifyOnce } from "@/server/notifications";
-import { hasPaidPeriod } from "./billing";
+import { hasAuthorisedMandate, hasPaidPeriod } from "./billing";
 import { findZeroScanOutlets } from "./adminOps";
 import { standings, headline, takeSnapshot } from "./competitors";
 import { isCollecting } from "./outletState";
@@ -65,6 +65,9 @@ export async function pollAllCompetitors(db: DbLike): Promise<number> {
 /* -------------------------------------------------------- trial day 15 */
 
 const REMINDER_DAY = 10; // 5 days before the lock
+// An authorised AutoPay mandate debits around the end of the trial, and banks can
+// take a few days. Wait this long for it before treating the owner as unpaid.
+const MANDATE_DEBIT_GRACE_DAYS = 5;
 
 const paymentLink = () => `${getEnv().frontendBaseUrl.replace(/\/+$/, "")}/app/billing`;
 
@@ -113,6 +116,12 @@ export async function runTrialDay15Check(db: DbLike, now: Date = new Date()): Pr
       await db.update(outlets).set({ state: "active" }).where(eq(outlets.id, outlet.id));
       continue;
     }
+    const debitDeadline = outlet.activatedAt!.getTime() + (TRIAL_DAYS + MANDATE_DEBIT_GRACE_DAYS) * DAY_MS;
+    if (now.getTime() < debitDeadline && (await hasAuthorisedMandate(db, outlet.accountId))) {
+      // Payment is set up; the debit's webhook moves the outlet to active. Locking
+      // now would tell a paying owner to pay again.
+      continue;
+    }
     // Collection is unaffected: `locked` collects like `trial` (outletState.ts).
     // The 10-credit countdown to `suspended` is measured from this count.
     await db
@@ -134,7 +143,7 @@ export async function runTrialDay15Check(db: DbLike, now: Date = new Date()): Pr
       ),
     );
   for (const outlet of reminders) {
-    if (await hasPaidPeriod(db, outlet.accountId)) continue;
+    if ((await hasPaidPeriod(db, outlet.accountId)) || (await hasAuthorisedMandate(db, outlet.accountId))) continue;
     await sendLifecycle(db, outlet, "trial_reminder", { days_left: TRIAL_DAYS - REMINDER_DAY });
   }
   return due.length;
@@ -205,6 +214,7 @@ export async function runEventRetentionPrune(db: DbLike, now: Date = new Date())
  * the slug never changes, so printed codes come back.
  */
 export async function runCancellationExpiry(db: DbLike, now: Date = new Date()): Promise<number> {
+  await expireOneTimePlans(db, now);
   const expired = await db
     .select()
     .from(subscriptions)
@@ -236,12 +246,80 @@ export async function runCancellationExpiry(db: DbLike, now: Date = new Date()):
   return count;
 }
 
+const PLAN_ENDING_NOTICE_DAYS = 5;
+
+/**
+ * One-time (non-renewing) payments: the annual order, or the fallback when a
+ * mandate could not be set up. Nothing at the gateway ends them, so: an email a
+ * few days before the paid period ends, and at the end the plan counts as
+ * cancelled, which the expiry below turns into `deactivated` (same QR comes back
+ * on the next payment).
+ */
+async function expireOneTimePlans(db: DbLike, now: Date): Promise<void> {
+  const live = await db
+    .select()
+    .from(subscriptions)
+    .where(
+      and(
+        eq(subscriptions.status, "active"),
+        eq(subscriptions.mandateStatus, "not_applicable"),
+        isNull(subscriptions.cancelledAt),
+        isNotNull(subscriptions.currentPeriodEnd),
+        lte(subscriptions.currentPeriodEnd, new Date(now.getTime() + PLAN_ENDING_NOTICE_DAYS * DAY_MS)),
+      ),
+    );
+  for (const sub of live) {
+    const end = sub.currentPeriodEnd!;
+    if (end <= now) {
+      await db.update(subscriptions).set({ cancelledAt: end }).where(eq(subscriptions.id, sub.id));
+      continue;
+    }
+    const [outlet] = await db.select().from(outlets).where(eq(outlets.accountId, sub.accountId)).limit(1);
+    const [account] = await db.select().from(accounts).where(eq(accounts.id, sub.accountId)).limit(1);
+    if (!outlet || !account || !isCollecting(outlet.state)) continue;
+    // Once per paid period.
+    const [told] = await db
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.outletId, outlet.id),
+          eq(notifications.template, "plan_ending"),
+          gte(notifications.createdAt, new Date(end.getTime() - (PLAN_ENDING_NOTICE_DAYS + 1) * DAY_MS)),
+        ),
+      )
+      .limit(1);
+    if (told) continue;
+    await notify(db, {
+      accountId: account.id,
+      outletId: outlet.id,
+      toEmail: account.ownerEmail,
+      template: "plan_ending",
+      data: {
+        business_name: outlet.businessName,
+        ends_on: end.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: outlet.timezone || "Asia/Kolkata",
+        }),
+        payment_link: paymentLink(),
+      },
+    });
+  }
+}
+
 /* ------------------------------------------------ payment grace reminders */
 
 const GRACE_DAYS = 7;
 const REMINDER_DAYS = [3, 6];
 
-/** Daily. Follow-ups on days 3 and 6 of the 7-day grace period (SRS-12.5). */
+/**
+ * Daily. Follow-ups on days 3 and 6 of the 7-day grace period (SRS-12.5), and
+ * the pause when it runs out. A reminder is "due" once its day has passed and
+ * none was sent since, so a cron run that lands late in the hour neither skips
+ * day 6 nor sends day 3 twice.
+ */
 export async function runPaymentGraceReminders(db: DbLike, now: Date = new Date()): Promise<number> {
   let sent = 0;
   const subs = await db
@@ -250,25 +328,44 @@ export async function runPaymentGraceReminders(db: DbLike, now: Date = new Date(
     .where(and(eq(subscriptions.status, "past_due"), isNotNull(subscriptions.graceUntil)));
   for (const sub of subs) {
     const graceStart = new Date(sub.graceUntil!.getTime() - GRACE_DAYS * DAY_MS);
-    const elapsed = Math.floor((now.getTime() - graceStart.getTime()) / DAY_MS);
-    if (!REMINDER_DAYS.includes(elapsed)) continue;
+    const elapsedMs = now.getTime() - graceStart.getTime();
 
     const [outlet] = await db.select().from(outlets).where(eq(outlets.accountId, sub.accountId)).limit(1);
     const [account] = await db.select().from(accounts).where(eq(accounts.id, sub.accountId)).limit(1);
     if (!outlet || !account) continue;
 
-    const [recent] = await db
+    if (now >= sub.graceUntil!) {
+      // Grace is over and the gateway retries have not paid it: pause collection.
+      // A later `halted` event from the gateway lands on the same state; a later
+      // successful charge reactivates the outlet.
+      if (outlet.state === "past_due") {
+        await db.update(outlets).set({ state: "suspended", updatedAt: now }).where(eq(outlets.id, outlet.id));
+        await notify(db, {
+          accountId: account.id,
+          outletId: outlet.id,
+          toEmail: account.ownerEmail,
+          template: "collection_paused",
+          data: { business_name: outlet.businessName, payment_link: paymentLink() },
+        });
+      }
+      continue;
+    }
+    if (outlet.state !== "past_due") continue;
+
+    const dueDay = [...REMINDER_DAYS].reverse().find((d) => elapsedMs >= d * DAY_MS);
+    if (dueDay === undefined) continue;
+    const [already] = await db
       .select({ id: notifications.id })
       .from(notifications)
       .where(
         and(
           eq(notifications.outletId, outlet.id),
           eq(notifications.template, "payment_failed"),
-          gte(notifications.createdAt, new Date(now.getTime() - 20 * 60 * 60 * 1000)),
+          gte(notifications.createdAt, new Date(graceStart.getTime() + dueDay * DAY_MS)),
         ),
       )
       .limit(1);
-    if (recent) continue; // already reminded today
+    if (already) continue;
 
     await notify(db, {
       accountId: account.id,
@@ -277,7 +374,7 @@ export async function runPaymentGraceReminders(db: DbLike, now: Date = new Date(
       template: "payment_failed",
       data: {
         business_name: outlet.businessName,
-        grace_days: Math.max(0, GRACE_DAYS - elapsed),
+        grace_days: Math.max(0, GRACE_DAYS - Math.floor(elapsedMs / DAY_MS)),
         payment_link: paymentLink(),
       },
     });

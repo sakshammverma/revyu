@@ -106,7 +106,8 @@ test("review tile opens the unchanged review flow and back returns to the hub", 
   await expect(page).toHaveURL(/\/r\/demo-shop\/review\?from=hub/);
   await expect(page.getByRole("heading", { name: /How was your visit/i })).toBeVisible();
   await page.getByRole("link", { name: /Sharma|demo/i }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/r/${SLUG}$`));
+  // ?from=hub marks the way back, so returning to the hub isn't counted as a new scan.
+  await expect(page).toHaveURL(new RegExp(`/r/${SLUG}\\?from=hub$`));
 });
 
 test("connect lists owner links that open safely in a new tab", async ({ page }) => {
@@ -173,7 +174,7 @@ test("customer joins, staff records the visit and redeems once", async ({ page, 
 
   // Customer closes the code screen; progress and the used reward show.
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByText("You've earned every badge")).toBeVisible();
+  await expect(page.getByText(/You['’]ve earned every badge/)).toBeVisible();
   await expect(page.getByText("Used and expired")).toBeVisible();
 
   // A new phone claims the wallet with the staff-issued code; the old one is signed out.

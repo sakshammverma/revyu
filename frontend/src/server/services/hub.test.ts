@@ -73,6 +73,40 @@ describe("openNow", () => {
     // 04:00 UTC Monday is still Sunday evening in New York.
     expect(openNow({ hours }, "America/New_York", new Date("2026-10-05T04:00:00Z"))).toEqual({ open: false, until: null });
   });
+  describe("overnight hours", () => {
+    // IST is UTC+5:30. 2026-10-05 is a Monday, 2026-10-06 a Tuesday.
+    const ist = (isoLocal: string) => new Date(new Date(`${isoLocal}Z`).getTime() - 330 * 60 * 1000);
+    const late = { mon: [["18:00", "02:00"]], tue: [] as string[][] };
+    const toMidnight = { mon: [["11:00", "00:00"]] };
+
+    it("is open from the opening time to midnight on its own day", () => {
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-05T23:30:00"))).toEqual({ open: true, until: "02:00" });
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-05T18:00:00"))).toEqual({ open: true, until: "02:00" });
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-05T17:59:00"))).toEqual({ open: false, until: null });
+    });
+    it("spills into the next morning from the previous day's slot, even on a closed day", () => {
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-06T01:30:00"))).toEqual({ open: true, until: "02:00" });
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-06T02:00:00"))).toEqual({ open: false, until: null });
+      // Monday's slot never reaches back into Monday morning.
+      expect(openNow({ hours: late }, "Asia/Kolkata", ist("2026-10-05T01:00:00"))).toEqual({ open: false, until: null });
+    });
+    it("treats a 00:00 close as midnight, not as closed all day", () => {
+      expect(openNow({ hours: toMidnight }, "Asia/Kolkata", ist("2026-10-05T11:00:00"))).toEqual({ open: true, until: "00:00" });
+      expect(openNow({ hours: toMidnight }, "Asia/Kolkata", ist("2026-10-05T23:59:00"))).toEqual({ open: true, until: "00:00" });
+      expect(openNow({ hours: toMidnight }, "Asia/Kolkata", ist("2026-10-06T00:00:00"))).toEqual({ open: false, until: null });
+      expect(openNow({ hours: toMidnight }, "Asia/Kolkata", ist("2026-10-05T10:59:00"))).toEqual({ open: false, until: null });
+    });
+    it("wraps Sunday night into Monday morning", () => {
+      const sun = { sun: [["20:00", "03:00"]] };
+      expect(openNow({ hours: sun }, "Asia/Kolkata", ist("2026-10-05T02:30:00"))).toEqual({ open: true, until: "03:00" });
+    });
+    it("uses the outlet's timezone for the spill too", () => {
+      // 05:00 UTC Monday is 01:00 Monday in New York (EDT, UTC-4): Sunday's late slot is still running.
+      const sun = { sun: [["20:00", "03:00"]] };
+      expect(openNow({ hours: sun }, "America/New_York", new Date("2026-10-05T05:00:00Z"))).toEqual({ open: true, until: "03:00" });
+      expect(openNow({ hours: sun }, "Asia/Kolkata", new Date("2026-10-05T05:00:00Z"))).toEqual({ open: false, until: null });
+    });
+  });
   it("is null without hours and never throws on a bad timezone", () => {
     expect(openNow({ hours: null }, "Asia/Kolkata")).toBeNull();
     expect(openNow(undefined, "Asia/Kolkata")).toBeNull();
@@ -164,7 +198,7 @@ describe("public payloads", () => {
       const outlet = await makeOutlet(db, await makeAccount(db));
       await addMenuItem(db, outlet.id);
       const payload = await getMenuPayload(db, outlet);
-      expect(payload).toMatchObject({ collecting: true, label: "Services" });
+      expect(payload).toMatchObject({ collecting: true, label: labelFor("menu", outlet.vertical) });
       const item = (payload as { categories: { items: Record<string, unknown>[] }[] }).categories[0].items[0];
       expect(Object.keys(item).sort()).toEqual(
         ["amount_minor", "available", "category_id", "currency_code", "description", "dietary", "duration_min", "id", "name", "photo_url", "price_on_request", "price_prefix"].sort(),

@@ -91,7 +91,7 @@ test("connect tab rejects off-platform links and saves valid ones", async ({ pag
 
 test("menu tab: add a category and an item with a price, then remove them", async ({ page }) => {
   await openEditor(page);
-  await page.getByRole("tab", { name: /Services|Menu/ }).click();
+  await page.getByRole("tab", { name: /services|menu/i }).click();
   await page.getByLabel("New category name").fill("E2E Category");
   await page.getByRole("button", { name: "Add category" }).click();
   const card = page.locator("section", { hasText: "E2E Category" });
@@ -112,6 +112,14 @@ test("menu tab: add a category and an item with a price, then remove them", asyn
 test("rewards tab shows the programme and opens the badge form", async ({ page }) => {
   await openEditor(page);
   await page.getByRole("tab", { name: "Rewards" }).click();
+  // On a fresh database nothing has acknowledged the rewards rules yet (hub.spec.ts does it
+  // in its own setup, but test files run in any order): pass the gate if it is shown.
+  const gate = page.getByRole("checkbox", { name: "I understand and agree." });
+  await expect(gate.or(page.getByText("Badges and rewards"))).toBeVisible({ timeout: 20_000 });
+  if (await gate.isVisible()) {
+    await gate.check();
+    await page.getByRole("button", { name: "Continue" }).click();
+  }
   // First hit of the admin loyalty route compiles under `next dev`, which can exceed the 5s default.
   await expect(page.getByText("Badges and rewards")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Staff counter").first()).toBeVisible();

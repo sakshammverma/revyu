@@ -6,6 +6,7 @@ import { Button, Card, EmptyState, ErrorState, Field, Skeleton, useToast } from 
 import {
   addCompetitor,
   DashboardApiError,
+  handledAsDemo,
   getCompetitors,
   removeCompetitor,
   type CompetitorsView,
@@ -82,8 +83,8 @@ function Standings({ view, onChange }: { view: CompetitorsView; onChange: (v: Co
     try {
       onChange(await removeCompetitor(id));
       toast(t.stopped);
-    } catch {
-      toast(t.removeFailed, { tone: "error" });
+    } catch (e) {
+      if (!handledAsDemo(e)) toast(t.removeFailed, { tone: "error" });
     } finally {
       setBusy(null);
     }
@@ -168,6 +169,7 @@ function AddCompetitor({ onChange }: { onChange: (v: CompetitorsView) => void })
       setQuery("");
       toast(t.nowFollowing(p.name));
     } catch (e) {
+      if (handledAsDemo(e)) return;
       setError(
         (e instanceof DashboardApiError && t.errors[e.code]) || t.addFailed
       );

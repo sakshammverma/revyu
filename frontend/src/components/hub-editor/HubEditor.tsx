@@ -6,6 +6,7 @@ import { ConnectTab } from "@/components/hub-editor/ConnectTab";
 import { MenuTab } from "@/components/hub-editor/MenuTab";
 import { PageTab } from "@/components/hub-editor/PageTab";
 import { RewardsTab } from "@/components/hub-editor/RewardsTab";
+import { useLeaveGuard } from "@/components/hub-editor/useLeaveGuard";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { useToasts } from "@/components/ui/kit";
 import type { EditorState, HubApi } from "@/lib/hub/api";
@@ -42,8 +43,13 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
   const desktop = useDesktop();
   const editorTop = useRef<HTMLDivElement>(null);
   const t = useStrings(hubShellText);
-  const { on: onText, off: offText } = t; // the tab loop below shadows `t`
+  const { on: onText, off: offText, unsaved: unsavedText } = t; // the tab loop below shadows `t`
   const lang = useOwnerLang();
+  // Page and Connect hold edits until "Save"; leaving the editor with any of them asks first.
+  const [dirty, setDirty] = useState({ page: false, connect: false });
+  const pageDirty = useCallback((d: boolean) => setDirty((x) => (x.page === d ? x : { ...x, page: d })), []);
+  const connectDirty = useCallback((d: boolean) => setDirty((x) => (x.connect === d ? x : { ...x, connect: d })), []);
+  useLeaveGuard(dirty.page || dirty.connect, t.unsavedLeave);
 
   const reload = useCallback(async (resetForm?: "page" | "connect") => {
     try {
@@ -121,6 +127,12 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
               className={`flex-1 min-h-[42px] px-2 sm:px-4 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === t.key ? "bg-white text-ink shadow-sm" : "text-text-2"}`}
             >
               {t.label}
+              {(t.key === "page" || t.key === "connect") && dirty[t.key] && tab !== t.key && (
+                <span className="text-[11px] font-semibold text-warning">
+                  <span aria-hidden>•</span>
+                  <span className="sr-only">{unsavedText}</span>
+                </span>
+              )}
               {"on" in t && (
                 <>
                   <span aria-hidden className={`w-2 h-2 rounded-full ${t.on ? "bg-success" : "bg-[#bfc8ca]"}`} />
@@ -134,10 +146,10 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
 
         {/* Page and Connect stay mounted (hidden) so unsaved edits survive a tab switch. */}
         <div role="tabpanel" id="hub-panel-page" aria-labelledby="hub-tab-page" hidden={tab !== "page"}>
-          <PageTab key={`p${formNonce.page}`} {...props} />
+          <PageTab key={`p${formNonce.page}`} {...props} onDirtyChange={pageDirty} />
         </div>
         <div role="tabpanel" id="hub-panel-connect" aria-labelledby="hub-tab-connect" hidden={tab !== "connect"}>
-          <ConnectTab key={`c${formNonce.connect}`} {...props} />
+          <ConnectTab key={`c${formNonce.connect}`} {...props} onDirtyChange={connectDirty} />
         </div>
         {tab === "menu" && (
           <div role="tabpanel" id="hub-panel-menu" aria-labelledby="hub-tab-menu">

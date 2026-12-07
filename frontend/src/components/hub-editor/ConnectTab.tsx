@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { TabProps } from "@/components/hub-editor/PageTab";
 import { Btn, Card, EmptyState, STICKY_ACTIONS, Switch } from "@/components/ui/kit";
+import { handledAsDemo } from "@/lib/dashboard/api";
 import { HubApiError, type EditorLink } from "@/lib/hub/api";
 import { useStrings } from "@/lib/i18n/owner/core";
 import { connectTabText } from "@/lib/i18n/owner/hubEditor";
@@ -25,13 +26,14 @@ function validAddress(l: EditorLink): boolean {
   }
 }
 
-export function ConnectTab({ api, state, reload, toast }: TabProps) {
+export function ConnectTab({ api, state, reload, toast, onDirtyChange }: TabProps) {
   const [links, setLinks] = useState<EditorLink[]>(state.links);
   // Stable React keys that travel with a row when it is moved or removed (rows have no id until saved).
   const [keys, setKeys] = useState(() => state.links.map(() => crypto.randomUUID()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dirty = JSON.stringify(links) !== JSON.stringify(state.links);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const t = useStrings(connectTabText);
 
   const update = (i: number, patch: Partial<EditorLink>) => setLinks(links.map((l, n) => (n === i ? { ...l, ...patch } : l)));
@@ -63,7 +65,7 @@ export function ConnectTab({ api, state, reload, toast }: TabProps) {
       await reload("connect");
       toast(t.saved);
     } catch (e) {
-      setError(e instanceof HubApiError ? e.message : t.saveFailed);
+      if (!handledAsDemo(e)) setError(e instanceof HubApiError ? e.message : t.saveFailed);
     } finally {
       setBusy(false);
     }

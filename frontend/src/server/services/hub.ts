@@ -189,7 +189,14 @@ export interface OpenNow {
   until: string | null;
 }
 
-/** Hours are {"mon": [["09:00","20:00"]], ...}; a missing/empty day is closed. */
+const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/**
+ * Hours are {"mon": [["09:00","20:00"]], ...}; a missing/empty day is closed.
+ * A slot whose close is at or before its open runs past midnight
+ * (["18:00","02:00"], ["11:00","00:00"]): it is open from `open` to the end of
+ * its own day and spills into the next morning until `close`.
+ */
 export function openNow(
   profile: Pick<Profile, "hours"> | undefined,
   timeZone: string,
@@ -213,10 +220,18 @@ export function openNow(
   const day = get("weekday").slice(0, 3).toLowerCase();
   if (!DAYS.includes(day as (typeof DAYS)[number])) return null;
   const minutes = Number(get("hour")) * 60 + Number(get("minute"));
-  for (const [start, end] of hours[day] ?? []) {
-    const s = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
-    const e = Number(end.slice(0, 2)) * 60 + Number(end.slice(3, 5));
-    if (s <= minutes && minutes < e) return { open: true, until: end };
+  const slots = (d: string) => (Array.isArray(hours[d]) ? hours[d] : []).filter((s) => Array.isArray(s) && s.length >= 2);
+  for (const [start, end] of slots(day)) {
+    const s = toMinutes(start);
+    const e = toMinutes(end);
+    if (e > s ? s <= minutes && minutes < e : minutes >= s) return { open: true, until: end };
+  }
+  // Last night's overnight slot still running this morning (Mon 18:00-02:00 at Tue 01:00).
+  const yesterday = DAYS[(DAYS.indexOf(day as (typeof DAYS)[number]) + 6) % 7];
+  for (const [start, end] of slots(yesterday)) {
+    const s = toMinutes(start);
+    const e = toMinutes(end);
+    if (e <= s && minutes < e) return { open: true, until: end };
   }
   return { open: false, until: null };
 }
@@ -287,7 +302,15 @@ function isLive(outlet: Outlet): boolean {
 }
 
 function header(outlet: Outlet) {
-  return { id: outlet.id, name: outlet.businessName, logo_url: outlet.logoUrl, vertical: outlet.vertical, slug: outlet.slug };
+  return {
+    id: outlet.id,
+    name: outlet.businessName,
+    logo_url: outlet.logoUrl,
+    vertical: outlet.vertical,
+    slug: outlet.slug,
+    // Lets the public pages open in the outlet's language (lib/flow/strings.ts resolveFlowLanguage).
+    locale: outlet.locale,
+  };
 }
 
 export async function getHubPayload(db: DbLike, outlet: Outlet) {

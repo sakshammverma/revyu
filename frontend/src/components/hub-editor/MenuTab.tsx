@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import type { TabProps } from "@/components/hub-editor/PageTab";
 import { Btn, Card, EmptyState, Sheet, Switch, TextArea, TextInput } from "@/components/ui/kit";
+import { handledAsDemo } from "@/lib/dashboard/api";
 import { HubApiError, formatMoney, type ItemInput, type MenuItemData } from "@/lib/hub/api";
 import { common } from "@/lib/i18n/owner/common";
 import { useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
@@ -40,7 +41,7 @@ export function MenuTab({ api, state, reload, toast }: TabProps) {
   const cm = useStrings(common);
   const label = hubMenuLabel(state.menu_label, useOwnerLang());
 
-  const fail = (e: unknown) => toast(e instanceof HubApiError ? e.message : cm.somethingWrong, "error");
+  const fail = (e: unknown) => { if (!handledAsDemo(e)) toast(e instanceof HubApiError ? e.message : cm.somethingWrong, "error"); };
 
   // One category action at a time, so a double tap can't create two.
   const [catBusy, setCatBusy] = useState(false);
@@ -85,7 +86,7 @@ export function MenuTab({ api, state, reload, toast }: TabProps) {
       await reload();
       toast(t.saved);
     } catch (err) {
-      setError(err instanceof HubApiError ? err.message : t.saveFailed);
+      if (!handledAsDemo(err)) setError(err instanceof HubApiError ? err.message : t.saveFailed);
     } finally {
       setBusy(false);
     }

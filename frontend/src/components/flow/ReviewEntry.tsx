@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CustomerFlow } from "@/components/flow/CustomerFlow";
 import { Icon } from "@/components/hub/Icons";
-import { LANG_COOKIE, resolveFlowLanguage } from "@/lib/flow/strings";
+import { requestFlowLanguage } from "@/lib/flow/requestLang";
 import { loadFlowConfig, recordScan } from "@/server/pageData";
 
 // The review flow itself, byte-for-byte as before (SRS-20.4). The optional
@@ -22,15 +21,10 @@ export async function ReviewEntry({
   if (config === null) notFound(); // SRS-1.4: unknown slug, no existence leak.
 
   // Scan event runs after the response, never blocks render. Previews record nothing.
-  if (fireScan && !config.preview) recordScan(config.outlet.id);
+  if (fireScan && !config.preview) await recordScan(config.outlet.id);
 
   // Decided here, on the server, so the page never flashes from one language to another.
-  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
-  const { lang, offered } = resolveFlowLanguage({
-    saved: cookieStore.get(LANG_COOKIE)?.value,
-    outletLocale: config.locale,
-    acceptLanguage: headerList.get("accept-language"),
-  });
+  const { lang, offered } = await requestFlowLanguage(config.locale);
 
   return (
     // lang matters for screen-reader pronunciation and for the browser's font fallback (e.g. Devanagari).
@@ -38,7 +32,8 @@ export async function ReviewEntry({
     <div lang={config.locale || "en"}>
       {backToHub && (
         <Link
-          href={`/r/${slug}`}
+          // ?from=hub: going back to the hub is not a new scan (app/r/[slug]/page.tsx).
+          href={`/r/${slug}?from=hub`}
           className="inline-flex items-center gap-2 min-h-[44px] mb-2 text-sm font-semibold text-ink"
         >
           <Icon name="back" className="w-5 h-5" />

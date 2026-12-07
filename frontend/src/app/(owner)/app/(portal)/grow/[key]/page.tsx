@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { Btn, TextArea, TextInput } from "@/components/ui/kit";
+import { handledAsDemo } from "@/lib/dashboard/api";
 import { HubApiError, growthApi } from "@/lib/hub/api";
 import { growText } from "@/lib/i18n/owner/account";
 import { common } from "@/lib/i18n/owner/common";
@@ -38,7 +39,7 @@ export default function ServiceDetailPage() {
         router.push(err.id ? `/app/grow/requests/${err.id}` : "/app/grow");
         return;
       }
-      setError(err instanceof HubApiError ? err.message : t.sendFailed);
+      if (!handledAsDemo(err)) setError(err instanceof HubApiError ? err.message : t.sendFailed);
       setBusy(false);
     }
   }

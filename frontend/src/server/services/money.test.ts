@@ -35,6 +35,7 @@ vi.mock("@/server/env", async (importOriginal) => {
 import { GET as getBillingStatus } from "@/app/api/app/billing/status/route";
 import { POST as postBillingCheckout } from "@/app/api/app/billing/checkout/route";
 import { POST as postBillingConfirm } from "@/app/api/app/billing/confirm/route";
+import { POST as postBillingCancel } from "@/app/api/app/billing/cancel/route";
 import { GET as getReferrals } from "@/app/api/app/referrals/route";
 import { GET as listMyRequests, POST as postRequest } from "@/app/api/app/service-requests/route";
 import { GET as getMyRequest } from "@/app/api/app/service-requests/[request_id]/route";
@@ -454,6 +455,103 @@ describe("owner billing (Python test_billing_api.py)", () => {
       expect((await postBillingCheckout(makeRequest("/api/app/billing/checkout", { body: { plan: "monthly" } }), undefined as never)).status).toBe(401);
     }));
 
+  it("cancel: in the trial the mandate stops now; on a paid plan it runs to period end; nothing live is 409", () =>
+    inTx(async (tx) => {
+      await seedPlans(tx);
+      const owner = await makeAccount(tx);
+      await makeOutlet(tx, owner, { state: "trial", activatedAt: new Date() });
+      const [signupSub] = await tx
+        .insert(subscriptions)
+        .values({ id: crypto.randomUUID(), accountId: owner.id, plan: "monthly", status: "pending", provider: "mock", razorpaySubscriptionId: `sub_${uid()}`, mandateStatus: "active" })
+        .returning();
+      const session = await issueOwnerSession(tx, owner);
+      const status = async () => (await getBillingStatus(makeRequest("/api/app/billing/status", { session }), undefined as never)).json();
+      const cancel = () => postBillingCancel(makeRequest("/api/app/billing/cancel", { session, method: "POST" }), undefined as never);
+
+      expect(await status()).toMatchObject({ can_cancel: true, cancels_at: null });
+      const res = await cancel();
+      expect(res.status).toBe(200);
+      const after = await res.json();
+      expect(after.can_cancel).toBe(false);
+      expect(after.cancels_at).toBeTruthy(); // the trial's end
+      expect((await tx.select().from(subscriptions).where(eq(subscriptions.id, signupSub.id)))[0]).toMatchObject({ status: "cancelled" });
+      const again = await cancel();
+      expect([again.status, (await again.json()).detail.error.code]).toEqual([409, "NOTHING_TO_CANCEL"]);
+
+      // A paid, running plan: stays active until its period end, then the expiry job takes over.
+      const end = new Date(Date.now() + 20 * 86_400_000);
+      const [paid] = await tx
+        .insert(subscriptions)
+        .values({ id: crypto.randomUUID(), accountId: owner.id, plan: "monthly", status: "active", provider: "mock", razorpaySubscriptionId: `sub_${uid()}`, mandateStatus: "active", currentPeriodEnd: end, createdAt: new Date(Date.now() + 1000) })
+        .returning();
+      await tx.update(outlets).set({ state: "active" }).where(eq(outlets.accountId, owner.id));
+      const done = await (await cancel()).json();
+      expect(done).toMatchObject({ state: "active", subscription_status: "active", can_cancel: false });
+      expect(new Date(done.cancels_at).getTime()).toBe(end.getTime());
+      const [row] = await tx.select().from(subscriptions).where(eq(subscriptions.id, paid.id));
+      expect(row.cancelledAt).toBeTruthy();
+    }));
+
+  it("paying during the trial replaces the signup mandate; a running plan can't be paid twice; the old mandate's events change nothing", () =>
+    inTx(async (tx) => {
+      await seedPlans(tx);
+      const owner = await makeAccount(tx);
+      const outlet = await makeOutlet(tx, owner, { state: "trial", activatedAt: new Date() });
+      // The signup mandate: authorised, first charge deferred to the end of the trial.
+      const [signupSub] = await tx
+        .insert(subscriptions)
+        .values({ id: crypto.randomUUID(), accountId: owner.id, plan: "monthly", status: "pending", provider: "mock", razorpaySubscriptionId: `sub_${uid()}`, mandateStatus: "active" })
+        .returning();
+      const session = await issueOwnerSession(tx, owner);
+      const status = async () => (await getBillingStatus(makeRequest("/api/app/billing/status", { session }), undefined as never)).json();
+      const checkout = (plan: string) => postBillingCheckout(makeRequest("/api/app/billing/checkout", { session, body: { plan } }), undefined as never);
+      const subRow = async (id: string) => (await tx.select().from(subscriptions).where(eq(subscriptions.id, id)))[0];
+
+      expect((await status()).can_pay).toBe(true);
+      // Walking away from a dashboard checkout leaves the signup mandate untouched.
+      expect((await checkout("annual")).status).toBe(201);
+      expect((await subRow(signupSub.id)).status).toBe("pending");
+
+      const co = await (await checkout("annual")).json();
+      const done = await postBillingConfirm(
+        makeRequest("/api/app/billing/confirm", { session, body: { razorpay_payment_id: "pay_early", razorpay_signature: "mock-signature" } }),
+        undefined as never,
+      );
+      expect(await done.json()).toMatchObject({ state: "active", subscription_status: "active", plan: "annual", can_pay: false });
+      expect((await subRow(signupSub.id)).status).toBe("superseded");
+      expect((await subRow(co.subscription_id)).status).toBe("active");
+
+      // Paid up: no second checkout.
+      const again = await checkout("monthly");
+      expect([again.status, (await again.json()).detail.error.code]).toEqual([409, "ALREADY_SUBSCRIBED"]);
+
+      // Late events for the replaced mandate never touch the outlet or the new plan.
+      const ev = (event: string, payment?: Record<string, unknown>) => ({
+        event,
+        payload: { subscription: { entity: { id: signupSub.razorpaySubscriptionId } }, ...(payment ? { payment: { entity: payment } } : {}) },
+      });
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        for (const e of [
+          ev("subscription.activated"),
+          ev("payment.failed", { id: `pay_${uid()}`, subscription_id: signupSub.razorpaySubscriptionId, amount: 49900, currency: "INR" }),
+          ev("subscription.halted"),
+          ev("subscription.cancelled"),
+        ])
+          expect((await webhook(e)).status).toBe(200);
+        // It still charged (the gateway cancel failed): recorded and flagged for a refund.
+        expect((await webhook(ev("subscription.charged", { id: "pay_stray", amount: 49900, currency: "INR" }))).status).toBe(200);
+        expect(errors.mock.calls.some((c) => String(c[0]).includes("refund it by hand"))).toBe(true);
+      } finally {
+        errors.mockRestore();
+      }
+      expect((await tx.select().from(outlets).where(eq(outlets.id, outlet.id)))[0].state).toBe("active");
+      expect(await subRow(signupSub.id)).toMatchObject({ status: "superseded", cancelledAt: null });
+      expect((await subRow(co.subscription_id)).status).toBe("active");
+      const [stray] = await tx.select().from(payments).where(eq(payments.providerPaymentId, "pay_stray"));
+      expect(stray.subscriptionId).toBe(signupSub.id);
+    }));
+
   it("trial_days_left counts the current day", () =>
     inTx(async (tx) => {
       await seedPlans(tx);
@@ -750,5 +848,20 @@ describe("growth services and print kit (Python test_growth_api.py, owner side)"
       await makeOutlet(tx, other);
       const s2 = await issueOwnerSession(tx, other);
       expect((await postPayKit(makeRequest(`/api/app/print-kit/${kit.id}/pay`, { session: s2, method: "POST" }), routeCtx({ kit_id: kit.id }))).status).toBe(404);
+    }));
+
+  it("print kit: a lost browser confirm is completed by the order.paid webhook, once", () =>
+    inTx(async (tx) => {
+      const { call, post } = await setup(tx);
+      const kit = await (await call(postPrintKit, "/api/app/print-kit", { method: "deliver", address: "12 MG Road", phone: "9876543210" })).json();
+      const start = await (await post(postPayKit, `/api/app/print-kit/${kit.id}/pay`, { kit_id: kit.id })).json();
+      // The owner paid in the UPI app, but the confirm call never reached us.
+      const paid = { event: "order.paid", payload: { payment: { entity: { id: "pay_kit_1", order_id: start.order_id, amount: 19_900, currency: "INR" } } } };
+      expect((await webhook(paid)).status).toBe(200);
+      expect((await webhook(paid)).status).toBe(200); // replay
+      const info = await (await call(getPrintKit, "/api/app/print-kit")).json();
+      expect(info.orders.find((o: { id: string }) => o.id === kit.id).status).toBe("paid");
+      // The Pay button can't start a second charge.
+      expect((await post(postPayKit, `/api/app/print-kit/${kit.id}/pay`, { kit_id: kit.id })).status).toBe(409);
     }));
 });

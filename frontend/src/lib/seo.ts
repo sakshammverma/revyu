@@ -15,6 +15,17 @@ export function pageMetadata({ path, title, description }: { path: string; title
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", siteName: "Revyu", locale: "en_IN", title, description, url: path },
+    // A page's own `openGraph`/`twitter` replaces the root's whole object, which drops the
+    // app/opengraph-image.tsx picture, so name it here (else WhatsApp shares show no image).
+    openGraph: { type: "website", siteName: "Revyu", locale: "en_IN", title, description, url: path, images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
   };
 }
+
+/** app/opengraph-image.tsx, served at /opengraph-image (resolved against metadataBase). */
+const SHARE_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Revyu: a printed QR that helps customers write their own Google reviews",
+};

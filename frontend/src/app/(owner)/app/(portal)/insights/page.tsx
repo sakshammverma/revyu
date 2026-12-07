@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { HubInsightsPanel } from "@/components/dashboard/HubInsightsPanel";
+import { HUB_INSIGHTS_MAX_DAYS, HubInsightsPanel } from "@/components/dashboard/HubInsightsPanel";
 import { FunnelView } from "@/components/dashboard/FunnelView";
 import { RatingView } from "@/components/dashboard/RatingView";
 import { TagFrequencyView } from "@/components/dashboard/TagFrequencyView";
@@ -95,7 +95,11 @@ function UnlockedInsights() {
         )}
       </div>
 
-      <HubInsightsPanel outletId={outlet.outlet_id} days={range === "7d" ? 7 : range === "30d" ? 30 : 365} />
+      <HubInsightsPanel
+        outletId={outlet.outlet_id}
+        days={range === "7d" ? 7 : range === "30d" ? 30 : HUB_INSIGHTS_MAX_DAYS}
+        allTime={range === "all"}
+      />
     </>
   );
 }

@@ -92,12 +92,17 @@ function LoginForm() {
       router.replace(next);
     } catch (e) {
       const c = e instanceof DashboardApiError ? e.code : "";
+      // Only a real rejection of the code is "wrong code". A dropped connection or a
+      // server error must not send the owner off to request a new one.
+      const unreachable = !(e instanceof DashboardApiError) || e.status >= 500;
       setCodeError(
         c === "OTP_ATTEMPTS_EXCEEDED"
           ? t.attemptsExceeded
           : c === "RATE_LIMITED"
             ? t.rateLimitedShort
-            : t.wrongCode
+            : unreachable
+              ? t.verifyFailed
+              : t.wrongCode
       );
     } finally {
       setBusy(false);

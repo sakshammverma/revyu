@@ -246,7 +246,7 @@ async function tellOwner(db: DbLike, row: ReqRow, message: string) {
     data: {
       service_name: row.svc.name,
       message,
-      dashboard_url: `${getEnv().frontendBaseUrl}/app/grow/${row.req.id}`,
+      dashboard_url: `${getEnv().frontendBaseUrl.replace(/\/+$/, "")}/app/grow/requests/${row.req.id}`,
     },
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Btn, Card, Segmented, STICKY_ACTIONS, Switch, TextArea, TextInput } from "@/components/ui/kit";
 import { HubApiError, type EditorState, type HubApi, type ProfileData } from "@/lib/hub/api";
@@ -26,13 +26,15 @@ export interface TabProps {
   reload: (resetForm?: "page" | "connect") => Promise<void>;
   toast: (text: string, kind?: "ok" | "error", undo?: () => void) => void;
   isAdmin: boolean;
+  /** Told whenever the tab gains or loses unsaved edits (HubEditor's leave guard). */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 function errText(e: unknown, fallback: string) {
   return e instanceof HubApiError ? e.message : fallback;
 }
 
-export function PageTab({ api, state, reload, toast, isAdmin }: TabProps) {
+export function PageTab({ api, state, reload, toast, isAdmin, onDirtyChange }: TabProps) {
   const [profile, setProfile] = useState<ProfileData>(state.profile);
   const [days, setDays] = useState(() => toDays(state.profile.hours));
   const [hoursSet, setHoursSet] = useState(!!state.profile.hours);
@@ -42,6 +44,12 @@ export function PageTab({ api, state, reload, toast, isAdmin }: TabProps) {
   const [saving, setSaving] = useState(false);
   const t = useStrings(pageTabText);
   const lang = useOwnerLang();
+  // Unsaved details (an uploaded cover only saves with "Save details" too).
+  const dirty =
+    JSON.stringify(profile) !== JSON.stringify(state.profile) ||
+    hoursSet !== !!state.profile.hours ||
+    (hoursSet && JSON.stringify(days) !== JSON.stringify(toDays(state.profile.hours)));
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   async function saveModules(next: { module: string; enabled: boolean }[], undo?: () => void) {
     if (saving) return;
@@ -90,7 +98,11 @@ export function PageTab({ api, state, reload, toast, isAdmin }: TabProps) {
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     if (hoursSet) {
-      const bad = DAYS.find((k) => !days[k].closed && days[k].open >= days[k].close);
+      // A close at or before the open runs past midnight (18:00-02:00, 11:00-00:00),
+      // so only an empty slot (same time twice) or a missing time is wrong.
+      const bad = DAYS.find(
+        (k) => !days[k].closed && (!days[k].open || !days[k].close || days[k].open === days[k].close),
+      );
       if (bad) {
         toast(t.badHours(t.days[bad]), "error");
         return;

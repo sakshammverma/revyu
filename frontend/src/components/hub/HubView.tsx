@@ -1,15 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/hub/Icons";
+import { hubStrings, moduleBlurb, moduleLabel } from "@/lib/flow/hubStrings";
+import { flowStrings, LANG_NAMES, rememberFlowLanguage, type FlowLang } from "@/lib/flow/strings";
 import { beacon, type HubPayload } from "@/lib/hub/api";
 
 // Tiles are equal in size and weight, and none of the copy refers to another
 // module (FR-80, CR-6.2).
-export function HubView({ slug, hub, quiet = false }: { slug: string; hub: HubPayload; quiet?: boolean }) {
+export function HubView({
+  slug,
+  hub,
+  quiet = false,
+  initialLang = "en",
+  languages,
+}: {
+  slug: string;
+  hub: HubPayload;
+  quiet?: boolean;
+  /** Decided on the server from the customer's saved choice, the outlet and the phone. */
+  initialLang?: FlowLang;
+  /** Languages the customer may switch between; one entry hides the switch. */
+  languages?: FlowLang[];
+}) {
   const { outlet, profile, open_now, modules } = hub;
+  // The same choice as the review flow: switching here carries into it, and back.
+  const [lang, setLangState] = useState<FlowLang>(initialLang);
+  const t = hubStrings(lang);
+  const otherLangs = (languages ?? []).filter((l) => l !== lang);
+  function setLang(next: FlowLang) {
+    setLangState(next);
+    rememberFlowLanguage(next);
+  }
 
   useEffect(() => {
     if (!quiet) beacon(outlet.id, "hub_viewed", { modules: modules.map((m) => m.key) });
@@ -18,7 +42,25 @@ export function HubView({ slug, hub, quiet = false }: { slug: string; hub: HubPa
   const odd = modules.length % 2 === 1;
 
   return (
-    <main className="flex flex-col gap-4">
+    <main lang={lang} className="flex flex-col gap-4">
+      {otherLangs.length > 0 && (
+        <div className="flex justify-end -mb-2">
+          {otherLangs.map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              onClick={() => setLang(l)}
+              aria-label={flowStrings(l).switchTo(LANG_NAMES[l])}
+              className="min-h-[44px] flex items-center cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none group"
+            >
+              <span className="rounded-full border border-line-strong bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors group-hover:border-accent/60 group-active:bg-accent-50 group-focus-visible:ring-2 group-focus-visible:ring-accent">
+                {LANG_NAMES[l]}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       <header className="v2-sheet border border-line overflow-hidden">
         {profile?.cover_image_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -36,7 +78,7 @@ export function HubView({ slug, hub, quiet = false }: { slug: string; hub: HubPa
             )}
             {open_now && (
               <p className={`text-xs font-semibold mt-1.5 ${open_now.open ? "text-[#2f7a16]" : "text-text-2"}`}>
-                {open_now.open ? `Open now${open_now.until ? ` · until ${open_now.until}` : ""}` : "Closed right now"}
+                {open_now.open ? (open_now.until ? t.openUntil(open_now.until) : t.openNow) : t.closedNow}
               </p>
             )}
           </div>
@@ -58,15 +100,15 @@ export function HubView({ slug, hub, quiet = false }: { slug: string; hub: HubPa
                 <Icon name={m.icon} />
               </span>
               <span>
-                <span className="block font-semibold text-ink leading-snug">{m.label}</span>
-                <span className="block text-xs text-text-2 mt-0.5 leading-snug">{m.blurb}</span>
+                <span className="block font-semibold text-ink leading-snug">{moduleLabel(t, m.key, m.label)}</span>
+                <span className="block text-xs text-text-2 mt-0.5 leading-snug">{moduleBlurb(t, m.key, m.blurb)}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <p className="text-center text-xs text-text-2 pt-2">Powered by Revyu</p>
+      <p className="text-center text-xs text-text-2 pt-2">{t.poweredBy}</p>
     </main>
   );
 }

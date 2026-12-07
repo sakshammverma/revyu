@@ -3,12 +3,13 @@
  * call the services directly instead of looping back through HTTP to the API.
  */
 import { cache } from "react";
+import { headers } from "next/headers";
 import { after, connection } from "next/server";
 
 import type { FlowConfig as ClientFlowConfig } from "@/lib/flow/api";
 import type { ConnectPayload, HubPayload, MenuPayload, RewardsInfo } from "@/lib/hub/api";
 import { getDb } from "@/server/db";
-import { recordEvents } from "@/server/services/events";
+import { isLinkPreviewBot, recordEvents } from "@/server/services/events";
 import { buildFlowConfig, findOutletBySlug, type Outlet } from "@/server/services/flow";
 import {
   getConnectPayload,
@@ -46,8 +47,14 @@ export const loadRewards = (slug: string) =>
 /**
  * The scan event fired when a QR is opened. Runs after the response is sent so
  * it never delays render, and never throws into the customer's page.
+ *
+ * Link-preview fetchers (WhatsApp, Facebook, Telegram, Slack...) and crawlers
+ * are not scans: they would inflate the count and could fire the owner's
+ * first-scan email before any customer did. The user agent is read here, not
+ * inside after(): a Server Component can't use request APIs there.
  */
-export function recordScan(outletId: string): void {
+export async function recordScan(outletId: string): Promise<void> {
+  if (isLinkPreviewBot((await headers()).get("user-agent"))) return;
   after(async () => {
     try {
       await recordEvents(getDb(), {

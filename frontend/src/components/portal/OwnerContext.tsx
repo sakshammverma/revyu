@@ -61,7 +61,9 @@ export function OwnerProvider({
       // read must not block the dashboard.
       const [mine, bill] = await Promise.all([getMyOutlet(), getBillingStatus().catch(() => null)]);
       setOutlet(mine);
-      setBilling(PRE_LIVE.includes(mine.state) ? null : bill);
+      // A failed billing re-read keeps the last good copy (the unlock card and
+      // banners depend on it) instead of blanking them until the next refresh.
+      setBilling((prev) => (PRE_LIVE.includes(mine.state) ? null : (bill ?? prev)));
       setError(false);
       setLoadedAt(Date.now());
       // The badge is a nicety: it loads after the dashboard and never blocks or fails it.
@@ -91,7 +93,10 @@ export function OwnerProvider({
 
   const refresh = load;
 
-  if (error) {
+  // Only a first load that failed replaces the app. A background refresh (tab
+  // revisited, pull-to-refresh, the paid card's polling) that hits a network blip
+  // keeps showing the data the owner already has.
+  if (error && !outlet) {
     return (
       <>
         {failed(() => {

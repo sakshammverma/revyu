@@ -96,7 +96,6 @@ export const printKitText = defineStrings({
     intro: (fee: string) => `Delivered to your shop for ${fee}. Or use the free downloads above and print it yourself.`,
     deliver: "Deliver to my shop",
     checkoutName: "Print kit",
-    paymentFailed: "The payment didn't go through.",
     phoneInvalid: "Enter a phone number we can call to confirm delivery.",
     orderFailed: "Couldn't place the order.",
   },
@@ -122,9 +121,26 @@ export const printKitText = defineStrings({
     intro: (fee) => `${fee} में आपकी दुकान पर डिलीवरी। या ऊपर की फ़्री फ़ाइलें डाउनलोड करके खुद प्रिंट करवाएँ।`,
     deliver: "मेरी दुकान पर भेजें",
     checkoutName: "प्रिंट किट",
-    paymentFailed: "भुगतान नहीं हो पाया।",
     phoneInvalid: "ऐसा फ़ोन नंबर डालें जिस पर हम डिलीवरी कन्फ़र्म करने के लिए कॉल कर सकें।",
     orderFailed: "ऑर्डर नहीं हो पाया।",
+  },
+});
+
+/** One-off payments (print kit, services) after Razorpay Checkout said yes but our confirm call failed. */
+export const paymentSettleText = defineStrings({
+  en: {
+    startFailed: "We couldn't start the payment. You haven't been charged. Please try again.",
+    confirmingTitle: "Confirming your payment…",
+    confirmingBody: "Razorpay has your payment and we’re confirming it. This can take up to a minute. Please don’t pay again.",
+    unsureTitle: "Your payment is being checked",
+    unsureBody: "If money left your account, it will show here shortly. Please don’t pay again. If it still hasn’t shown up in an hour, contact support.",
+  },
+  hi: {
+    startFailed: "भुगतान शुरू नहीं हो पाया। आपसे कोई पैसा नहीं कटा है। कृपया फिर कोशिश करें।",
+    confirmingTitle: "आपका भुगतान कन्फ़र्म हो रहा है…",
+    confirmingBody: "भुगतान Razorpay तक पहुँच गया है और हम उसे कन्फ़र्म कर रहे हैं। इसमें एक मिनट तक लग सकता है। कृपया दोबारा भुगतान न करें।",
+    unsureTitle: "आपके भुगतान की जाँच हो रही है",
+    unsureBody: "अगर आपके खाते से पैसा कटा है, तो वह जल्द ही यहाँ दिखेगा। कृपया दोबारा भुगतान न करें। अगर एक घंटे में भी न दिखे, तो सपोर्ट से संपर्क करें।",
   },
 });
 
@@ -195,6 +211,23 @@ export const billingText = defineStrings({
     pastDueBody: "Choose a plan below to update your payment method and keep collecting.",
     notSubscribedTitle: "Not subscribed",
     notSubscribedBody: "Choose a plan below to continue.",
+    // Cancelling (takes effect at the end of the paid period, no refund)
+    endsOn: (date: string) => `Ends on ${date}. Your dashboard and review collection keep working until then.`,
+    cancelTitle: "Cancel plan",
+    cancelNote: "Your plan renews by itself. You can cancel at any time; it then ends on the last day you’ve paid for.",
+    cancelButton: "Cancel plan",
+    cancelConfirmTitle: "Cancel your plan?",
+    cancelConfirmBody: (date: string | null) =>
+      `Your dashboard and review collection keep working ${date ? `until ${date}` : "until the end of the period you’ve paid for"}. After that the plan ends and you won’t be charged again. Time already paid for isn’t refunded.`,
+    cancelQrNote: "Your printed QR code stays the same, so if you subscribe again later it works straight away. No reprinting.",
+    keepPlan: "Keep my plan",
+    confirmCancel: "Yes, cancel my plan",
+    cancelledToast: (date: string | null) => (date ? `Plan cancelled. It ends on ${date}.` : "Plan cancelled."),
+    cancelFailed: "We couldn’t cancel your plan. Please try again.",
+    alreadySubscribed: "You already have an active plan, so there’s nothing to pay. We’ve refreshed this page.",
+    // Trial with the payment set up at signup
+    trialMandateNote:
+      "You set up payment when you signed up, and the first charge comes after your trial. If you choose a plan now, billing starts today and it replaces the payment set up at signup.",
   },
   hi: {
     title: "बिलिंग",
@@ -247,6 +280,21 @@ export const billingText = defineStrings({
     pastDueBody: "भुगतान का तरीका बदलने और रिव्यू लेते रहने के लिए नीचे प्लान चुनें।",
     notSubscribedTitle: "सब्सक्रिप्शन नहीं है",
     notSubscribedBody: "जारी रखने के लिए नीचे प्लान चुनें।",
+    endsOn: (date) => `${date} को खत्म होगा। तब तक आपका डैशबोर्ड और रिव्यू लेना चालू रहेगा।`,
+    cancelTitle: "प्लान रद्द करें",
+    cancelNote: "आपका प्लान अपने-आप रिन्यू होता है। आप कभी भी रद्द कर सकते हैं; तब यह उस आखिरी दिन खत्म होगा जिसका आपने भुगतान किया है।",
+    cancelButton: "प्लान रद्द करें",
+    cancelConfirmTitle: "अपना प्लान रद्द करें?",
+    cancelConfirmBody: (date) =>
+      `${date ? `${date} तक` : "जिस समय का भुगतान हो चुका है, उसके खत्म होने तक"} आपका डैशबोर्ड और रिव्यू लेना चालू रहेगा। उसके बाद प्लान खत्म हो जाएगा और आपसे दोबारा पैसा नहीं लिया जाएगा। जिस समय का भुगतान हो चुका है, उसका रिफ़ंड नहीं होगा।`,
+    cancelQrNote: "आपका छपा हुआ QR कोड वही रहेगा, इसलिए बाद में फिर सब्सक्राइब करने पर यह तुरंत काम करेगा। दोबारा प्रिंट नहीं करवाना पड़ेगा।",
+    keepPlan: "प्लान चालू रखें",
+    confirmCancel: "हाँ, प्लान रद्द करें",
+    cancelledToast: (date) => (date ? `प्लान रद्द हो गया। यह ${date} को खत्म होगा।` : "प्लान रद्द हो गया।"),
+    cancelFailed: "आपका प्लान रद्द नहीं हो पाया। कृपया फिर कोशिश करें।",
+    alreadySubscribed: "आपका प्लान पहले से चालू है, इसलिए अभी कोई भुगतान नहीं करना है। हमने यह पेज रीफ़्रेश कर दिया है।",
+    trialMandateNote:
+      "साइनअप के समय आपने भुगतान सेट किया था, और पहला भुगतान ट्रायल के बाद होगा। अगर आप अभी प्लान चुनते हैं, तो बिलिंग आज से शुरू होगी और यह साइनअप पर सेट किए गए भुगतान की जगह ले लेगा।",
   },
 });
 
@@ -360,7 +408,6 @@ export const growText = defineStrings({
     anythingElse: "Anything else we should know?",
     sendRequest: "Send request",
     // Request page
-    payFailed: "The payment didn't go through. Please try again.",
     requestNotFound: "Request not found.",
     loadRequestError: "We couldn't load this request.",
     progress: "Progress",
@@ -412,7 +459,6 @@ export const growText = defineStrings({
     choose: "चुनें…",
     anythingElse: "और कुछ जो हमें जानना चाहिए?",
     sendRequest: "रिक्वेस्ट भेजें",
-    payFailed: "भुगतान नहीं हो पाया। कृपया फिर कोशिश करें।",
     requestNotFound: "रिक्वेस्ट नहीं मिली।",
     loadRequestError: "यह रिक्वेस्ट लोड नहीं हो पाई।",
     progress: "काम कहाँ तक पहुँचा",

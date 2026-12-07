@@ -17,6 +17,35 @@ export class DashboardApiError extends Error {
   }
 }
 
+// ── Demo account ───────────────────────────────────────────────────────────
+// The public demo owner is look-only: every POST/PATCH/DELETE answers 403
+// DEMO_READ_ONLY. Instead of a generic error the portal shows one friendly
+// notice (DemoReadOnlyNotice in the portal layout listens for this event).
+export const DEMO_READ_ONLY = "DEMO_READ_ONLY";
+export const DEMO_READ_ONLY_EVENT = "revyu:demo-read-only";
+
+/** True for the demo account's refusal, from this client or the hub client (both carry `code`). */
+export function isDemoReadOnly(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === DEMO_READ_ONLY;
+}
+
+/**
+ * Call in a catch block before showing an error: when `e` is the demo refusal it
+ * raises the friendly notice and returns true, so the caller shows nothing else.
+ */
+export function handledAsDemo(e: unknown): boolean {
+  if (!isDemoReadOnly(e)) return false;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(DEMO_READ_ONLY_EVENT));
+  return true;
+}
+
+async function errorFrom(res: Response): Promise<DashboardApiError> {
+  const body = await res.json().catch(() => null);
+  const err = new DashboardApiError(body?.detail?.error?.code ?? "UNKNOWN", res.status);
+  handledAsDemo(err);
+  return err;
+}
+
 async function get<T>(path: string, { redirectOn401 = true } = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, withCreds({ cache: "no-store" }));
   if (res.status === 401 && redirectOn401) redirectToOwnerLogin();
@@ -168,7 +197,7 @@ export async function resolveFeedback(feedbackId: string, resolved: boolean): Pr
     })
   );
   if (res.status === 401) redirectToOwnerLogin();
-  if (!res.ok) throw new DashboardApiError("UNKNOWN", res.status);
+  if (!res.ok) throw await errorFrom(res);
 }
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -181,10 +210,7 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
     })
   );
   if (res.status === 401 && path !== "/api/app/auth/logout") redirectToOwnerLogin();
-  if (!res.ok) {
-    const b = await res.json().catch(() => null);
-    throw new DashboardApiError(b?.detail?.error?.code ?? "UNKNOWN", res.status);
-  }
+  if (!res.ok) throw await errorFrom(res);
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
@@ -208,6 +234,10 @@ export interface BillingStatus {
   credits_left: number | null;
   scans_waiting: number;
   can_pay: boolean;
+  /** A paid plan is running and can be cancelled (at the end of the paid period, no refund). */
+  can_cancel?: boolean;
+  /** Set once the owner has cancelled: access and collection continue until then. */
+  cancels_at?: string | null;
   plans: PlanOption[];
   annual_saving_minor: number;
   payments: { amount_minor: number; currency_code: string; status: string; created_at: string }[];
@@ -235,6 +265,8 @@ export const confirmBilling = (body: {
   razorpay_subscription_id?: string | null;
   razorpay_order_id?: string | null;
 }) => send<BillingStatus>("POST", "/api/app/billing/confirm", body);
+/** Cancels at the end of the paid period (no refund); answers the updated status. */
+export const cancelBilling = () => send<BillingStatus>("POST", "/api/app/billing/cancel");
 
 // ── Referrals ──────────────────────────────────────────────────────────────
 export interface ReferralOverview {

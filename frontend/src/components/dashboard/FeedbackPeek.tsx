@@ -7,7 +7,7 @@ import { ACTION, ACTION_ICON, ACTION_ROW, ageLabel, contactActions, resolveSpan 
 import { Icon } from "@/components/hub/Icons";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { useToast } from "@/components/ui";
-import { resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
+import { handledAsDemo, resolveFeedback, type FeedbackItem } from "@/lib/dashboard/api";
 import { common } from "@/lib/i18n/owner/common";
 import { useOwnerLang } from "@/lib/i18n/owner/core";
 import { feedbackText } from "@/lib/i18n/owner/dashboard";
@@ -41,10 +41,10 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
       toast(resolved ? t.markedResolved : t.reopened, {
         ...(offerUndo && { actionLabel: common[lang].undo, onAction: () => setResolved(id, !resolved, false) }),
       });
-    } catch {
+    } catch (e) {
       mark(id, !resolved);
       adjustUnread(resolved ? 1 : -1);
-      toast(t.couldntSave, { tone: "error" });
+      if (!handledAsDemo(e)) toast(t.couldntSave, { tone: "error" });
     }
   }
 

@@ -1,5 +1,6 @@
 import { API_BASE } from "@/lib/api-base";
 import { getAdminToken } from "@/lib/admin/api";
+import { handledAsDemo } from "@/lib/dashboard/api";
 import { redirectToOwnerLogin } from "@/lib/ownerSession";
 import type { CheckoutInfo } from "@/lib/signup/api";
 
@@ -11,6 +12,8 @@ export interface OutletHead {
   logo_url: string | null;
   vertical: string;
   slug: string;
+  /** Outlet language (BCP 47), for the public pages' language choice. */
+  locale?: string;
 }
 
 export interface ProfileData {
@@ -158,7 +161,10 @@ async function parse<T>(res: Response): Promise<T> {
     err?.message ??
     (Array.isArray(raw) ? "Please check the highlighted fields." : null) ??
     "Something went wrong. Please try again.";
-  throw new HubApiError(err?.code ?? "UNKNOWN", message, res.status, typeof err?.id === "string" ? err.id : undefined);
+  const error = new HubApiError(err?.code ?? "UNKNOWN", message, res.status, typeof err?.id === "string" ? err.id : undefined);
+  // The demo owner is look-only: raise the portal's one friendly notice.
+  handledAsDemo(error);
+  throw error;
 }
 
 /* ------------------------------------------------------ customer beacons */

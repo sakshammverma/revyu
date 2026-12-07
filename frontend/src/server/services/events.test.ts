@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { schema } from "@/server/db";
 import { addEvent, inRolledBackTx, makeAccount, makeOutlet, makeSession } from "@/server/testing/helpers";
-import { MAX_CREDITS_PER_IP_PER_DAY, recordEvents, sanitizePayload } from "./events";
+import { MAX_CREDITS_PER_IP_PER_DAY, isLinkPreviewBot, recordEvents, sanitizePayload } from "./events";
 
 const { events, notifications, outlets, sessions } = schema;
 
@@ -170,4 +170,67 @@ describe("recordEvents", () => {
       const [o] = await db.select().from(outlets).where(eq(outlets.id, outlet.id));
       expect(o.trialFlowCount).toBe(0);
     }));
+});
+
+describe("post_confirmed is counted once per session", () => {
+  it("drops a repeat 'Yes, I posted it' across batches and within one batch", () =>
+    inRolledBackTx(async (db) => {
+      const outlet = await makeOutlet(db, await makeAccount(db));
+      const s = await makeSession(db, outlet);
+      const send = (n: number) =>
+        recordEvents(db, {
+          outletId: outlet.id,
+          sessionId: s.id,
+          events: Array.from({ length: n }, () => ({ type: "post_confirmed", payload: { rating: 5 } })),
+        });
+      expect((await send(2)).accepted).toBe(1);
+      expect((await send(1)).accepted).toBe(0);
+      const rows = await db
+        .select()
+        .from(events)
+        .where(and(eq(events.sessionId, s.id), eq(events.type, "post_confirmed")));
+      expect(rows).toHaveLength(1);
+    }));
+
+  it("still records other events in the same batch", () =>
+    inRolledBackTx(async (db) => {
+      const outlet = await makeOutlet(db, await makeAccount(db));
+      const s = await makeSession(db, outlet);
+      await addEvent(db, outlet, s.id, "post_confirmed");
+      const r = await recordEvents(db, {
+        outletId: outlet.id,
+        sessionId: s.id,
+        events: [{ type: "review_return" }, { type: "post_confirmed" }],
+      });
+      expect(r.accepted).toBe(1);
+    }));
+});
+
+describe("isLinkPreviewBot", () => {
+  it.each([
+    "WhatsApp/2.23.20.0 A",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "TelegramBot (like TwitterBot)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "Twitterbot/1.0",
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0)",
+    "SomeNewPreviewer/1.0 link preview",
+    "Mozilla/5.0 (compatible; ExampleCrawler/3.1)",
+    "",
+  ])("skips %j", (ua) => {
+    expect(isLinkPreviewBot(ua)).toBe(true);
+  });
+
+  it.each([
+    "Mozilla/5.0 (Linux; Android 14; SM-A146B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+    // People in in-app browsers are people.
+    "Mozilla/5.0 (Linux; Android 13; RMX3630 Build/TP1A.220905.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/125.0.6422.165 Mobile Safari/537.36 Instagram 334.0.0.42.95 Android",
+    "Mozilla/5.0 (Linux; Android 12; CUBOT X30 Build/SP1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+  ])("counts %j", (ua) => {
+    expect(isLinkPreviewBot(ua)).toBe(false);
+  });
 });

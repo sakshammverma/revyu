@@ -1,19 +1,10 @@
 "use client";
 
 import { Icon } from "@/components/hub/Icons";
+import { hubStrings } from "@/lib/flow/hubStrings";
+import type { FlowLang } from "@/lib/flow/strings";
 import { beacon, type ConnectPayload } from "@/lib/hub/api";
 
-const LABELS: Record<string, string> = {
-  google_maps: "Google Maps",
-  instagram: "Instagram",
-  facebook: "Facebook",
-  youtube: "YouTube",
-  whatsapp: "WhatsApp",
-  website: "Website",
-  phone: "Call us",
-  email: "Email",
-  custom: "Link",
-};
 const ICONS: Record<string, string> = {
   google_maps: "pin",
   instagram: "instagram",
@@ -45,7 +36,8 @@ function vcard(name: string, phone?: string | null, url?: string) {
 
 // Links open in a new context; each tap emits link_clicked {kind} (FR-88).
 // Nothing here is conditioned on following or liking anything (FR-91).
-export function ConnectView({ data }: { data: ConnectPayload }) {
+export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?: FlowLang }) {
+  const t = hubStrings(lang);
   const links = data.links ?? [];
   const profile = data.profile;
   const maps = links.find((l) => l.kind === "google_maps");
@@ -75,9 +67,9 @@ export function ConnectView({ data }: { data: ConnectPayload }) {
             <Icon name="pin" className="w-6 h-6" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-ink">Get directions</span>
+            <span className="block font-semibold text-ink">{t.getDirections}</span>
             <span className="block text-sm text-text-2 truncate">
-              {[profile?.address_line, profile?.locality].filter(Boolean).join(", ") || "Open in Google Maps"}
+              {[profile?.address_line, profile?.locality].filter(Boolean).join(", ") || t.openInMaps}
             </span>
           </span>
           <Icon name="arrow" className="w-5 h-5 text-text-2" />
@@ -91,7 +83,7 @@ export function ConnectView({ data }: { data: ConnectPayload }) {
           className="v2-sheet border border-line p-4 flex items-center gap-4 min-h-[64px]"
         >
           <Icon name="phone" className="w-5 h-5 text-accent" />
-          <span className="font-semibold text-ink flex-1">Call us</span>
+          <span className="font-semibold text-ink flex-1">{t.callUs}</span>
           <span className="text-sm text-text-2">{phone}</span>
         </a>
       )}
@@ -108,7 +100,7 @@ export function ConnectView({ data }: { data: ConnectPayload }) {
           <span className="w-10 h-10 rounded-xl bg-bg text-ink flex items-center justify-center shrink-0">
             <Icon name={ICONS[l.kind] ?? "link"} />
           </span>
-          <span className="font-semibold text-ink flex-1 truncate">{l.label || LABELS[l.kind] || "Link"}</span>
+          <span className="font-semibold text-ink flex-1 truncate">{l.label || t.linkKinds[l.kind] || t.linkKinds.custom}</span>
           <Icon name="arrow" className="w-5 h-5 text-text-2" />
         </a>
       ))}
@@ -116,7 +108,7 @@ export function ConnectView({ data }: { data: ConnectPayload }) {
       {data.open_now && (
         <p className="text-sm text-text-2 flex items-center gap-2 px-1">
           <Icon name="clock" className="w-4 h-4" />
-          {data.open_now.open ? `Open now${data.open_now.until ? ` until ${data.open_now.until}` : ""}` : "Closed right now"}
+          {data.open_now.open ? (data.open_now.until ? t.openUntil(data.open_now.until) : t.openNow) : t.closedNow}
         </p>
       )}
 
@@ -125,7 +117,7 @@ export function ConnectView({ data }: { data: ConnectPayload }) {
         onClick={() => vcard(data.outlet.name, phone, site)}
         className="btn-pill-light min-h-[48px] mt-1 inline-flex items-center justify-center gap-2"
       >
-        <Icon name="download" className="w-4 h-4" /> Save contact
+        <Icon name="download" className="w-4 h-4" /> {t.saveContact}
       </button>
     </div>
   );
