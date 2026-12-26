@@ -90,11 +90,11 @@ function Requests({ toast }: { toast: Toast }) {
           const col = items.filter((r) => r.status === status);
           return (
             <section key={status} aria-label={label} className="bg-line/60 rounded-xl p-2.5 min-w-[220px]">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-text-2 px-1 mb-2">{label} · {col.length}</h2>
+              <h2 className="text-xs font-bold text-text-2 px-1 mb-2">{label} · {col.length}</h2>
               <ul className="flex flex-col gap-2">
                 {col.map((r) => (
                   <li key={r.id}>
-                    <button type="button" onClick={() => show(r)} className="w-full text-left bg-white rounded-lg border border-line p-3 hover:border-[#bfc8ca]">
+                    <button type="button" onClick={() => show(r)} className="w-full text-left bg-white rounded-lg border border-line p-3 hover:border-line-strong">
                       <span className="block font-semibold text-sm text-ink">{r.business_name}</span>
                       <span className="block text-xs text-text-2">{r.service_name}</span>
                       <span className={`block text-xs mt-1 ${age(r.updated_at) > 3 && status !== "delivered" ? "text-warning font-semibold" : "text-text-2"}`}>{age(r.updated_at)}d in stage</span>

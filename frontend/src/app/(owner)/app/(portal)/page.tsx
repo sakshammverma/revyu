@@ -1,31 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { FeedbackPeek } from "@/components/dashboard/FeedbackPeek";
 import { FirstRunCard } from "@/components/dashboard/FirstRunCard";
-import { JourneyCard } from "@/components/dashboard/JourneyCard";
 import { PerformanceCard } from "@/components/dashboard/PerformanceCard";
 import { QrStandeeCard } from "@/components/dashboard/QrStandeeCard";
 import { RatingCard } from "@/components/dashboard/RatingCard";
+import { TodayCard } from "@/components/dashboard/TodayCard";
 import { WeeklyCard } from "@/components/dashboard/WeeklyCard";
-import { Icon } from "@/components/hub/Icons";
 import { InstallAppCard } from "@/components/portal/InstallApp";
 import { PullToRefresh } from "@/components/portal/PullToRefresh";
 import { useOwner } from "@/components/portal/OwnerContext";
 import { Button, ErrorState, Skeleton, StatTile } from "@/components/ui";
-import { getCompetitors, getHome, isDashboardLocked, type Overview, type PeriodTotals, type TrendRange } from "@/lib/dashboard/api";
+import { getCompetitors, getHome, isDashboardLocked, type Overview, type TrendRange } from "@/lib/dashboard/api";
+import { awayMembers } from "@/lib/dashboard/regulars";
 import { formatMoney } from "@/lib/format";
+import { ownerHubApi } from "@/lib/hub/api";
 import { useStrings } from "@/lib/i18n/owner/core";
 import { overviewText } from "@/lib/i18n/owner/dashboard";
 import { useAsync } from "@/lib/useAsync";
 
 type OverviewText = (typeof overviewText)["en"];
 
-const RANGES: { value: TrendRange; label: (t: OverviewText) => string; days: number }[] = [
-  { value: "7d", label: (t) => t.days7, days: 7 },
-  { value: "30d", label: (t) => t.days30, days: 30 },
+const RANGES: { value: TrendRange; label: (t: OverviewText) => string }[] = [
+  { value: "7d", label: (t) => t.days7 },
+  { value: "30d", label: (t) => t.days30 },
 ];
 
 function greeting(): "goodMorning" | "goodAfternoon" | "goodEvening" {
@@ -46,11 +46,37 @@ export default function OverviewPage() {
   const data = home.data;
   // The weekly comparison is a nicety: it never blocks or breaks the page, it just doesn't show.
   const weekly = useAsync(() => (locked ? Promise.resolve(null) : getCompetitors()), [outlet.outlet_id, locked]);
+  // Loyalty is asked separately on purpose: it is never joined to review data (CR-6).
+  const regulars = useAsync(async () => {
+    if (locked) return null;
+    const api = ownerHubApi(outlet.outlet_id);
+    const [loyalty, members] = await Promise.all([api.loyalty(), api.members()]);
+    return { hasRewards: loyalty.badges.some((b) => b.active), away: awayMembers(members.items, Date.now()).length };
+  }, [outlet.outlet_id, locked]);
   const overview = data?.overview ?? null;
   const firstRun = !locked && overview?.scans === 0;
-  const days = RANGES.find((r) => r.value === (data?.range ?? range))!.days;
   const monthly = billing?.plans.find((p) => p.code === "monthly");
   const price = monthly ? formatMoney(monthly.amount_minor, monthly.currency_code) : null;
+
+  const periodSwitch = (
+    <div role="group" aria-label={t.period} className="inline-flex rounded-[var(--r-control)] bg-white/10 p-1">
+      {RANGES.map((r) => (
+        <button
+          key={r.value}
+          type="button"
+          aria-pressed={range === r.value}
+          onClick={() => setRange(r.value)}
+          className={`px-3 min-h-[40px] rounded-md text-sm font-semibold cursor-pointer ${
+            range === r.value ? "bg-mint text-ink" : "text-white/85 hover:text-white"
+          }`}
+        >
+          {r.label(t)}
+        </button>
+      ))}
+    </div>
+  );
+
+  const waiting = Boolean(data?.open_feedback?.length && overview && overview.unresolved_count > 0);
 
   return (
     <>
@@ -61,37 +87,23 @@ export default function OverviewPage() {
           await refresh(); // trial days, lock state and the unread badge
         }}
       />
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
         <div className="min-w-0">
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">{t[hello]}</h1>
+          <h1 className="font-display text-3xl leading-tight text-ink">{t[hello]}</h1>
           <p className="text-sm text-text-2 mt-1">
             {locked
               ? t.lockedSub
               : firstRun
                 ? t.firstRunSub
-                : t.doingSub(outlet.business_name)}
+                : overview && overview.scans > 0 && outlet.state !== "trial" // the trial banner already says it
+                  ? t.scannedSoFar(overview.scans)
+                  : t.doingSub(outlet.business_name)}
           </p>
         </div>
-        {!locked && !firstRun && data?.trend && (
-          <div role="group" aria-label={t.period} className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start sm:self-auto">
-            {RANGES.map((r) => (
-              <button
-                key={r.value}
-                type="button"
-                aria-pressed={range === r.value}
-                onClick={() => setRange(r.value)}
-                className={`px-3.5 min-h-[40px] rounded-md text-sm font-semibold cursor-pointer ${
-                  range === r.value ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2 hover:text-ink"
-                }`}
-              >
-                {r.label(t)}
-              </button>
-            ))}
-          </div>
-        )}
+        <div>
+          <StateBanner overview={overview} price={price} />
+        </div>
       </div>
-
-      <StateBanner overview={overview} price={price} />
 
       {/* Shown even if billing failed to load: a locked owner always gets a way to pay. */}
       {locked && (
@@ -124,15 +136,15 @@ export default function OverviewPage() {
         // Switching period keeps the old numbers on screen, dimmed, until the new ones arrive.
         <div
           aria-busy={home.loading}
-          className={`flex flex-col gap-4 sm:gap-5 transition-opacity ${home.loading ? "opacity-60" : ""}`}
+          className={`rise-in flex flex-col gap-4 sm:gap-5 transition-opacity ${home.loading ? "opacity-60" : ""}`}
         >
           {home.error ? <ErrorState message={t.refreshError} onRetry={home.reload} /> : null}
 
-          {data.open_feedback && overview.unresolved_count > 0 && (
-            <FeedbackPeek items={data.open_feedback} openCount={overview.unresolved_count} />
-          )}
-
           {firstRun ? (
+            <>
+            {data.open_feedback && overview.unresolved_count > 0 && (
+              <FeedbackPeek items={data.open_feedback} openCount={overview.unresolved_count} />
+            )}
             <div className={GRID}>
               {/* A new owner's first job is getting the QR on a counter, not reading zeros. */}
               <div className="md:col-span-2 grid">
@@ -144,28 +156,29 @@ export default function OverviewPage() {
                 </div>
               )}
             </div>
+            </>
           ) : (
             <>
-              {weekly.data && <WeeklyCard view={weekly.data} days={data.trend.days} />}
-              <div className={GRID}>
-                <div className="md:col-span-2 grid min-w-0">
-                  <PerformanceCard trend={data.trend} overview={overview} />
-                </div>
-                {data.rating && (
-                  <div className="grid">
-                    <RatingCard data={data.rating} />
-                  </div>
-                )}
-                {data.funnel && (
-                  <div className="md:col-span-2 md:order-last xl:order-none grid min-w-0">
-                    <JourneyCard funnel={data.funnel} days={days} />
-                  </div>
-                )}
-                <div className="grid">
-                  <QrStandeeCard outletId={outlet.outlet_id} slug={outlet.slug} businessName={outlet.business_name} />
-                </div>
+              {/* The result they pay for, then someone waiting for an answer, then today's three jobs. */}
+              {data.rating && <RatingCard data={data.rating} />}
+              {waiting && <FeedbackPeek items={data.open_feedback!} openCount={overview.unresolved_count} />}
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 lg:items-start">
+                <TodayCard
+                  outletId={outlet.outlet_id}
+                  slug={outlet.slug}
+                  businessName={outlet.business_name}
+                  scans={data.trend.totals.scans}
+                  away={regulars.data?.away ?? 0}
+                  hasRewards={regulars.data?.hasRewards ?? true}
+                />
+                {weekly.data && <WeeklyCard view={weekly.data} days={data.trend.days} />}
               </div>
-              {overview.unresolved_count === 0 && <Tip totals={data.trend.totals} days={days} />}
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-3">
+                <div className="grid min-w-0 xl:col-span-2">
+                  <PerformanceCard trend={data.trend} overview={overview} control={periodSwitch} />
+                </div>
+                <QrStandeeCard outletId={outlet.outlet_id} slug={outlet.slug} businessName={outlet.business_name} />
+              </div>
             </>
           )}
         </div>
@@ -208,7 +221,7 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
   if (outlet.state === "deactivated") {
     // Cancelled and the paid period is over: the QR on the counter collects nothing.
     return (
-      <div role="alert" className="rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+      <div role="alert" className="mt-4 rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
         <div>
           <p className="font-semibold text-alert">{t.deactivatedTitle}</p>
           <p className="text-sm text-text-2">{t.deactivatedBody}</p>
@@ -224,7 +237,7 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
   if (outlet.state === "trial" && billing.trial_days_left !== null) {
     const left = billing.trial_days_left;
     return (
-      <section className="v2-sheet border border-accent/20 bg-gradient-to-r from-accent-50 to-sheet px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+      <section className="mt-4 rounded-[var(--r-card)] bg-mint-50 px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <TrialRing left={left} total={billing.trial_days_total} />
           <div className="min-w-0">
@@ -256,7 +269,7 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
 
   if (outlet.state === "past_due") {
     return (
-      <div role="alert" className="rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+      <div role="alert" className="mt-4 rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
         <div>
           <p className="font-semibold text-alert">{t.pastDueTitle}</p>
           <p className="text-sm text-text-2">{t.pastDueBody}</p>
@@ -287,11 +300,11 @@ function UnlockCard({
 }) {
   const t = useStrings(overviewText);
   return (
-    <section className="v2-card-elevated border border-accent/20 p-5 sm:p-7 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">
+    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-10">
+      <p className="font-semibold text-on-mint">
         {suspended ? t.collectionPaused : t.dashboardLocked}
       </p>
-      <h2 className="font-display text-2xl sm:text-3xl text-ink mt-2">
+      <h2 className="font-display text-3xl sm:text-5xl leading-[1.02] text-ink mt-2 max-w-[18ch]">
         {completed === null
           ? t.unlockTitle
           : scans === null
@@ -303,60 +316,19 @@ function UnlockCard({
           {t.plusMessages(feedbackCount)}
         </p>
       )}
-      <p className="text-text-2 mt-2 max-w-lg mx-auto">
+      <p className="text-ink mt-3 max-w-lg">
         {suspended
           ? t.suspendedBody
           : creditsLeft !== null
             ? t.creditsBody(creditsLeft)
             : t.keepsCollecting}
       </p>
-      <div className="mt-5 flex flex-col items-center gap-2">
-        <Button href="/app/billing" className="w-full sm:w-auto sm:min-w-[260px] bg-warning hover:bg-[#92400e] shadow-none">
+      <div className="mt-6 flex flex-col items-start gap-2">
+        <Button href="/app/billing" className="w-full sm:w-auto sm:min-w-[260px]">
           {price ? t.unlockFor(price) : t.unlock}
         </Button>
-        <p className="text-xs text-text-2">{t.unlockFine}</p>
+        <p className="text-xs text-on-mint">{t.unlockFine}</p>
       </div>
-    </section>
-  );
-}
-
-/** One suggestion, chosen from the period on screen. Hidden while private feedback is waiting: that comes first. */
-function Tip({ totals, days }: { totals: PeriodTotals; days: number }) {
-  const t = useStrings(overviewText);
-  let title: string;
-  let body: string;
-  let cta: { href: string; label: string };
-
-  if (totals.scans === 0) {
-    title = t.tipNoScansTitle(days);
-    body = t.tipNoScansBody;
-    cta = { href: "/app/qr", label: t.tipGetPrintFiles };
-  } else if (totals.scans >= 20 && totals.conversion_rate < 0.1) {
-    title = t.tipLowConvTitle;
-    body = t.tipLowConvBody;
-    cta = { href: "/app/insights", label: t.tipSeeInsights };
-  } else {
-    title = t.tipOnTrackTitle;
-    body = t.tipOnTrackBody;
-    cta = { href: "/app/referrals", label: t.tipReferSave };
-
-  }
-
-  return (
-    <section className="rounded-[var(--r-card)] border border-line bg-sheet/60 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
-      <span aria-hidden className="hidden sm:flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-accent-50 text-accent-hover">
-        <Icon name="sparkle" className="w-4 h-4" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-ink">{title}</p>
-        <p className="text-sm text-text-2 mt-0.5">{body}</p>
-      </div>
-      <Link
-        href={cta.href}
-        className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-[var(--r-control)] border border-line-strong bg-sheet text-sm font-semibold text-ink hover:bg-paper-subtle shrink-0"
-      >
-        {cta.label}
-      </Link>
     </section>
   );
 }

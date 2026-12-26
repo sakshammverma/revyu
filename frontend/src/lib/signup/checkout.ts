@@ -80,7 +80,7 @@ export async function runCheckout(
         ? { subscription_id: checkout.subscription_id }
         : { order_id: checkout.order_id, amount: checkout.amount_minor, currency: checkout.currency_code }),
       prefill: checkout.prefill ?? undefined,
-      theme: { color: "#2f6df0" },
+      theme: { color: "#0b6b45" },
       handler: (resp: CheckoutResult) => resolve(resp),
       modal: { ondismiss: () => reject(new CheckoutCancelled()) },
     });

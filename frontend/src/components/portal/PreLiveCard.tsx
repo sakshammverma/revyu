@@ -189,7 +189,7 @@ export function PreLiveCard({ outletId, initialState }: { outletId: string; init
 function Shell({ outletId, pill, children }: { outletId: string; pill: ReactNode; children: ReactNode }) {
   const t = useStrings(preLiveText);
   return (
-    <div className="max-w-xl mx-auto v2-sheet border border-line p-5 sm:p-10">
+    <div className="max-w-xl mx-auto v2-sheet p-5 sm:p-10">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-line">
         <span className="font-mono text-xs uppercase tracking-wider text-text-2">{t.application(outletId.slice(0, 8))}</span>
         {pill}

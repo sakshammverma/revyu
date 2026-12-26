@@ -16,7 +16,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   secondary:
     "bg-ink-dark hover:bg-[#2b3239] text-white border border-transparent shadow-v2-rest",
   outline:
-    "bg-white hover:bg-[#f7fafa] text-ink border border-[#bfc8ca] hover:border-ink shadow-v2-rest",
+    "bg-white hover:bg-paper-subtle text-ink border border-line-strong hover:border-ink shadow-v2-rest",
 };
 
 export function FlowButton({ variant = "primary", className = "", ...rest }: Props) {

@@ -29,7 +29,7 @@ function greeting(): string {
  * Step 3 of the sales demo: the owner's own dashboard. Their rating, review count and
  * nearby shops are real (badged "Live from Google"); activity is example data (badged
  * "Example") and is never presented as this shop's month. No forecast of reviews,
- * rating or rank. On phones the live rating card comes first.
+ * rating or rank. The live rating card comes first.
  */
 export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; kit: SalesKit; name: string }) {
   const [hello] = useState(greeting);
@@ -49,7 +49,7 @@ export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; ki
   return (
     <PortalPreview name={name}>
       <div className="min-w-0">
-        <h2 className="font-display text-2xl sm:text-3xl text-ink">{hello}</h2>
+        <h2 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{hello}</h2>
         <p className="text-sm text-text-2 mt-1">
           This is {name}&rsquo;s dashboard. Activity numbers are an example; the Google numbers are real.
         </p>
@@ -58,7 +58,7 @@ export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; ki
       {/* The trial strip, as a picture: nothing to click. Hidden on phones, where step 4 covers the trial. */}
       <section
         aria-label="Free trial"
-        className="v2-sheet border border-accent/20 bg-gradient-to-r from-accent-50 to-sheet px-4 py-3 sm:px-5 hidden sm:flex items-center gap-3"
+        className="rounded-[var(--r-card)] bg-mint-50 px-4 py-3 sm:px-5 hidden sm:flex items-center gap-3"
       >
         <span aria-hidden className="w-10 h-10 shrink-0 rounded-full border-[5px] border-accent flex items-center justify-center font-display text-base text-ink">
           {TRIAL_DAYS}
@@ -70,12 +70,12 @@ export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; ki
       </section>
 
       <div className={GRID}>
-        <PreviewBadge kind="example" className="md:col-span-2">
-          <PerformanceCard trend={example.trend} overview={example.overview} />
+        <PreviewBadge kind="live">
+          <RatingCard data={rating} deltaNote="Your new Google reviews show here after each weekly check." />
         </PreviewBadge>
 
-        <PreviewBadge kind="live" className="order-first md:order-none">
-          <RatingCard data={rating} deltaNote="Your new Google reviews show here after each weekly check." />
+        <PreviewBadge kind="example" className="md:col-span-2">
+          <PerformanceCard trend={example.trend} overview={example.overview} />
         </PreviewBadge>
 
         <PreviewBadge kind="example" className="md:col-span-2">
@@ -95,7 +95,7 @@ export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; ki
         </PreviewBadge>
 
         <PreviewBadge kind="example">
-          <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col items-center text-center">
+          <section className="v2-sheet p-4 sm:p-6 flex flex-col items-center text-center">
             <h2 className="font-display text-xl text-ink self-start">Your QR</h2>
             <svg
               role="img"

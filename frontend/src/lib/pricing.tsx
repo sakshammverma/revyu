@@ -65,7 +65,7 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
       annualMinor,
       monthly: monthlyMinor !== null ? money(monthlyMinor) : null,
       annual: annualMinor !== null ? money(annualMinor) : null,
-      annualPerMonth: annualMinor !== null ? money(Math.round(annualMinor / 12)) : null,
+      annualPerMonth: annualMinor !== null ? money(wholeUnits(annualMinor / 12, currency)) : null,
       saving: data && data.annual_saving_minor > 0 ? money(data.annual_saving_minor) : null,
       money,
       setCountry,
@@ -76,6 +76,13 @@ export function PricingProvider({ children }: { children: React.ReactNode }) {
   }, [data, loading, setCountry]);
 
   return <PricingContext.Provider value={view}>{children}</PricingContext.Provider>;
+}
+
+/** "About 375 a month": a yearly price split by twelve is an approximation, so paise would be false precision. */
+function wholeUnits(minor: number, currency: string | null): number {
+  const digits = new Intl.NumberFormat("en", { style: "currency", currency: currency ?? "USD" }).resolvedOptions().maximumFractionDigits ?? 2;
+  const unit = 10 ** digits;
+  return Math.round(minor / unit) * unit;
 }
 
 const EMPTY: PricingView = {
@@ -99,13 +106,13 @@ const EMPTY: PricingView = {
  * A plan's headline price with its unit ("/ month"). If the price can't be loaded it says so and
  * offers a retry, instead of placeholder words sitting where the number should be.
  */
-export function PlanPrice({ plan, unit }: { plan: "monthly" | "annual"; unit: string }) {
+export function PlanPrice({ plan, unit, dark = false }: { plan: "monthly" | "annual"; unit: string; dark?: boolean }) {
   const p = usePricing();
   if (!p.loading && !p[plan]) {
     return (
-      <p role="status" className="text-sm text-text-2">
+      <p role="status" className={`text-sm ${dark ? "text-text-on-dark" : "text-text-2"}`}>
         We couldn&rsquo;t load the price.{" "}
-        <button type="button" onClick={p.retry} className="font-semibold text-accent underline underline-offset-2 cursor-pointer">
+        <button type="button" onClick={p.retry} className={`font-semibold underline underline-offset-2 cursor-pointer ${dark ? "text-white" : "text-accent"}`}>
           Try again
         </button>
       </p>
@@ -113,8 +120,8 @@ export function PlanPrice({ plan, unit }: { plan: "monthly" | "annual"; unit: st
   }
   return (
     <>
-      <span className="font-display text-5xl sm:text-6xl text-ink tracking-tight"><Price plan={plan} /></span>
-      <span className="text-sm text-text-muted font-medium">{unit}</span>
+      <span className={`font-display text-5xl sm:text-7xl leading-none ${dark ? "text-mint" : "text-ink"}`}><Price plan={plan} /></span>
+      <span className={`whitespace-nowrap text-base font-medium ${dark ? "text-text-on-dark" : "text-text-2"}`}>{unit}</span>
     </>
   );
 }

@@ -21,16 +21,24 @@ export interface OutletFacts {
   locality?: string;
 }
 
-// >=6 opening templates, rotated (FR-57). {name} is the only substitution —
-// vertical/locality only appear where a template explicitly earns them, and
-// only from the outlet's own factual record (never invented).
+// >=6 opening templates each, rotated (FR-57). They state facts only (the shop's name and
+// area), never an opinion: the same opener must be true at one star and at five (CR-1).
+// Naming the area is also what makes a review useful to someone searching nearby.
 const OPENING_TEMPLATES: string[] = [
-  "Had a great experience at {name}.",
-  "{name} is genuinely well run.",
-  "Really happy with my visit to {name}.",
-  "{name} did a great job.",
-  "Good experience overall at {name}.",
-  "Glad I went to {name}.",
+  "Visited {name}.",
+  "Went to {name} recently.",
+  "Stopped by {name}.",
+  "Was at {name} recently.",
+  "My visit to {name}.",
+  "Been to {name}.",
+];
+const OPENING_TEMPLATES_AREA: string[] = [
+  "Visited {name} in {area}.",
+  "Went to {name}, {area}.",
+  "Stopped by {name} in {area}.",
+  "Was at {name}, {area} recently.",
+  "My visit to {name} in {area}.",
+  "Been to {name} in {area}.",
 ];
 
 const CONNECTIVES = [" and ", ". ", " — ", ", plus "];
@@ -67,8 +75,12 @@ export function assembleDraft(
     .filter((f) => f !== "");
   if (phraseFragments.length === 0) return "";
 
-  const openingIdx = hashIndex(sessionId, "opening", OPENING_TEMPLATES.length);
-  const opening = OPENING_TEMPLATES[openingIdx].replace("{name}", facts.businessName);
+  const area = facts.locality?.trim();
+  const templates = area ? OPENING_TEMPLATES_AREA : OPENING_TEMPLATES;
+  // Function replacers: a "$&" in a shop's name must stay literal.
+  const opening = templates[hashIndex(sessionId, "opening", templates.length)]
+    .replace("{name}", () => facts.businessName)
+    .replace("{area}", () => area ?? "");
 
   const body = phraseFragments.reduce((acc, fragment, i) => {
     if (i === 0) return capitalize(fragment);

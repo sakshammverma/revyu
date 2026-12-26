@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const STAR = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
+
 interface Props {
   value: number | null;
   onChange: (rating: number) => void;
@@ -46,7 +48,7 @@ export function StarRating({
   const activeRating = picked ?? hovered ?? value ?? 0;
 
   return (
-    <div className="flex justify-between items-center gap-1 py-1" role="group" aria-label={groupLabel}>
+    <div className="flex justify-between items-center gap-0.5 py-1" role="group" aria-label={groupLabel}>
       {[1, 2, 3, 4, 5].map((star) => {
         const filled = star <= activeRating;
         return (
@@ -58,20 +60,17 @@ export function StarRating({
             // Mouse only: on touch screens a hover state would stick after the tap.
             onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(star)}
             onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(null)}
-            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl hover:bg-white transition-colors duration-150 active:scale-90 cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <svg
               viewBox="0 0 24 24"
               aria-hidden
-              className={`h-9 w-9 transition-transform duration-150 ${
-                filled ? "text-[#f5a524] scale-110 drop-shadow-[0_2px_4px_rgba(217,119,6,0.25)]" : "text-[#7f898b]"
-              }`}
-              fill={filled ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth={1.5}
+              className={`h-[52px] w-[52px] transition-transform duration-150 sm:h-14 sm:w-14 ${filled ? "scale-105" : ""}`}
+              stroke={filled ? "var(--star)" : "#8b9a92"}
+              strokeWidth={1.4}
               strokeLinejoin="round"
             >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              <path d={STAR} fill={filled ? "var(--star)" : "#fff"} />
             </svg>
           </button>
         );

@@ -37,7 +37,7 @@ export function Button({
     variantStyle = "btn-pill-dark justify-center";
   } else if (variant === "outline") {
     variantStyle =
-      "inline-flex items-center justify-center gap-2 rounded-lg px-[18px] py-2 text-sm font-semibold bg-white hover:bg-[#f7fafa] text-ink border border-line hover:border-accent/40 shadow-v2-rest transition-colors cursor-pointer";
+      "inline-flex items-center justify-center gap-2 rounded-lg px-[18px] py-2 text-sm font-semibold bg-white hover:bg-paper-subtle text-ink border border-line hover:border-accent/40 shadow-v2-rest transition-colors cursor-pointer";
   }
 
   const cls = `min-h-[40px] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${variantStyle} ${className}`;

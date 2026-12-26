@@ -1,139 +1,108 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
 import { Logo } from "@/components/ui/Logo";
+import type { HomeLang } from "@/lib/i18n/home";
 
-const NAV = [
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/demo", label: "Demo" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/compliance", label: "Our rules" },
-];
+const TEXT = {
+  en: { how: "How it works", demo: "Demo", pricing: "Pricing", check: "Free Google check", login: "Owner login", start: "Start free", menu: "Menu", main: "Main", other: "हिन्दी" },
+  hi: { how: "कैसे काम करता है", demo: "डेमो", pricing: "दाम", check: "फ़्री Google जाँच", login: "मालिक लॉगिन", start: "फ़्री शुरू करें", menu: "मेन्यू", main: "मुख्य मेन्यू", other: "English" },
+} as const;
 
-/**
- * `overDark`: the page starts with a dark hero that runs up behind the header,
- * so until the visitor scrolls the header is transparent with light text.
- * Once scrolled it becomes the same white pill on every page.
- */
-export function Header({ overDark = false }: { overDark?: boolean }) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+// Pages that open on deep green (the home film and PageHero): the bar over them is white until scrolled.
+const DARK_TOP = new Set(["/", "/hi", "/how-it-works", "/pricing", "/gap-report", "/get-on-google", "/compliance", "/contact"]);
+
+/** Lies on the page's first picture; once scrolled it becomes a white bar. */
+export function Header({ lang = "en" }: { lang?: HomeLang }) {
+  const t = TEXT[lang];
+  const nav = [
+    { href: "/how-it-works", label: t.how },
+    { href: "/demo", label: t.demo },
+    { href: "/pricing", label: t.pricing },
+    { href: "/gap-report", label: t.check },
+  ];
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   // Any navigation closes the menu.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset UI state when the route changes
-    setMobileMenuOpen(false);
+    setOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
+      if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [mobileMenuOpen]);
+  }, [open]);
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const dark = overDark && !isScrolled;
-  const link = dark ? "text-white/80 hover:text-white" : "text-text-2 hover:text-ink";
+  // Only the home page exists in Hindi, so only there is the switch a real choice.
+  const swap = pathname === "/" || pathname === "/hi" ? { href: lang === "hi" ? "/" : "/hi", label: t.other, lang: lang === "hi" ? "en" : "hi" } : null;
+  const onDark = DARK_TOP.has(pathname) && !scrolled && !open;
+  const link = "font-semibold decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline";
 
   return (
-    <header className="sticky top-0 z-50 w-full px-3 sm:px-6 pointer-events-none">
-      <div
-        className={`pointer-events-auto mx-auto h-16 flex items-center justify-between transition-all duration-300 ${
-          isScrolled
-            ? "max-w-[920px] px-4 sm:px-6 rounded-xl border border-line bg-white/90 backdrop-blur-xl shadow-v2-rest mt-2"
-            : `max-w-[1272px] px-2 sm:px-6 bg-transparent border-b ${dark ? "border-white/10" : "border-line"}`
-        }`}
-      >
-        <Link href="/" className="flex items-center gap-2 group cursor-pointer">
-          <Logo className={`text-lg ${dark ? "text-white" : "text-ink"}`} markClassName="w-6 h-6 transition-transform group-hover:scale-105" />
+    <header className={`sticky top-0 z-50 w-full transition-colors duration-200 ${scrolled || open ? "border-b border-line bg-white text-ink" : `border-b border-transparent ${onDark ? "text-white" : "text-ink"}`}`}>
+      <div className="mx-auto flex h-[71px] w-full max-w-[1360px] items-center justify-between gap-2 px-5 sm:gap-4 sm:px-10">
+        <Link href={lang === "hi" ? "/hi" : "/"} aria-label="Revyu" className={`flex min-h-11 items-center ${onDark ? "" : "text-accent-hover"}`}>
+          <Logo className="font-display text-[1.35rem] gap-1.5! sm:gap-2! sm:text-[1.7rem]" markClassName="h-7 w-7 sm:h-8 sm:w-8" />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-8 whitespace-nowrap">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
-              className={`text-sm transition-colors ${link} aria-[current=page]:font-semibold ${dark ? "aria-[current=page]:text-white" : "aria-[current=page]:text-ink"}`}
-            >
+        <nav aria-label={t.main} className="hidden items-center gap-8 whitespace-nowrap lg:flex">
+          {nav.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className={link}>
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/gap-report"
-            className={`text-sm font-semibold transition-colors ${dark ? "text-accent-soft hover:text-white" : "text-accent-hover hover:text-ink"}`}
-          >
-            Free gap report
-          </Link>
         </nav>
 
-        <div className="hidden lg:flex items-center gap-5 whitespace-nowrap">
-          <Link href="/app" className={`text-sm transition-colors ${link}`}>
-            Owner login
-          </Link>
-          <Link href="/signup" className="btn-primary">
-            <span>Get started</span>
-          </Link>
-        </div>
-
-        <div className="flex lg:hidden items-center gap-2">
-          <Link href="/signup" className="btn-primary text-xs py-2 px-3.5">
-            Get started
-          </Link>
+        <div className="flex items-center gap-1 whitespace-nowrap sm:gap-3 lg:gap-6">
+          {swap && (
+            <Link href={swap.href} lang={swap.lang} hrefLang={swap.lang} className={`${link} inline-flex min-h-[44px] items-center px-2 max-[349px]:hidden`}>
+              {swap.label}
+            </Link>
+          )}
+          <Link href="/app" className={`${link} hidden lg:inline`}>{t.login}</Link>
+          <Link href="/signup" className={onDark ? "inline-flex min-h-[46px] items-center justify-center rounded-[var(--r-control)] bg-gold px-3 text-[0.95rem] font-bold text-ink transition-colors hover:bg-[#ffc95c] sm:px-5 sm:text-base" : "btn-primary min-h-[46px] px-3! text-[0.95rem]! sm:px-5! sm:text-base!"}>{t.start}</Link>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`w-11 h-11 rounded-lg border flex items-center justify-center transition-colors ${
-              dark ? "border-white/20 bg-white/10 text-white hover:bg-white/20" : "border-line bg-bg text-ink hover:bg-band-textured"
-            }`}
-            aria-label="Toggle navigation"
-            aria-expanded={mobileMenuOpen}
+            onClick={() => setOpen(!open)}
+            className="-mr-2 flex h-12 w-12 cursor-pointer items-center justify-center rounded-lg lg:hidden"
+            aria-label={t.menu}
+            aria-expanded={open}
             aria-controls="mobile-menu"
           >
-            <svg aria-hidden className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
-              />
+            <svg aria-hidden className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+              <path d={open ? "M6 18L18 6M6 6l12 12" : "M4 7h16M4 12h16M4 17h16"} />
             </svg>
           </button>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <nav
-          id="mobile-menu"
-          aria-label="Mobile"
-          className="pointer-events-auto lg:hidden mt-2 mx-auto max-w-[360px] bg-night text-white rounded-2xl p-6 shadow-v2-elevated border border-white/10 flex flex-col gap-4 text-right"
-        >
-          {[...NAV, { href: "/gap-report", label: "Free gap report" }, { href: "/app", label: "Owner login" }].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-lg font-medium hover:text-accent-soft transition-colors"
-            >
+      {open && (
+        <nav id="mobile-menu" aria-label={t.main} className="flex flex-col border-t border-line bg-white px-5 pb-6 lg:hidden">
+          {[...nav, { href: "/app", label: t.login }].map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="border-b border-line py-4 font-display text-xl text-ink">
               {item.label}
             </Link>
           ))}
-          <div className="pt-3 border-t border-white/10">
-            <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="btn-primary w-full justify-center">
-              Get started
-            </Link>
-          </div>
+          {swap && (
+            <Link href={swap.href} lang={swap.lang} hrefLang={swap.lang} className="border-b border-line py-4 font-display text-xl text-ink min-[350px]:hidden">{swap.label}</Link>
+          )}
         </nav>
       )}
     </header>

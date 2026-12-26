@@ -7,6 +7,12 @@ export interface GapBusiness {
   review_count: number | null;
 }
 
+export interface ProfileCheck {
+  key: "category" | "phone" | "hours" | "website" | "photos" | "reviews";
+  ok: boolean;
+  count?: number;
+}
+
 export interface GapReport {
   business: GapBusiness;
   competitors: GapBusiness[];
@@ -14,6 +20,7 @@ export interface GapReport {
   rank_by_reviews: number;
   group_size: number;
   headline: string;
+  checks: ProfileCheck[];
 }
 
 export class GapApiError extends Error {

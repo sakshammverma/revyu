@@ -78,6 +78,8 @@ export const installText = defineStrings({
 
 export const loginText = defineStrings({
   en: {
+    panelTitle: "See how today went.",
+    panelBody: "Your Google rating, your scans and your private messages, on one screen.",
     title: "Owner login",
     intro: "We’ll email you a one-time code. No password needed.",
     email: "Email",
@@ -111,6 +113,8 @@ export const loginText = defineStrings({
     spamHint: "Not there after a minute? Check your spam folder.",
   },
   hi: {
+    panelTitle: "देखिए आज का दिन कैसा रहा।",
+    panelBody: "आपकी Google रेटिंग, स्कैन और निजी मैसेज, सब एक ही स्क्रीन पर।",
     title: "दुकान मालिक लॉगिन",
     intro: "हम आपको ईमेल पर एक बार इस्तेमाल होने वाला कोड भेजेंगे। पासवर्ड की ज़रूरत नहीं।",
     email: "ईमेल",

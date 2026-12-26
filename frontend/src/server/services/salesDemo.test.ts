@@ -281,7 +281,7 @@ describe("gap report details", () => {
     const plain = await buildReport("ChIJ_me");
     const { report, shop } = await buildReportDetailed("ChIJ_me");
     expect(report).toEqual(plain);
-    expect(Object.keys(plain).sort()).toEqual(["business", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"]);
+    expect(Object.keys(plain).sort()).toEqual(["business", "checks", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"]);
     expect(shop).toEqual({
       primary_type: "store",
       types: ["store", "point_of_interest", "establishment"],

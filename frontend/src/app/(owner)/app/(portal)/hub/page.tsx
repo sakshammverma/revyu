@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { HubEditor } from "@/components/hub-editor/HubEditor";
@@ -14,11 +15,13 @@ export default function HubPage() {
   const api = useMemo(() => ownerHubApi(outlet.outlet_id), [outlet.outlet_id]);
   const t = useStrings(hubShellText);
   const c = useStrings(common);
+  // Regulars and the Today list open the rewards tab directly.
+  const rewards = useSearchParams().get("tab") === "rewards";
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
+      <div className=" flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+          <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
           <p className="text-sm text-text-2 mt-1">
             {t.intro}
           </p>
@@ -37,7 +40,7 @@ export default function HubPage() {
           {c.preview}
         </a>
       </div>
-      <HubEditor api={api} />
+      <HubEditor api={api} initialTab={rewards ? "rewards" : "page"} />
     </>
   );
 }

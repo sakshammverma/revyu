@@ -1,36 +1,27 @@
 import type { ReactNode } from "react";
 
-/** The dark title band at the top of an inner marketing page. Sits under the light header. */
-export function PageHero({
-  eyebrow,
-  title,
-  lead,
-  children,
-}: {
-  eyebrow: string;
-  title: ReactNode;
-  lead: ReactNode;
-  children?: ReactNode;
-}) {
+/**
+ * The opening of an inner page: one plain sentence on the same deep green as the home page, and a
+ * picture of the product where it helps. Runs up behind the header, which is white there (Header.tsx).
+ */
+export function PageHero({ title, lead, picture, pictureAlt = "", children }: { title: ReactNode; lead: ReactNode; picture?: string; pictureAlt?: string; children?: ReactNode }) {
   return (
-    <div className="mx-2 mt-3 sm:mx-3">
-      <section className="night-surface night-grid mx-auto max-w-[1296px] overflow-hidden rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16 lg:py-20">
-        <p className="animate-hero-pop glass-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent-soft" />
-          {eyebrow}
-        </p>
-        <h1 className="heading-h1 animate-hero-pop mx-auto mt-5 max-w-4xl text-white!" style={{ animationDelay: "80ms" }}>
-          {title}
-        </h1>
-        <p className="animate-hero-pop mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg" style={{ animationDelay: "160ms" }}>
-          {lead}
-        </p>
-        {children && (
-          <div className="animate-hero-pop mt-7 flex flex-col items-center gap-3" style={{ animationDelay: "240ms" }}>
-            {children}
+    <section className="night-surface -mt-[72px] overflow-hidden bg-[#07301f]! pt-[72px]">
+      <div className={picture ? "grid lg:min-h-[440px] lg:grid-cols-2" : "mx-auto max-w-[1360px]"}>
+        <div className={`flex flex-col justify-center px-5 py-10 sm:px-10 sm:py-16 ${picture ? "lg:pl-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))]" : ""}`}>
+          <h1 className="font-display text-[2.5rem] font-extrabold! leading-[1.04] tracking-[-0.024em]! text-white sm:text-6xl">{title}</h1>
+          <p className="mt-5 max-w-[36rem] text-lg leading-relaxed text-white/90 sm:text-xl">{lead}</p>
+          {children && <div className="mt-7">{children}</div>}
+        </div>
+        {picture && (
+          <div className="relative h-64 sm:h-96 lg:-mt-[72px] lg:h-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+            <img src={picture} alt={pictureAlt} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 hidden bg-[linear-gradient(90deg,#07301f,transparent_38%),linear-gradient(180deg,rgba(7,48,31,0.9),transparent_24%)] lg:block" />
+            <div aria-hidden className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#07301f] to-transparent lg:hidden" />
           </div>
         )}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

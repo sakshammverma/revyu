@@ -4,7 +4,6 @@ import { FlowButton } from "@/components/flow/Button";
 import { GOOGLE_LABEL, PRIVATE_LABEL } from "@/lib/flow/strings";
 import { StarRating } from "@/components/flow/StarRating";
 import { TagChips } from "@/components/flow/TagChips";
-import { StatTile } from "@/components/ui/Card";
 import { getDemoVertical } from "@/lib/marketing/demo";
 import type { QrShape } from "@/lib/marketing/qr";
 
@@ -23,12 +22,12 @@ export const DEMO_TAGS = DEMO.tags.slice(0, 6).map((t, i) => ({ ...t, sort_order
 function BrandHeader({ step }: { step?: number }) {
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
+      <div className="-mx-5 -mt-5 mb-5 flex items-center justify-between gap-3 bg-night px-5 py-3.5 text-white">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />
-          <span className="truncate text-sm font-semibold text-ink">{DEMO.exampleBusiness}</span>
+          <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint font-display text-sm text-accent-hover">{DEMO.exampleBusiness.charAt(0)}</span>
+          <span className="truncate font-display text-lg text-white">{DEMO.exampleBusiness}</span>
         </div>
-        {step && <span className="text-xs text-text-2">Step {step} of 3</span>}
+        {step && <span className="text-xs text-white/85">Step {step} of 3</span>}
       </div>
       {step && (
         <div aria-hidden className="-mt-1 mb-4 flex gap-1.5">
@@ -66,20 +65,20 @@ function Heading({ title, sub }: { title: string; sub?: string }) {
 /** The customer's camera, pointed at the printed code. */
 export function ScanScreen({ qr }: { qr: QrShape }) {
   return (
-    <div className="relative flex h-full flex-col items-center justify-center bg-[#14181c]">
+    <div className="relative flex h-full flex-col items-center justify-center bg-night">
       <div className="relative w-[210px] rounded-2xl bg-white p-4 text-center shadow-xl">
-        <p className="text-[13px] font-semibold text-ink">Loved it? Tell us.</p>
+        <p className="text-[13px] font-semibold text-ink">Scan to share your experience</p>
         {/* The same real code as the standee, seen through the camera. */}
         <div aria-hidden className="relative mx-auto mt-2 h-[120px] w-[120px] overflow-hidden">
           <svg viewBox={`0 0 ${qr.size} ${qr.size}`} className="h-full w-full text-ink" shapeRendering="crispEdges">
             <path d={qr.d} fill="currentColor" />
           </svg>
-          <span className="hs-scanline absolute inset-x-0 top-0 h-[2px] bg-accent shadow-[0_0_12px_2px_rgba(47,109,240,0.8)]" />
+          <span className="hs-scanline absolute inset-x-0 top-0 h-[2px] bg-accent shadow-[0_0_12px_2px_rgba(11,107,69,0.7)]" />
         </div>
-        <p className="mt-2 text-[11px] text-text-2">Scan with your camera</p>
+        <p className="mt-2 text-[11px] text-text-2">Works with any phone camera</p>
       </div>
       <div className="absolute inset-x-0 bottom-16 flex justify-center">
-        <span className="rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-semibold text-ink shadow-lg">
+        <span className="rounded-full bg-mint px-4 py-2 text-[14px] font-semibold text-ink shadow-lg">
           revyu.co.in · Open {DEMO.exampleBusiness}
         </span>
       </div>
@@ -95,7 +94,7 @@ export function RateScreen({ rating, onRate }: { rating: number | null; onRate: 
       <BrandHeader step={1} />
       <div className="flex flex-col gap-5 text-center">
         <Heading title="How was your visit?" sub="Tap a star to rate your experience" />
-        <div className="rounded-2xl border border-line bg-paper-subtle/50 px-2 py-3">
+        <div className="rounded-[var(--r-control)] bg-mint-50 px-2 py-3">
           <StarRating value={rating} onChange={onRate} />
         </div>
         {low && (
@@ -137,7 +136,7 @@ export function DraftScreen({ draft, onCopy }: { draft: string; onCopy?: () => v
       <BrandHeader step={3} />
       <div className="flex flex-col gap-3">
         <Heading title="Your review draft" />
-        <div className="rounded-xl border border-accent/25 bg-accent-50 px-3.5 py-2.5 text-sm font-medium leading-snug text-[#1e4fae]">
+        <div className="rounded-xl border border-accent/25 bg-accent-50 px-3.5 py-2.5 text-sm font-medium leading-snug text-ink">
           We’ve written this from what you selected. Edit anything. It’s your review.
         </div>
         <div className="min-h-[130px] rounded-xl border border-line-strong bg-white p-4 text-base leading-relaxed text-ink">
@@ -197,12 +196,19 @@ export function OwnerScreen() {
       </div>
       <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
         <Heading title="Overview" sub="How your QR code is performing, last 30 days." />
-        <div className="grid grid-cols-3 gap-2">
-          <StatTile label="Total scans" value={143} note="QR opened" />
-          <StatTile label="Completed flows" value={28} note="Copied their draft" />
-          <StatTile label="Conversion" value="20%" note="Scan to complete" highlight />
+        <div className="grid grid-cols-3 divide-x divide-white/15 rounded-xl bg-night py-3.5 text-white">
+          {[
+            ["143", "QR scans"],
+            ["28", "Drafts copied"],
+            ["20%", "Conversion"],
+          ].map(([value, label], i) => (
+            <div key={label} className="px-3">
+              <p className={`font-display text-[26px] leading-none ${i === 1 ? "text-mint" : ""}`}>{value}</p>
+              <p className="mt-1.5 text-[11px] leading-tight text-text-on-dark">{label}</p>
+            </div>
+          ))}
         </div>
-        <div className="rounded-xl border border-line bg-white p-3.5">
+        <div className="rounded-xl bg-white p-3.5">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-bold text-warning">2★ private</span>
             <span className="text-xs text-text-2">2h ago</span>
@@ -211,14 +217,14 @@ export function OwnerScreen() {
           <div className="mt-2.5 flex gap-2 text-xs font-semibold text-ink">
             <span className="rounded-lg border border-line-strong px-3 py-1.5">Call</span>
             <span className="rounded-lg border border-line-strong px-3 py-1.5">WhatsApp</span>
-            <span className="ml-auto rounded-lg bg-ink px-3 py-1.5 text-white">Mark resolved</span>
+            <span className="ml-auto rounded-lg bg-night px-3 py-1.5 text-white">Mark resolved</span>
           </div>
         </div>
         <p className="text-[11px] text-text-2">Sample numbers and a sample message.</p>
       </div>
-      <div className="grid grid-cols-5 border-t border-line bg-white pb-6 pt-2 text-center text-[11px] text-text-2">
-        {["Overview", "Feedback", "QR & Print", "Billing", "More"].map((t, i) => (
-          <span key={t} className={i === 0 ? "font-semibold text-accent-hover" : ""}>
+      <div className="grid grid-cols-5 border-t border-line bg-white pb-6 pt-2.5 text-center text-[11px] text-text-2">
+        {["Home", "Google", "QR", "Regulars", "More"].map((t, i) => (
+          <span key={t} className={i === 0 ? "font-semibold text-accent" : ""}>
             {t}
           </span>
         ))}

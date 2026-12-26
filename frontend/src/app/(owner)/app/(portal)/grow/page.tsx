@@ -32,7 +32,7 @@ export default function GrowPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
         <p className="text-sm text-text-2 mt-1">{t.intro}</p>
       </div>
 
@@ -61,23 +61,23 @@ export default function GrowPage() {
       )}
 
       {services && (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {services.map((s) => {
+        <ul className="grid gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-6">
+          {services.map((s, i) => {
             const open = openFor(s.key);
             return (
-              <li key={s.id}>
+              <li key={s.id} className={i < 2 ? "xl:col-span-3" : "xl:col-span-2"}>
                 <Link
                   href={open ? `/app/grow/requests/${open.id}` : `/app/grow/${s.key}`}
-                  className="v2-sheet border border-line p-5 h-full flex flex-col gap-3 hover:border-line-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={`${i === 0 ? "night-surface rounded-[var(--r-card)]" : i === 1 ? "mint-surface rounded-[var(--r-card)]" : "v2-sheet"} group p-6 sm:p-7 h-full ${i < 2 ? "min-h-[240px]" : "min-h-[210px]"} flex flex-col gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
                 >
-                  <span aria-hidden className="w-11 h-11 rounded-xl bg-accent-50 text-accent-hover flex items-center justify-center text-xl">{ICON[s.key] ?? "✦"}</span>
+                  <span aria-hidden className={`w-12 h-12 rounded-[10px] ${i === 0 ? "bg-mint text-ink" : "bg-night text-mint"} flex items-center justify-center text-xl`}>{ICON[s.key] ?? "✦"}</span>
                   <span>
-                    <span className="block font-display text-lg text-ink">{s.name}</span>
-                    <span className="block text-sm text-text-2 mt-0.5">{s.tagline}</span>
+                    <span className={`block font-display leading-tight ${i < 2 ? "text-3xl" : "text-2xl"} ${i === 0 ? "text-white" : "text-ink"}`}>{s.name}</span>
+                    <span className={`block text-[15px] mt-2 ${i === 0 ? "text-text-on-dark" : i === 1 ? "text-ink" : "text-text-2"}`}>{s.tagline}</span>
                   </span>
-                  <span className="mt-auto flex items-center justify-between text-xs text-text-2">
+                  <span className={`mt-auto flex items-center justify-between text-sm ${i === 0 ? "text-text-on-dark" : i === 1 ? "text-on-mint" : "text-text-2"}`}>
                     <span>{s.lead_time_days ? t.aboutDays(s.lead_time_days) : t.customTimeline}</span>
-                    <span className="font-semibold text-accent-hover">{open ? t.viewRequest : t.getQuote}</span>
+                    <span className={`font-semibold group-hover:underline underline-offset-4 ${i === 0 ? "text-mint" : "text-ink"}`}>{open ? t.viewRequest : t.getQuote}</span>
                   </span>
                 </Link>
               </li>

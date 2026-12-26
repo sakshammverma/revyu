@@ -92,13 +92,20 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
   const shown = items.filter((i) => (filter === "all" ? true : filter === "open" ? !i.resolved : i.resolved));
 
   return (
+    <>
+    {openCount > 0 && (
+      <section className="night-surface flex items-center gap-5 rounded-[var(--r-card)] p-6 sm:gap-7 sm:p-8">
+        <span className="font-display text-[6rem] font-extrabold! leading-[0.8] text-mint tabular-nums sm:text-[8rem]">{openCount}</span>
+        <span className="max-w-[14ch] font-display text-2xl leading-tight text-white sm:text-4xl">{t.peekNeedsReply(openCount)}</span>
+      </section>
+    )}
     <Card>
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-4 border-b border-line">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
         <div className="min-w-0">
           <h2 className="font-display text-xl text-ink">{t.inboxTitle}</h2>
           <p className="text-sm text-text-2 mt-0.5">{t.inboxSub}</p>
         </div>
-        <div role="group" aria-label={t.filterAria} className="flex sm:inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 shrink-0 w-full sm:w-auto">
+        <div role="group" aria-label={t.filterAria} className="flex sm:inline-flex rounded-[var(--r-control)] bg-band-textured p-1 shrink-0 w-full sm:w-auto">
           {(["open", "resolved", "all"] as Filter[]).map((f) => (
             <button
               key={f}
@@ -108,12 +115,12 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
                 setLimit(PAGE);
               }}
               className={`flex-1 sm:flex-none px-3.5 min-h-[40px] rounded-md text-sm font-semibold capitalize cursor-pointer transition-colors ${
-                filter === f ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2 hover:text-ink"
+                filter === f ? "bg-night text-white" : "text-text-2 hover:text-ink"
               }`}
             >
               {t.filters[f]}
               {f === "open" && openCount > 0 && (
-                <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-accent text-white text-[11px] tabular-nums">
+                <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-mint text-ink text-[12px] tabular-nums">
                   {openCount}
                 </span>
               )}
@@ -139,16 +146,14 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
         />
       ) : (
         <>
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-line border-t border-line">
           {shown.slice(0, limit).map((item) => {
             const actions = item.contact ? contactActions(item.contact, lang, outlet.business_name) : [];
             const stale = !item.resolved && now - new Date(item.created_at).getTime() > 48 * 3_600_000;
             return (
               <li
                 key={item.id}
-                className={`p-4 sm:px-5 rounded-xl border transition-colors ${
-                  item.resolved ? "bg-paper-subtle/50 border-line" : "bg-sheet border-line shadow-v2-rest"
-                }`}
+                className={"py-5 last:pb-1"}
               >
                 <div className="flex items-center gap-2 text-xs text-text-2">
                   <RatingChip rating={item.rating} noRatingLabel={t.noRating} />
@@ -164,10 +169,10 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
                     </span>
                   )}
                 </div>
-                <p className={`mt-2 text-[15px] leading-relaxed whitespace-pre-wrap break-words ${item.resolved ? "text-text-2" : "text-ink"}`}>
+                <p className={`bubble mt-2.5 text-lg leading-snug font-medium whitespace-pre-wrap break-words ${item.resolved ? "text-text-2" : "text-ink"}`}>
                   {item.message}
                 </p>
-                {item.contact && <p className="mt-1.5 text-sm text-text-2 break-all">{item.contact}</p>}
+                {item.contact && <p className="mt-3 pl-1 text-sm text-text-2 break-all">{item.contact}</p>}
                 <div className={`${ACTION_ROW} mt-3`}>
                   {actions.map((a) => (
                     <a
@@ -175,7 +180,7 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
                       href={a.href}
                       target={a.href.startsWith("http") ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className={`${ACTION} bg-accent-50 text-accent-hover hover:bg-accent/15`}
+                      className={`${ACTION} bg-night text-white hover:bg-accent-hover`}
                     >
                       <Icon name={ACTION_ICON[a.kind]} className="w-4 h-4" />
                       {a.label}
@@ -205,6 +210,7 @@ export function FeedbackInbox({ items: initialItems }: { items: FeedbackItem[] }
         </>
       )}
     </Card>
+    </>
   );
 }
 
@@ -224,7 +230,7 @@ function RatingChip({ rating, noRatingLabel }: { rating: number | null; noRating
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-md border tabular-nums text-xs font-bold ${
-        low ? "bg-alert-50 border-alert/25 text-alert" : "bg-warning-50 border-warning/25 text-warning"
+        low ? "bg-alert text-white border-alert" : "bg-paper-subtle text-ink border-transparent"
       }`}
     >
       {rating ? (

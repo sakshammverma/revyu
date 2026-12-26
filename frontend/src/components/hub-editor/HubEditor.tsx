@@ -124,18 +124,18 @@ export function HubEditor({ api, isAdmin = false, initialTab = "page" }: { api: 
               tabIndex={tab === t.key ? 0 : -1}
               onKeyDown={(e) => onTabKey(e, i)}
               onClick={() => choose(t.key)}
-              className={`flex-1 min-h-[42px] px-2 sm:px-4 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === t.key ? "bg-white text-ink shadow-sm" : "text-text-2"}`}
+              className={`flex-1 min-h-[42px] px-2 sm:px-4 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === t.key ? "bg-night text-white" : "text-text-2"}`}
             >
               {t.label}
               {(t.key === "page" || t.key === "connect") && dirty[t.key] && tab !== t.key && (
-                <span className="text-[11px] font-semibold text-warning">
+                <span className="text-[12px] font-semibold text-warning">
                   <span aria-hidden>•</span>
                   <span className="sr-only">{unsavedText}</span>
                 </span>
               )}
               {"on" in t && (
                 <>
-                  <span aria-hidden className={`w-2 h-2 rounded-full ${t.on ? "bg-success" : "bg-[#bfc8ca]"}`} />
+                  <span aria-hidden className={`w-2 h-2 rounded-full ${t.on ? "bg-success" : "bg-line-strong"}`} />
                   <span className="sr-only">{t.on ? onText : offText}</span>
                 </>
               )}

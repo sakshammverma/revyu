@@ -1,39 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { anek, mukta, muktaDeva } from "@/fonts";
 import "./globals.css";
-
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  // No italic file: the only italic Lora text is one 11px demo quote, and the file is 40KB on the customer flow's budget.
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
 
 const siteUrl =
   process.env.FRONTEND_BASE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const description =
-  "For any local shop or business. Customers scan, tap what stood out, edit a draft and paste it on Google. Google link at every rating. Flat monthly price, 15-day free trial.";
+  "For shops in India. Fix your free Google listing, let customers review you in their own words with one QR, and reward regulars for visiting again. One flat price, 15 days free.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   // Pages set full titles ("Pricing — Revyu"), so there is no template.
-  title: "Revyu — A printed QR that helps customers write their own Google reviews",
+  title: "Revyu: Get found on Google. Bring customers back.",
   description,
   applicationName: "Revyu",
   openGraph: {
     type: "website",
     siteName: "Revyu",
     locale: "en_IN",
-    title: "Revyu — More honest Google reviews from a printed QR",
+    title: "Revyu: Get found on Google. Bring customers back.",
     description,
   },
   twitter: { card: "summary_large_image", title: "Revyu", description },
@@ -41,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2f7f7",
+  themeColor: "#0f3d2c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,9 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${lora.variable} ${plusJakartaSans.variable} h-full scroll-smooth`}
+      className={`${anek.variable} ${mukta.variable} ${muktaDeva.variable} h-full scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-bg text-ink font-sans antialiased selection:bg-accent/15 selection:text-ink">
+      <body className="min-h-full flex flex-col bg-bg text-ink font-sans antialiased selection:bg-mint-deep selection:text-ink">
         {children}
       </body>
     </html>

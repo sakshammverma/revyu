@@ -5,6 +5,8 @@ export interface OutletConfig {
   business_name: string;
   logo_url: string | null;
   vertical: string;
+  /** The shop's area, used as a fact in the draft (lib/flow/draft.ts). */
+  locality?: string | null;
   google_review_url: string | null;
 }
 

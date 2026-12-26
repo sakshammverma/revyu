@@ -52,9 +52,9 @@ export default function ServiceDetailPage() {
 
   return (
     <>
-      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">{t.allServices}</Link>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{service.name}</h1>
+        <Link href="/app/grow" className="mb-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-ink">{t.allServices}</Link>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{service.name}</h1>
         <p className="text-text-2 mt-1">{service.tagline}</p>
       </div>
 

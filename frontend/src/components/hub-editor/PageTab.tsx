@@ -211,7 +211,7 @@ export function PageTab({ api, state, reload, toast, isAdmin, onDirtyChange }: T
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.cover_image_url} alt="" className="w-24 h-14 rounded-lg object-cover" />
               )}
-              <label className="btn-pill-light min-h-[44px] inline-flex items-center cursor-pointer">
+              <label className="btn-pill-light bg-paper-subtle! min-h-[44px] inline-flex items-center cursor-pointer">
                 {uploading ? t.uploading : profile.cover_image_url ? t.changeCover : t.addCover}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
               </label>
@@ -220,26 +220,26 @@ export function PageTab({ api, state, reload, toast, isAdmin, onDirtyChange }: T
               )}
             </div>
 
-            <fieldset className="border-t border-line pt-3">
+            <fieldset className="min-w-0 border-t border-line pt-3">
               <legend className="sr-only">{t.hours}</legend>
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-ink">{t.hours}</p>
                 <Switch label={t.showHours} checked={hoursSet} onChange={setHoursSet} />
               </div>
               {hoursSet && (
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col divide-y divide-line sm:divide-y-0">
                   {DAYS.map((k) => (
-                    <li key={k} className="flex items-center gap-1.5 sm:gap-2 text-sm min-h-[48px]">
-                      <span className="w-9 sm:w-20 shrink-0 text-text-2">{t.daysShort[k]}</span>
-                      <label className="inline-flex items-center gap-1.5 w-[4.5rem] sm:w-20 shrink-0 min-h-[44px] cursor-pointer">
+                    <li key={k} className="flex flex-wrap items-center gap-x-2 py-1.5 text-sm min-h-[52px] sm:flex-nowrap">
+                      <span className="flex-1 font-semibold text-ink sm:w-20 sm:flex-none">{t.daysShort[k]}</span>
+                      <label className="inline-flex items-center gap-1.5 shrink-0 sm:w-24 min-h-[44px] cursor-pointer">
                         <input type="checkbox" className="w-5 h-5 shrink-0 accent-[var(--accent)] cursor-pointer" checked={days[k].closed} onChange={(e) => setDays({ ...days, [k]: { ...days[k], closed: e.target.checked } })} /> {t.closed}
                       </label>
                       {!days[k].closed && (
-                        <>
-                          <input aria-label={t.opens(t.days[k])} type="time" value={days[k].open} onChange={(e) => setDays({ ...days, [k]: { ...days[k], open: e.target.value } })} className="min-w-0 w-[5.75rem] sm:w-auto min-h-[44px] rounded-lg border border-line-strong bg-sheet px-1.5 sm:px-2 focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none" />
+                        <div className="flex w-full items-center gap-2 pb-1.5 sm:w-auto sm:pb-0">
+                          <input aria-label={t.opens(t.days[k])} type="time" value={days[k].open} onChange={(e) => setDays({ ...days, [k]: { ...days[k], open: e.target.value } })} className="text-[15px] min-w-0 flex-1 sm:flex-none min-h-[44px] rounded-lg border border-line-strong bg-sheet px-2 focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none" />
                           <span aria-hidden>–</span>
-                          <input aria-label={t.closes(t.days[k])} type="time" value={days[k].close} onChange={(e) => setDays({ ...days, [k]: { ...days[k], close: e.target.value } })} className="min-w-0 w-[5.75rem] sm:w-auto min-h-[44px] rounded-lg border border-line-strong bg-sheet px-1.5 sm:px-2 focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none" />
-                        </>
+                          <input aria-label={t.closes(t.days[k])} type="time" value={days[k].close} onChange={(e) => setDays({ ...days, [k]: { ...days[k], close: e.target.value } })} className="text-[15px] min-w-0 flex-1 sm:flex-none min-h-[44px] rounded-lg border border-line-strong bg-sheet px-2 focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none" />
+                        </div>
                       )}
                     </li>
                   ))}

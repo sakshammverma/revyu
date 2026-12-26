@@ -64,7 +64,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
 
   if (!cats.length)
     return (
-      <p className="v2-sheet border border-line p-6 text-sm text-text-2 text-center">{t.nothingListed}</p>
+      <p className="v2-sheet p-6 text-sm text-text-2 text-center">{t.nothingListed}</p>
     );
 
   return (
@@ -80,7 +80,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
         />
       )}
       {!q && cats.length > 1 && (
-        <div className="sticky top-[52px] z-10 -mx-3 px-3 py-2 bg-bg/95 backdrop-blur overflow-x-auto flex gap-2 no-scrollbar">
+        <div className="sticky top-[52px] z-10 -mx-3 -mt-3 px-3 py-2.5 bg-bg overflow-x-auto flex gap-2 no-scrollbar">
           {cats.map((c) => (
             <button
               key={c.id}
@@ -109,7 +109,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
           className="scroll-mt-28"
         >
           <h2 className="vf-section-label mb-2">{c.name}</h2>
-          <ul className="v2-sheet border border-line divide-y divide-line">
+          <ul className="v2-sheet divide-y divide-line">
             {c.items.map((i) => (
               <li key={i.id}>
                 <button

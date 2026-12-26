@@ -105,9 +105,9 @@ export function SalesGate({ children }: { children: (role: SalesRole, signOut: (
   }
 
   return (
-    <main className="marketing-root min-h-[100dvh] bg-bg text-ink flex items-center justify-center px-5 py-10">
+    <main className="marketing-root min-h-[100dvh] bg-mint text-ink flex items-center justify-center px-5 py-10">
       {phase.kind === "checking" ? (
-        <div role="status" className="flex flex-col items-center gap-3 text-text-2">
+        <div role="status" className="flex flex-col items-center gap-3 text-ink">
           <span aria-hidden className="w-6 h-6 rounded-full border-2 border-accent border-t-transparent animate-spin" />
           <span className="text-sm">Checking this device…</span>
         </div>
@@ -115,7 +115,7 @@ export function SalesGate({ children }: { children: (role: SalesRole, signOut: (
         <form
           onSubmit={unlock}
           noValidate
-          className="flow-step w-full max-w-sm rounded-[var(--r-card)] border border-line bg-sheet p-6 sm:p-8 shadow-v2-btn"
+          className="flow-step w-full max-w-sm rounded-[var(--r-card)] bg-sheet p-6 sm:p-8"
         >
           <Logo className="text-ink text-lg" markClassName="w-6 h-6" />
           <h1 className="font-display text-3xl text-ink mt-6">Sales demo</h1>

@@ -280,14 +280,14 @@ export function SignupForm({
   return (
     <div className="marketing-root min-h-[100dvh] lg:h-[100dvh] bg-bg text-ink lg:grid lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)] lg:overflow-hidden">
       {/* Desktop rail: where you are, what's left, and what it costs. */}
-      <aside aria-label="Signup steps" className="hidden lg:flex flex-col bg-sheet border-r border-line px-10 py-8 overflow-y-auto">
-        <Link href="/" aria-label="Revyu home" className="text-ink self-start">
-          <Logo className="text-xl" markClassName="w-6 h-6" />
+      <aside aria-label="Signup steps" className="night-surface hidden lg:flex flex-col px-10 py-8 overflow-y-auto!">
+        <Link href="/" aria-label="Revyu home" className="text-white self-start">
+          <Logo className="font-display text-2xl" markClassName="w-6 h-6" />
         </Link>
 
-        <div className="mt-12">
-          <p className="font-display text-[2rem] leading-[1.15] text-ink">Start your 15-day free trial</p>
-          <p className="mt-3 text-sm text-text-2 leading-relaxed">
+        <div className="mt-10">
+          <p className="font-display text-[2.6rem] leading-[1.02] text-white">Start your 15-day free trial</p>
+          <p className="mt-3 text-[15px] text-white/90 leading-relaxed">
             Four short steps. We verify your business before your QR code goes live, so it can never point to the wrong
             listing.
           </p>
@@ -302,15 +302,15 @@ export function SignupForm({
                 <span className="relative flex flex-col items-center self-stretch">
                   <StepBadge n={idx + 1} done={done} current={isCurrent} />
                   {idx < STEPS.length - 1 && (
-                    <span aria-hidden className={`flex-1 w-0.5 my-1 rounded-full ${done ? "bg-success" : "bg-line"}`} />
+                    <span aria-hidden className={`flex-1 w-0.5 my-1 rounded-full ${done ? "bg-gold" : "bg-white/25"}`} />
                   )}
                 </span>
                 <span className="pb-7 text-left">
-                  <span className={`block text-sm font-semibold group-hover:text-accent-hover ${isCurrent || done ? "text-ink" : "text-text-2"}`}>
+                  <span className={`block text-sm font-semibold group-hover:underline underline-offset-2 text-white`}>
                     {s.label}
                     {done && <span className="sr-only"> (done, select to edit)</span>}
                   </span>
-                  <span className="block text-xs text-text-2 mt-0.5">{s.note}</span>
+                  <span className="block text-sm text-white/85 mt-0.5">{s.note}</span>
                 </span>
               </>
             );
@@ -328,8 +328,8 @@ export function SignupForm({
           })}
         </ol>
 
-        <div className="mt-auto pt-6 border-t border-line">
-          <ul className="flex flex-col gap-2 text-sm text-text-2">
+        <div className="mt-auto pt-6 border-t-2 border-white/20">
+          <ul className="flex flex-col gap-2 text-sm font-medium text-white">
             <Reassure>15 days free, from the day we verify you</Reassure>
             <Reassure>Cancel before the trial ends and pay nothing</Reassure>
             <Reassure>Your QR code never changes</Reassure>
@@ -383,14 +383,14 @@ export function SignupForm({
                 </p>
               )}
 
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">
+              <p className="text-sm font-semibold text-text-2">
                 Step {currentStepIndex + 1} of {STEPS.length}
                 <span className="lg:hidden"> · {current.label}</span>
               </p>
-              <h2 ref={heading} tabIndex={-1} className="font-display text-2xl sm:text-[1.75rem] leading-tight text-ink mt-2 outline-none">
+              <h2 ref={heading} tabIndex={-1} className="font-display text-[2rem] sm:text-[2.5rem] leading-[1.05] text-ink mt-2 outline-none">
                 {current.title}
               </h2>
-              <p className="text-sm text-text-2 mt-1.5">{current.intro}</p>
+              <p className="text-base text-text-2 mt-2.5">{current.intro}</p>
 
               {error && (
                 <div role="alert" className="mt-5 p-3.5 rounded-xl bg-alert-50 border border-alert/25 text-alert text-sm flex items-start gap-2.5">
@@ -424,7 +424,7 @@ export function SignupForm({
                       <Field label="Your name" autoComplete="name" value={ownerName} onChange={setOwnerName} placeholder="e.g. S. Sharma" />
                     </div>
                     <Field label="Phone number" autoComplete="tel" inputMode="tel" value={ownerPhone} onChange={setOwnerPhone} type="tel" placeholder="+91 98765 43210" />
-                    <Field label="Work email" autoComplete="email" inputMode="email" value={ownerEmail} onChange={setOwnerEmail} type="email" placeholder="you@yourbusiness.in" />
+                    <Field label="Email" autoComplete="email" inputMode="email" value={ownerEmail} onChange={setOwnerEmail} type="email" placeholder="yourname@gmail.com" />
                   </div>
                 )}
 
@@ -499,12 +499,15 @@ export function SignupForm({
                       </div>
                     ) : selectedPlace ? (
                       <div className="p-3.5 rounded-xl border border-accent bg-accent-50 ring-1 ring-accent">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-accent-hover">Selected listing</span>
+                        <span className="text-sm font-semibold text-ink">Selected listing</span>
                         <p className="text-sm font-semibold text-ink mt-0.5">{selectedPlace.name}</p>
                       </div>
                     ) : searched ? (
                       <p className="text-sm text-text-2 rounded-xl border border-dashed border-line-strong px-4 py-5 text-center">
-                        No listings found. Try adding your area, like &ldquo;Sharma Store Indiranagar&rdquo;.
+                        No listings found. Try adding your area, like &ldquo;Sharma Store Indiranagar&rdquo;. Not on Google yet?{" "}
+                        <Link href="/get-on-google" target="_blank" className="font-semibold text-accent-hover underline underline-offset-4">
+                          Here is how to get listed, free
+                        </Link>.
                       </p>
                     ) : null}
                   </div>
@@ -619,12 +622,12 @@ export function SignupForm({
 function StepBadge({ n, done, current }: { n: number; done: boolean; current: boolean }) {
   return (
     <span
-      className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+      className={`w-8 h-8 shrink-0 rounded-[8px] flex items-center justify-center text-sm font-bold border-2 transition-colors ${
         done
-          ? "bg-success border-success text-white"
+          ? "bg-gold border-gold text-ink"
           : current
-            ? "bg-accent border-accent text-white shadow-[0_0_0_4px_var(--color-accent-50)]"
-            : "bg-sheet border-line-strong text-text-2"
+            ? "bg-white border-white text-ink"
+            : "border-white/40 text-white"
       }`}
     >
       {done ? (
@@ -641,7 +644,7 @@ function StepBadge({ n, done, current }: { n: number; done: boolean; current: bo
 function Reassure({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2">
-      <svg aria-hidden viewBox="0 0 20 20" className="w-4 h-4 mt-0.5 shrink-0 text-success" fill="none" stroke="currentColor" strokeWidth="2.5">
+      <svg aria-hidden viewBox="0 0 20 20" className="w-4 h-4 mt-0.5 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.5">
         <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>{children}</span>
@@ -714,9 +717,9 @@ function PlanOption({
       }`}
     >
       {badge && (
-        <span className="absolute top-3 right-3 text-[11px] font-bold bg-accent text-white px-2 py-0.5 rounded-full">{badge}</span>
+        <span className="absolute top-3 right-3 text-[12px] font-bold bg-accent text-white px-2 py-0.5 rounded-full">{badge}</span>
       )}
-      <p className="text-xs font-bold uppercase tracking-wider text-text-2">{title}</p>
+      <p className="text-sm font-bold text-ink">{title}</p>
       <div className="mt-1.5 flex items-baseline gap-1">
         <span className="font-display text-3xl text-ink">{price}</span>
         <span className="text-xs text-text-2 font-medium">{period}</span>

@@ -37,7 +37,7 @@ const DEMO_CONFIG: FlowConfig = {
 export default function DemoPage() {
   return (
     <FlowFrame>
-      <Link href="/" className="inline-flex items-center gap-1.5 min-h-[44px] mb-1 text-sm font-semibold text-text-2 hover:text-ink">
+      <Link href="/" className="inline-flex items-center gap-1.5 min-h-[44px] mb-1 text-sm font-semibold text-ink hover:underline">
         <span aria-hidden>←</span> Revyu
       </Link>
       <CustomerFlow

@@ -64,7 +64,7 @@ function Inner() {
                     <p className="font-semibold text-ink truncate">
                       {item.business_name ?? "Outlet"} <span className="text-text-2 font-normal">· {item.owner_name ?? item.to_phone}</span>
                     </p>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">{LABEL[item.template] ?? item.template}</p>
+                    <p className="text-xs font-semibold text-accent-hover">{LABEL[item.template] ?? item.template}</p>
                   </div>
                 </div>
                 <p className="mt-3 text-sm text-text-2 whitespace-pre-wrap bg-paper-subtle/50 rounded-xl border border-line p-3">{item.body}</p>

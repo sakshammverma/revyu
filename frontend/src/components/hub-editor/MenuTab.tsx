@@ -225,7 +225,7 @@ export function MenuTab({ api, state, reload, toast }: TabProps) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={draft.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover" />
               )}
-              <label className="btn-pill-light min-h-[44px] inline-flex items-center cursor-pointer">
+              <label className="btn-pill-light bg-paper-subtle! min-h-[44px] inline-flex items-center cursor-pointer">
                 {uploading ? t.uploading : draft.photo_url ? t.changePhoto : t.addPhoto}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
               </label>

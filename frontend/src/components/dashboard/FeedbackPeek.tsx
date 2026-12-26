@@ -54,12 +54,12 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
   const elsewhere = waiting - shown.length;
 
   return (
-    <section className="v2-sheet border border-warning/30 overflow-hidden">
-      <header className="flex items-center gap-3 px-4 sm:px-5 py-2.5 bg-warning-50 border-b border-warning/20">
-        <span aria-hidden className="w-8 h-8 shrink-0 rounded-full bg-sheet text-warning flex items-center justify-center">
+    <section className="@container v2-sheet overflow-hidden">
+      <header className="flex items-center gap-3 px-4 sm:px-6 pt-4 sm:pt-6 pb-1">
+        <span aria-hidden className="w-9 h-9 shrink-0 rounded-[8px] bg-alert text-white flex items-center justify-center">
           <Icon name="mail" className="w-4 h-4" />
         </span>
-        <h2 className="flex-1 min-w-0 font-semibold text-ink">
+        <h2 className="flex-1 min-w-0 font-display text-xl leading-tight text-ink">
           <span className="tabular-nums">{waiting}</span>
           {t.peekNeedsReply(waiting)}
         </h2>
@@ -74,27 +74,29 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
       </header>
 
       {/* The newest two (one on a phone), one line each: enough to act on, without pushing the numbers off screen. */}
-      <ul className="divide-y divide-line">
+      <ul>
         {shown.slice(0, 2).map((item, i) => {
           const actions = item.contact ? contactActions(item.contact, lang, outlet.business_name) : [];
           return (
-            <li key={item.id} className={`px-4 sm:px-5 py-3 flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${i > 0 ? "hidden sm:flex" : "flex"}`}>
+            <li key={item.id} className={`px-4 sm:px-6 py-4 flex-col @3xl:flex-row @3xl:items-center gap-3 @3xl:gap-4 ${i > 0 ? "hidden sm:flex" : "flex"}`}>
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-ink line-clamp-2 sm:line-clamp-1 break-words">{item.message}</p>
-                <p className="text-xs text-text-2 mt-0.5 tabular-nums truncate">
+                <div className="bubble">
+                  <p className="text-base leading-snug font-medium text-ink line-clamp-3 @3xl:line-clamp-1 break-words">{item.message}</p>
+                </div>
+                <p className="text-xs text-text-2 mt-2.5 pl-1 tabular-nums truncate">
                   {item.rating ? `${item.rating}★ · ` : ""}
                   {ageLabel(item.created_at, now, lang)}
                   {item.contact ? ` · ${item.contact}` : ""}
                 </p>
               </div>
-              <div className={`${ACTION_ROW} shrink-0`}>
+              <div className={`${ACTION_ROW} sm:flex-wrap @3xl:shrink-0`}>
                 {actions.map((a) => (
                   <a
                     key={a.kind}
                     href={a.href}
                     target={a.href.startsWith("http") ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className={`${ACTION} bg-accent-50 text-accent-hover hover:bg-accent/15`}
+                    className={`${ACTION} bg-night text-white hover:bg-accent-hover`}
                   >
                     <Icon name={ACTION_ICON[a.kind]} className="w-4 h-4" />
                     {a.label}

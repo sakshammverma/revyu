@@ -31,7 +31,7 @@ export function PreviewBadge({
   return (
     <div className={`relative grid min-w-0 ${className}`}>
       <span
-        className={`absolute -top-2.5 right-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-5 shadow-v2-rest ${chip.className}`}
+        className={`absolute -top-2.5 right-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold leading-5 shadow-v2-rest ${chip.className}`}
       >
         {kind === "live" && <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-success" />}
         <span className="sr-only">This card: </span>

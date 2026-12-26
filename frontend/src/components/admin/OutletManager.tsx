@@ -32,7 +32,7 @@ export function OutletManager() {
 
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-4 sm:gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#dfe5e5]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-ink">Outlets</span>
           <select
@@ -113,9 +113,9 @@ function OutletRow({ outlet, onDone }: { outlet: OutletListItem; onDone: () => v
   }
 
   return (
-    <div className="v2-sheet border border-line px-4 py-3.5 sm:px-5 flex items-center justify-between gap-4">
+    <div className="v2-sheet px-4 py-3.5 sm:px-5 flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <Link href={`/admin/customers/${outlet.outlet_id}`} className="text-base font-semibold text-ink truncate hover:text-accent hover:underline block">{outlet.business_name}</Link>
+        <Link href={`/admin/customers/${outlet.outlet_id}`} className="text-base font-semibold text-ink truncate hover:text-accent hover:underline block py-1.5">{outlet.business_name}</Link>
         <p className="text-xs font-mono text-text-2 mt-0.5">
           {outlet.vertical} · {outlet.state} · {outlet.source}
         </p>
@@ -181,7 +181,7 @@ function CreateOutletForm({ verticals, onDone }: { verticals: string[]; onDone: 
   }
 
   return (
-    <div className="v2-sheet border border-line p-4 sm:p-6 flex flex-col gap-4">
+    <div className="v2-sheet p-4 sm:p-6 flex flex-col gap-4">
       <p className="font-display text-xl text-ink">New outlet</p>
       {error && <p className="px-3 py-2 rounded-lg bg-alert-50 border border-alert/20 text-sm text-alert">{error}</p>}
 
@@ -247,7 +247,7 @@ function BulkImportForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="v2-sheet border border-line p-4 sm:p-6 flex flex-col gap-4">
+    <div className="v2-sheet p-4 sm:p-6 flex flex-col gap-4">
       <p className="font-display text-xl text-ink">Bulk import (CSV)</p>
       <p className="text-sm text-text-2 leading-relaxed">
         Columns: business_name, vertical, owner_phone, owner_email, google_maps_url. All rows
@@ -274,7 +274,7 @@ function BulkImportForm({ onDone }: { onDone: () => void }) {
       )}
 
       {result && (
-        <div className="mt-1 p-3 rounded-lg bg-[#f7fafa] border border-line text-sm text-ink">
+        <div className="mt-1 p-3 rounded-lg bg-paper-subtle border border-line text-sm text-ink">
           <p>
             Created: <span className="font-semibold tabular-nums text-success-strong">{result.created}</span> · Failed:{" "}
             <span className="font-semibold tabular-nums text-alert">{result.failed}</span>

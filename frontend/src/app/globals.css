@@ -1,52 +1,57 @@
 @import "tailwindcss";
 
 /*
-  Design System tokens derived from Voiceflow / D:\saas design\design-system.md
+  Revyu design tokens. Bottle green on white, gold only for stars.
+  Calm and large enough for a 50-year-old at a shop counter; nothing decorative.
 */
 :root {
-  --bg: #f2f7f7;
+  --mint: #e1f0e8; /* quiet panels and the active item. Ink or green text on it, never white. */
+  --mint-deep: #cde5d8;
+  --mint-50: #f0f7f3;
+  --on-mint: #3c564a; /* secondary text on mint (AA) */
+
+  --bg: #f5f7f6;
   --sheet: #ffffff;
-  --ink: #1a1e23;
-  --ink-dark: #1f2429;
-  --text-2: #515a63;
-  --text-muted: #5f6a6d; /* AA on white and on --bg (the old #6e797b was 4.49:1) */
-  --text-on-dark: #9aa1a3;
-  --line: #e8ecec;
-  --line-dark: #2b3239;
-  --band-textured: #e2e6e6;
+  --ink: #14241c;
+  --ink-dark: #14241c;
+  --text-2: #46574e;
+  --text-muted: #5c6b63; /* AA on white, --bg and mint */
+  --text-on-dark: #b7d0c3;
+  --line: #e0e7e3;
+  --line-dark: #2b5946;
+  --band-textured: #e9efec;
 
-  /* Dark marketing surfaces (hero, final CTA, footer, promo bar) and the light blue used for links on them. */
-  --night: #0a0f1f;
-  --night-2: #121a33;
-  --accent-soft: #8fb4ff;
+  /* Bottle green panels: sidebar, footer, the one dark band on a page. */
+  --night: #0f3d2c;
+  --night-2: #174b38;
+  --accent-soft: #f4b740;
 
-  --accent: #2f6df0;
-  --accent-hover: #2558cc;
-  --accent-50: #e7f5fd;
+  --accent: #0b6b45; /* buttons and links; white on it is 6.5:1 */
+  --accent-hover: #085336;
+  --accent-50: #eaf5ef;
 
-  --success: #449127;
-  --alert: #c62445;
-  --warning: #b45309;
-  --warning-50: #fef6e7;
-  --success-50: #f0f7ed;
-  --success-strong: #2f6b1a; /* success text on light backgrounds (AA) */
-  --alert-50: #fdf0f3;
+  --success: #1f8a4c;
+  --alert: #c2203f;
+  --warning: #a34800;
+  --warning-50: #fff3e6;
+  --success-50: #e8f6ed;
+  --success-strong: #14663a; /* success text on light backgrounds (AA) */
+  --alert-50: #fdeef0;
 
-  /* Charts: the second series beside --accent (validated as a colour-blind-safe pair), and rating stars. */
-  --chart-2: #eb6834;
-  --chart-1-soft: #8fb0f5; /* lighter step of --accent for a stacked partner series (validated vs --accent) */
-  --star: #f5a524;
+  --score-rest: #5f8876; /* chart on green: every scan is the quiet column, the drafts are gold */
+  --chart-1-soft: #8aa197;
+  --star: #f2a20d;
+  --gold: #f4b740;
 
-  /* Typography matching Voiceflow's Tiempos Headline & UCity Pro (Wide, balanced editorial serif) */
-  --font-display-serif: var(--font-lora), var(--font-newsreader), "Tiempos Headline", "Lora", "Newsreader", Georgia, "Times New Roman", serif;
-  --font-body: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-anek), var(--font-deva), system-ui, sans-serif;
+  --font-body: var(--font-mukta), var(--font-deva), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --r-sheet: 16px;
   --r-card: 16px;
   --r-media: 12px;
   --r-nav: 12px;
   --r-quote: 10px;
-  --r-control: 8px;
+  --r-control: 10px;
 
   --container: 1296px;
   --sheet-inset: 12px;
@@ -57,40 +62,19 @@
   --ease-enter: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-panel: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --shadow-rest: 0 1px 3px 1px rgba(22, 26, 30, 0.01),
-    0 4px 8px -6px rgba(22, 26, 30, 0.08),
-    0 1px 5px -4px rgba(22, 26, 30, 0.08),
-    0 0 0 1px rgba(22, 26, 30, 0.04);
-
-  --shadow-elevated: 0 20px 44px -18px rgba(22, 26, 30, 0.12),
-    0 16px 28px -18px rgba(22, 26, 30, 0.12),
-    0 12px 20px -18px rgba(22, 26, 30, 0.08),
-    0 10px 16px -18px rgba(22, 26, 30, 0.08),
-    0 8px 12px -18px rgba(22, 26, 30, 0.04),
-    0 4px 8px -18px rgba(22, 26, 30, 0.04),
-    0 0 0 1px rgba(22, 26, 30, 0.06);
-
-  --shadow-phone: 0 25px 50px -12px rgba(22, 26, 30, 0.25),
-    0 0 0 1px rgba(22, 26, 30, 0.08),
-    0 12px 24px -8px rgba(22, 26, 30, 0.12);
-
-  --shadow-btn: 0 6px 16px -8px rgba(15, 30, 97, 0.08),
-    0 4px 12px -6px rgba(15, 30, 97, 0.06),
-    0 3px 8px -4px rgba(15, 30, 97, 0.06),
-    0 2px 6px -3px rgba(15, 30, 97, 0.04),
-    0 1px 4px -2px rgba(15, 30, 97, 0.04),
-    inset 0 -1px 0 1px rgba(47, 104, 219, 0.32),
-    inset 0 1px 2px -1px rgba(255, 255, 255, 0.32);
-
-  --shadow-btn-hover: 0 6px 32px -12px rgba(15, 30, 97, 0.16),
-    0 4px 24px -12px rgba(15, 30, 97, 0.12),
-    0 4px 12px -4px rgba(15, 30, 97, 0.08),
-    0 2px 4px -2px rgba(15, 30, 97, 0.04),
-    inset 0 -1px 0 1px rgba(38, 78, 180, 0.32),
-    inset 0 1px 2px -1px rgba(255, 255, 255, 0.32);
+  --shadow-rest: 0 1px 2px rgba(15, 45, 32, 0.04);
+  --shadow-elevated: 0 24px 48px -24px rgba(15, 45, 32, 0.28), 0 2px 6px rgba(15, 45, 32, 0.05);
+  --shadow-phone: 0 30px 60px -20px rgba(15, 45, 32, 0.45);
+  --shadow-btn: none;
+  --shadow-btn-hover: none;
 }
 
 @theme inline {
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-deep);
+  --color-mint-50: var(--mint-50);
+  --color-on-mint: var(--on-mint);
+  --color-score-rest: var(--score-rest);
   --color-bg: var(--bg);
   --color-sheet: var(--sheet);
   --color-ink: var(--ink);
@@ -114,29 +98,32 @@
   --color-success-50: var(--success-50);
   --color-success-strong: var(--success-strong);
   --color-alert-50: var(--alert-50);
-  --color-chart-2: var(--chart-2);
   --color-chart-1-soft: var(--chart-1-soft);
   --color-star: var(--star);
+  --color-gold: var(--gold);
 
   /* Legacy mappings */
   --color-paper: var(--bg);
   --color-paper-card: var(--sheet);
-  --color-paper-subtle: #ebf0f0;
+  --color-paper-subtle: #eef2f0;
   --color-ink-muted: var(--text-muted);
   --color-ink-subtle: var(--text-2);
-  --color-ink-disabled: #9aa1a3;
+  --color-ink-disabled: #93a29a;
   --color-brand: var(--accent);
   --color-brand-hover: var(--accent-hover);
   --color-cta: var(--accent);
   --color-cta-hover: var(--accent-hover);
   --color-positive: var(--success);
   --color-urgency: var(--alert);
-  --color-line-subtle: #f0f4f4;
-  --color-line-strong: #d5dcdc;
+  --color-line-subtle: #eaf0ed;
+  --color-line-strong: #c3cfc8;
 
-  --font-serif: var(--font-display-serif);
+  --font-serif: var(--font-heading);
   --font-sans: var(--font-body);
 }
+
+/* 17px: the audience includes 45-60 year olds reading on a phone. Everything sized in rem follows. */
+html { font-size: 106.25%; }
 
 html,
 body {
@@ -153,38 +140,39 @@ body {
   font-size: 1rem;
 }
 
-/* Headings: Tiempos Headline style wide, balanced serif */
 .font-display {
-  font-family: var(--font-display-serif);
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  font-family: var(--font-heading);
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+.heading-h1,
+.heading-h2,
+.heading-h3 {
+  font-family: var(--font-heading);
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .heading-h1 {
-  font-family: var(--font-display-serif);
-  font-weight: 400;
-  font-size: clamp(2.25rem, 4.3vw, 4.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: var(--ink);
+  font-weight: 700;
+  font-size: clamp(2.35rem, 4.6vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
 }
 
 .heading-h2 {
-  font-family: var(--font-display-serif);
-  font-weight: 400;
-  font-size: clamp(1.85rem, 3.8vw, 3rem);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  font-weight: 680;
+  font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
 }
 
 .heading-h3 {
-  font-family: var(--font-display-serif);
-  font-weight: 400;
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  color: var(--ink);
+  font-weight: 650;
+  font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
 }
 
 /* Eyebrows & Labels */
@@ -196,23 +184,15 @@ body {
   color: var(--text-2);
 }
 
-.vf-section-label-dark {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
-  color: var(--text-on-dark);
-}
-
 /* Buttons */
 .btn-primary {
   background-color: var(--accent);
   color: #ffffff;
   font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   border-radius: var(--r-control);
-  padding: 10px 18px 9px;
+  padding: 10px 20px;
   box-shadow: var(--shadow-btn);
   transition: background-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease;
   display: inline-flex;
@@ -244,11 +224,11 @@ body {
 }
 
 .btn-pill-dark:hover {
-  background-color: var(--accent);
+  background-color: var(--accent-hover);
 }
 
 .btn-pill-light {
-  background-color: #f2f7f7;
+  background-color: var(--mint);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 14px;
@@ -258,12 +238,25 @@ body {
   transition: background-color var(--dur-link) ease;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
 }
 
 .btn-pill-light:hover {
-  background-color: #e5ecec;
+  background-color: var(--mint-deep);
+}
+
+/* On green the button is the light one. */
+.night-surface .btn-primary {
+  background-color: var(--gold);
+  color: var(--ink);
+}
+.night-surface .btn-primary:hover {
+  background-color: #ffc95c;
+}
+.night-surface :focus-visible, .bg-night :focus-visible {
+  outline-color: var(--mint);
 }
 
 /* Cards & Sheets */
@@ -271,24 +264,6 @@ body {
   background-color: #ffffff;
   border-radius: var(--r-sheet);
   box-shadow: var(--shadow-rest);
-}
-
-.v2-card-elevated {
-  background-color: #ffffff;
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-elevated);
-}
-
-.v2-post-card {
-  background-color: #ffffff;
-  border-radius: 10px;
-  padding: 12px;
-  box-shadow: var(--shadow-rest);
-  transition: box-shadow var(--dur-ui) ease;
-}
-
-.v2-post-card:hover {
-  box-shadow: var(--shadow-elevated);
 }
 
 /* Shadows */
@@ -327,55 +302,10 @@ body {
 }
 .flow-pop { animation: flowPop 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) 0.08s both; }
 
-@keyframes heroWordIn {
-  from {
-    opacity: 0.01;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes heroPopIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes promoGlow {
-  0%, 100% {
-    opacity: 0.6;
-    transform: scaleX(0.9);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleX(1.05);
-  }
-}
-
-.animate-hero-word {
-  animation: heroWordIn 500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.animate-hero-pop {
-  animation: heroPopIn 260ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.animate-promo-glow {
-  animation: promoGlow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
 /* Interaction affordances (components/marketing/interact) */
 @keyframes affordBreathe {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(47 109 240 / 0.25); }
-  50% { box-shadow: 0 0 0 7px rgb(47 109 240 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(15 45 32 / 0.22); }
+  50% { box-shadow: 0 0 0 7px rgb(15 45 32 / 0); }
 }
 
 @keyframes ghostRipple {
@@ -399,10 +329,10 @@ body {
 .range-fill {
   -webkit-appearance: none;
   appearance: none;
-  height: 10px;
-  border-radius: 999px;
+  /* A 10px track inside a 44px touch area */
+  height: 44px;
   cursor: pointer;
-  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%)) center / 100% 10px no-repeat;
 }
 .range-fill::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -425,6 +355,11 @@ body {
 }
 .range-fill:active::-webkit-slider-thumb { cursor: grabbing; }
 
+
+/* iPhones zoom the page when a field under 16px is tapped, so small fields are 16px on touch screens */
+@media (max-width: 1023px), (pointer: coarse) {
+  :is(input, select, textarea):is(.text-xs, .text-sm, .text-\[15px\]) { font-size: 16px; }
+}
 
 /* Pre-reduced motion accessibility rule */
 @media (prefers-reduced-motion: reduce) {
@@ -462,7 +397,7 @@ h2[tabindex="-1"]:focus {
 }
 
 .ui-skeleton {
-  background: linear-gradient(90deg, #eef2f2 25%, #f7fafa 50%, #eef2f2 75%);
+  background: linear-gradient(90deg, #eae9e5 25%, #f5f4f1 50%, #eae9e5 75%);
   background-size: 200% 100%;
   animation: uiShimmer 1.4s linear infinite;
   border-radius: 8px;
@@ -500,271 +435,22 @@ h2[tabindex="-1"]:focus {
   * { scroll-behavior: auto !important; }
 }
 
-/* ── Homepage: journey flowchart ─────────────────────────────────────────── */
-/* A connector with a pulse travelling along it: vertical on phones, horizontal on desktop. */
-.jm-conn {
-  position: relative;
-  display: block;
-  flex-shrink: 0;
-  width: 2px;
-  height: 22px;
-  margin: 3px auto;
-  border-radius: 999px;
-  background: var(--color-line-strong);
-  overflow: hidden;
-}
-.jm-conn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent, var(--accent), transparent);
-  transform: translateY(-100%);
-  animation: jmPulseY 2.6s linear infinite;
-  animation-delay: var(--d, 0s);
-}
-@media (min-width: 1024px) {
-  .jm-conn { width: 26px; height: 2px; margin: 0 3px; }
-  .jm-conn::after {
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    transform: translateX(-100%);
-    animation-name: jmPulseX;
-  }
-}
-@keyframes jmPulseX { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
-@keyframes jmPulseY { 0% { transform: translateY(-100%); } 45%, 100% { transform: translateY(100%); } }
-
-.jm-fork path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.jm-fork-base { stroke: var(--color-line-strong); }
-.jm-fork-pulse {
-  stroke: var(--accent);
-  stroke-linecap: round;
-  stroke-dasharray: 16 100;
-  stroke-dashoffset: 16;
-  animation: jmDash 2.6s linear 0.8s infinite;
-}
-@keyframes jmDash { 0% { stroke-dashoffset: 16; } 45%, 100% { stroke-dashoffset: -100; } }
-
-/* Nodes arrive in order the first time the map scrolls into view. */
-.jm-node {
-  transition: opacity 0.5s ease, transform 0.5s var(--ease-enter);
-  transition-delay: calc(var(--i, 0) * 110ms);
-}
-.jm-map[data-on="false"] .jm-node { opacity: 0; transform: translateY(10px); }
-
-/* ── Homepage: 3D counter standee ────────────────────────────────────────── */
-.standee-stage {
-  position: relative;
-  width: 250px;
-  height: 320px;
-  perspective: 900px;
-  --rx: 7deg;
-  --ry: -18deg;
-  --gx: 28%;
-}
-.standee-float {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 34px;
-  transform-style: preserve-3d;
-  animation: standeeFloat 6s ease-in-out infinite;
-}
-.standee {
-  position: relative;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.4s var(--ease-enter);
-}
-.standee-sheet {
-  position: relative;
-  width: 196px;
-  padding: 18px 16px 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  background: #ffffff;
-  border-radius: 14px;
-  overflow: hidden;
-  transform: translateZ(7px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 30px 44px -22px rgba(0, 0, 0, 0.6);
-}
-.standee-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent calc(var(--gx) - 22%),
-    rgba(47, 109, 240, 0.13) var(--gx),
-    transparent calc(var(--gx) + 22%)
-  );
-}
-/* The thickness of the sheet: the same shape a few pixels behind. */
-.standee-edge {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #c9d6f2, #9fb2d9);
-}
-.standee-base {
-  position: absolute;
-  left: 50%;
-  bottom: -12px;
-  width: 156px;
-  height: 24px;
-  margin-left: -78px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #39424c, #171b20);
-  transform: translateZ(26px);
-}
-.standee-base-top {
-  position: absolute;
-  left: 50%;
-  bottom: -14px;
-  width: 156px;
-  height: 52px;
-  margin-left: -78px;
-  border-radius: 5px;
-  background: #4a5560;
-  transform: rotateX(90deg);
-}
-.standee-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 190px;
-  height: 20px;
-  margin-left: -95px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(16, 24, 40, 0.38), transparent);
-  filter: blur(5px);
-  animation: standeeShadow 6s ease-in-out infinite;
-}
-@keyframes standeeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-@keyframes standeeShadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.88); opacity: 0.7; } }
-
-/* ── Homepage: who gets asked ────────────────────────────────────────────── */
-.al-track {
-  position: relative;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--color-paper-subtle);
-  overflow: hidden;
-}
-.al-gate {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: #ffffff;
-  color: var(--text-2);
-  box-shadow: var(--shadow-rest);
-}
-.al-gate-code { color: var(--ink); box-shadow: 0 0 0 2px rgba(47, 109, 240, 0.45), var(--shadow-rest); }
-/* Still positions (also what reduced motion shows): spread along the counter. */
-.al-dot {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--i) * 11% + 5%);
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: #aab4b6;
-  animation: alWalk 7.2s linear infinite;
-  animation-delay: calc(var(--i) * -0.8s);
-}
-.al-dot.al-past { background: var(--accent); }
-.al-dot.al-asked { animation-name: alWalkAsked; }
-@keyframes alWalk { from { left: -4%; } to { left: 104%; } }
-@keyframes alWalkAsked {
-  0% { left: -4%; background: #aab4b6; transform: scale(1); }
-  47% { background: #aab4b6; transform: scale(1); }
-  51% { background: var(--accent); transform: scale(1.6); }
-  57% { transform: scale(1); }
-  100% { left: 104%; background: var(--accent); transform: scale(1); }
-}
-
 /* ── Marketing redesign: dark surfaces, reveals, hero scene, flow story ──── */
-/* The site-wide --font-display-serif chain references --font-newsreader, which is never loaded, so the whole
-   declaration is invalid and headings fall back to the body font everywhere. Marketing pages set a valid chain
-   here so their headings render in Lora; the product UI is left as it is. */
-.marketing-root { --font-display-serif: var(--font-lora), Georgia, "Times New Roman", serif; }
-
-/* Owner app: Plus Jakarta Sans for Latin, Noto Sans Devanagari for Hindi (picked per glyph).
-   Headings here fall back to this too, because the global serif chain is invalid outside .marketing-root. */
-.owner-root { font-family: var(--font-jakarta), var(--font-deva), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-/* The dark sections share one deep navy so the promo bar, hero, final CTA and footer read as one material. */
+/* Dark surfaces share one flat green, so every dark band reads as one material. */
 .night-surface {
   position: relative;
   isolation: isolate;
   background-color: var(--night);
-  background-image:
-    radial-gradient(60% 55% at 78% 18%, rgba(47, 109, 240, 0.34), transparent 70%),
-    radial-gradient(45% 45% at 8% 92%, rgba(47, 109, 240, 0.18), transparent 70%);
   color: #ffffff;
 }
-/* A faint grid that fades out toward the edges: depth without an image request. */
-.night-grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(75% 70% at 60% 35%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(75% 70% at 60% 35%, #000 20%, transparent 100%);
+/* Quiet green-tinted surfaces. */
+.mint-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--mint);
+  color: var(--ink);
 }
-/* The same faint grid for a light surface (the home hero). */
-.day-grid { position: relative; isolation: isolate; }
-.day-grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(26, 30, 35, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26, 30, 35, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(75% 70% at 60% 35%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(75% 70% at 60% 35%, #000 20%, transparent 100%);
-}
-.glass-dark {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.btn-ghost-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 20px;
-  border-radius: var(--r-control);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 600;
-  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
-}
-.btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); }
-
+.mint-surface ::selection { background: var(--ink); color: var(--mint); }
 /* Sections arrive once as they scroll into view (components/marketing/Reveal). */
 .rv {
   transition: opacity 0.6s ease, transform 0.7s var(--ease-enter);
@@ -772,68 +458,62 @@ h2[tabindex="-1"]:focus {
 }
 .rv[data-on="false"] { opacity: 0; transform: translateY(18px); }
 
-/* Cards that lift toward the pointer. */
-.lift { transition: transform 0.25s var(--ease-enter), box-shadow 0.25s ease; }
-@media (hover: hover) {
-  .lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-elevated); }
-}
-
-/* Hero scene: a phone and a counter standee in CSS 3D. --px/--py follow the pointer (-0.5 to 0.5). */
-.hs-stage { position: relative; perspective: 1500px; --px: 0; --py: 0; }
-.hs-phone {
-  transform-style: preserve-3d;
-  transform: rotateY(calc(-15deg + var(--px) * 10deg)) rotateX(calc(5deg - var(--py) * 8deg)) rotateZ(1deg);
-  transition: transform 0.5s var(--ease-enter);
-  filter: drop-shadow(0 40px 50px rgba(16, 24, 40, 0.28));
-}
-.hs-float { animation: hsFloat 7s ease-in-out infinite; }
-.hs-float-slow { animation: hsFloat 9s ease-in-out -3s infinite; }
-@keyframes hsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.hs-glow {
-  position: absolute;
-  inset: 12% 8% 6% 8%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(26, 30, 35, 0.09), transparent);
-  filter: blur(40px);
-  pointer-events: none;
-}
-.hs-canvas {
-  position: absolute;
-  inset: -8% -14%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.6s ease;
-  /* No hard edge where the canvas ends: the dot surface melts into the sheet. */
-  -webkit-mask-image: radial-gradient(70% 72% at 50% 55%, #000 45%, transparent 100%);
-  mask-image: radial-gradient(70% 72% at 50% 55%, #000 45%, transparent 100%);
-}
-.hs-canvas[data-ready="true"] { opacity: 1; }
 /* Scan line across the camera view on the first screen. */
 @keyframes hsScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(118px); } }
 .hs-scanline { animation: hsScan 2.2s ease-in-out infinite; }
 
-/* Flow story: the rail beside the steps fills as the section scrolls past (where supported). */
-.fs-rail { position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--color-line-strong); overflow: hidden; }
-.fs-rail::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(var(--fs-progress, 0)); transition: transform 0.4s var(--ease-enter); }
+/* Columns of the scoreboard chart grow from the baseline. */
+@keyframes colGrow { from { transform: scaleY(0); } to { transform: none; } }
+.score-cols { transform-box: fill-box; transform-origin: 50% 100%; animation: colGrow 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 
-/* Bar that grows when its section arrives (the gap section). */
-.grow-bar { transform-origin: left; transition: transform 0.9s var(--ease-enter); }
-.rv[data-on="false"] .grow-bar { transform: scaleX(0); }
+/* Dashboard cards rise in, one after another. */
+@keyframes cardRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rise-in > * { animation: cardRise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-in > :nth-child(2) { animation-delay: 90ms; }
+.rise-in > :nth-child(3) { animation-delay: 180ms; }
+.rise-in > :nth-child(n + 4) { animation-delay: 270ms; }
 
-/* The gap section's review wall: one dot per review, the gap as empty rings. */
-.gw-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  flex: none;
-  transition: transform 0.5s var(--ease-enter), background-color 0.3s ease, box-shadow 0.3s ease;
-  transition-delay: calc(var(--i, 0) * 4ms);
-}
-.gw-them { background: rgba(255, 255, 255, 0.82); }
-.gw-you { background: var(--accent-soft); box-shadow: 0 0 10px rgba(143, 180, 255, 0.55); }
-.gw-ring { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(143, 180, 255, 0.42); }
-.rv[data-on="false"] .gw-dot { transform: scale(0); }
 @media (prefers-reduced-motion: reduce) {
-  .gw-dot { transition: none; }
+  .rise-in > * { animation: none; }
 }
+
+/* The QR key in the owner's tab bar: where shopkeepers know it from UPI apps. */
+.tab-key { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; margin-top: -1.6rem; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 0 0 5px var(--sheet), 0 6px 14px rgba(15, 45, 32, 0.28); }
+
+/* A customer's words, as they arrived. */
+.bubble { position: relative; padding: 0.75rem 1rem; border-radius: 14px 14px 14px 0; background: var(--bg); }
+.bubble::after { content: ""; position: absolute; left: 0; top: 100%; width: 14px; height: 9px; background: var(--bg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+
+/* ── Home page films (components/home). Text sits on the empty side of the picture; on phones it goes above. ── */
+.hero { background: #07301f; }
+.hero-copy { position: relative; z-index: 1; padding: 5.75rem 0 1.5rem; }
+.hero-film { aspect-ratio: 900 / 956; margin-top: -4rem; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+.found { background: #001407; }
+.found-copy { position: relative; z-index: 1; padding: 4.5rem 0 0; }
+.found-film { aspect-ratio: 900 / 956; margin-top: -2.5rem; }
+.hero, .found { display: flex; flex-direction: column-reverse; }
+/* Devanagari has marks above and below the line; Latin display leading clips them. */
+:lang(hi) .heading-h1, :lang(hi) .heading-h2, :lang(hi) .heading-h3, :lang(hi) .font-display { line-height: 1.24; letter-spacing: 0; }
+@media (min-width: 1024px) {
+  .hero, .found { display: block; }
+  .hero-film, .found-film { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 34, 22, 0.9) 8%, rgba(4, 34, 22, 0.66) 34%, transparent 50%), linear-gradient(180deg, rgba(4, 34, 22, 0.92), rgba(4, 34, 22, 0.7) 8%, transparent 17%); }
+  .found::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 20, 7, 0.94) 12%, rgba(0, 20, 7, 0.72) 34%, transparent 56%); }
+  .hero-copy { display: flex; align-items: center; min-height: clamp(640px, 88vh, 920px); padding: 6rem 0 5rem; }
+  .found-copy { display: flex; align-items: flex-start; min-height: clamp(660px, 56.25vw, 960px); padding: 5.5rem 0; }
+}
+
+/* The two shop listings turn to face you when you point at them, and the one not chosen steps back. */
+.pick-card { transition: transform 0.45s var(--ease-enter), opacity 0.3s ease, border-color 0.2s ease, box-shadow 0.3s ease; }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .pick-card[data-side="a"] { transform: rotateY(9deg); }
+  .pick-card[data-side="b"] { transform: rotateY(-9deg); }
+  .pick-card:hover, .pick-card[aria-pressed="true"] { transform: translateZ(28px); box-shadow: var(--shadow-elevated); }
+  .pick-card.is-out { transform: translateZ(-60px); }
+}
+
+/* The pinned phone in the flow story leans a little to each side as the steps pass. */
+.phone-tilt { transition: transform 0.8s var(--ease-enter); transform: perspective(1600px) rotateY(-9deg) rotateX(3deg); }
+.phone-tilt[data-side="1"] { transform: perspective(1600px) rotateY(9deg) rotateX(3deg); }
+@media (prefers-reduced-motion: reduce) { .phone-tilt { transition: none; } }

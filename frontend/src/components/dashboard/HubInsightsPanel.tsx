@@ -20,8 +20,8 @@ function Bars({ data, labels, empty }: { data: Record<string, number>; labels: R
             <span className="text-ink">{labels[k] ?? k}</span>
             <span className="font-semibold text-ink">{v}</span>
           </div>
-          <div className="h-2 rounded-full bg-paper-subtle mt-1" aria-hidden="true">
-            <div className="h-2 rounded-full bg-accent" style={{ width: `${(v / max) * 100}%` }} />
+          <div className="h-4 rounded-r-[4px] bg-paper-subtle mt-1.5" aria-hidden="true">
+            <div className="h-4 rounded-r-[4px] bg-accent" style={{ width: `${(v / max) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -59,7 +59,7 @@ export function HubInsightsPanel({ outletId, days, allTime = false }: { outletId
           [t.rewardsViews, d.rewards_views],
         ].map(([l, v]) => (
           <div key={l} className="rounded-xl bg-paper-subtle/60 p-3">
-            <p className="text-xl font-bold text-ink">{v}</p>
+            <p className="font-display text-3xl leading-none text-ink">{v}</p>
             <p className="text-xs text-text-2">{l}</p>
           </div>
         ))}

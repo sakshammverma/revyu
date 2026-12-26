@@ -15,7 +15,7 @@ import { useStrings } from "@/lib/i18n/owner/core";
  * the phone tab bar, and inside a Card it reaches the card's edges.
  */
 export const STICKY_ACTIONS =
-  "sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-3 z-10 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 mt-4 px-4 sm:px-5 py-3 bg-sheet/95 backdrop-blur border-t border-line rounded-b-[var(--r-sheet)] flex flex-wrap gap-2";
+  "sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-3 z-10 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 mt-4 px-4 sm:px-6 py-3 bg-sheet/95 backdrop-blur border-t border-line rounded-b-[var(--r-sheet)] flex flex-wrap gap-2";
 
 export function Card({ title, hint, action, children, className = "" }: {
   title?: string;
@@ -25,11 +25,11 @@ export function Card({ title, hint, action, children, className = "" }: {
   className?: string;
 }) {
   return (
-    <section className={`v2-sheet border border-line p-4 sm:p-5 ${className}`}>
+    <section className={`v2-sheet p-4 sm:p-6 ${className}`}>
       {(title || action) && (
         <header className="flex items-start justify-between gap-3 mb-3">
           <div>
-            {title && <h2 className="font-semibold text-ink">{title}</h2>}
+            {title && <h2 className="font-display text-xl text-ink">{title}</h2>}
             {hint && <p className="text-sm text-text-2 mt-0.5">{hint}</p>}
           </div>
           {action}
@@ -99,7 +99,7 @@ export function Switch({ checked, onChange, label, disabled }: {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full shrink-0 transition-colors before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-40 ${
-        checked ? "bg-accent" : "bg-[#bfc8ca]"
+        checked ? "bg-accent" : "bg-line-strong"
       }`}
     >
       <span className={`absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${checked ? "translate-x-5" : ""}`} />
@@ -123,7 +123,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={`flex-1 sm:flex-none min-h-[44px] px-4 rounded-lg text-sm font-semibold transition-colors ${
-            value === o.value ? "bg-white text-ink shadow-sm" : "text-text-2"
+            value === o.value ? "bg-night text-white" : "text-text-2"
           }`}
         >
           {o.label}
@@ -143,7 +143,7 @@ export function Btn({ variant = "primary", busy, className = "", children, ...re
       ? "bg-accent hover:bg-accent-hover text-white"
       : variant === "danger"
         ? "bg-white border border-alert text-alert hover:bg-alert-50"
-        : "bg-white border border-[#bfc8ca] text-ink hover:border-ink";
+        : "bg-white border border-line-strong text-ink hover:border-ink";
   return (
     <button {...rest} disabled={rest.disabled || busy} aria-busy={busy || undefined} className={`${base} ${v} ${className}`}>
       {busy && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />}
@@ -234,7 +234,7 @@ export function Sheet({ open, title, onClose, children }: {
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#bfc8ca] p-6 text-center">
+    <div className="rounded-xl border border-dashed border-line-strong p-6 text-center">
       <p className="font-semibold text-ink">{title}</p>
       {body && <p className="text-sm text-text-2 mt-1">{body}</p>}
       {action && <div className="mt-3">{action}</div>}

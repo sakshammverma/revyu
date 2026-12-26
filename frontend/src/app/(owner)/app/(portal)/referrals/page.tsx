@@ -39,8 +39,7 @@ export default function ReferralsPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
-        <p className="text-sm text-text-2 mt-1">{t.intro(data?.discount_percent ?? 70)}</p>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
       </div>
 
       {error ? (
@@ -49,15 +48,19 @@ export default function ReferralsPage() {
         <Skeleton className="h-48" />
       ) : (
         <>
-          <Card>
-            <p className="text-sm font-semibold text-ink">{t.personalLink}</p>
+          <section className="mint-surface rounded-[var(--r-card)] p-5 sm:p-8">
+            <p aria-hidden className="font-display text-[6rem] font-extrabold! leading-[0.8] tracking-[-0.05em]! sm:text-[9rem]">
+              {data.discount_percent}%
+            </p>
+            <p className="mt-6 max-w-[32ch] text-lg font-medium leading-snug text-ink">{t.intro(data.discount_percent)}</p>
+            <p className="mt-6 text-sm font-semibold text-ink">{t.personalLink}</p>
             <div className="mt-2 flex flex-col sm:flex-row gap-2">
               <input
                 readOnly
                 value={data.link}
                 aria-label={t.linkLabel}
                 onFocus={(e) => e.currentTarget.select()}
-                className="flex-1 min-h-[44px] rounded-[var(--r-control)] border border-line-strong bg-paper-subtle/50 px-3.5 text-sm text-ink"
+                className="flex-1 min-h-[44px] rounded-[var(--r-control)] border-2 border-ink bg-sheet px-3.5 text-sm text-ink"
               />
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={copyLink} className="flex-1 sm:flex-none">
@@ -68,12 +71,12 @@ export default function ReferralsPage() {
                 </Button>
               </div>
             </div>
-            <p className="text-xs text-text-2 mt-3">
+            <p className="text-sm text-on-mint mt-3">
               {t.codeBefore}
               <strong className="text-ink tracking-wider">{data.code}</strong>
               {t.codeAfter}
             </p>
-          </Card>
+          </section>
 
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             <StatTile label={t.signedUp} value={data.pending} note={t.waitingToPay} />

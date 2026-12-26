@@ -61,14 +61,14 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => click("google_maps")}
-          className="v2-sheet border border-line p-4 flex items-center gap-4 min-h-[72px] active:scale-[0.99] transition-transform"
+          className="v2-sheet p-4 flex items-center gap-4 min-h-[72px] active:scale-[0.99] transition-transform"
         >
-          <span className="w-11 h-11 rounded-xl bg-accent-50 text-accent-hover flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
             <Icon name="pin" className="w-6 h-6" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink">{t.getDirections}</span>
-            <span className="block text-sm text-text-2 truncate">
+            <span className="block text-sm text-text-2 leading-snug">
               {[profile?.address_line, profile?.locality].filter(Boolean).join(", ") || t.openInMaps}
             </span>
           </span>
@@ -80,9 +80,11 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
         <a
           href={`tel:${phone}`}
           onClick={() => click("phone")}
-          className="v2-sheet border border-line p-4 flex items-center gap-4 min-h-[64px]"
+          className="v2-sheet p-4 flex items-center gap-4 min-h-[64px]"
         >
-          <Icon name="phone" className="w-5 h-5 text-accent" />
+          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
+            <Icon name="phone" />
+          </span>
           <span className="font-semibold text-ink flex-1">{t.callUs}</span>
           <span className="text-sm text-text-2">{phone}</span>
         </a>
@@ -95,9 +97,9 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
           target={l.url.startsWith("http") ? "_blank" : undefined}
           rel="noopener noreferrer"
           onClick={() => click(l.kind)}
-          className="v2-sheet border border-line p-4 flex items-center gap-4 min-h-[64px] active:scale-[0.99] transition-transform"
+          className="v2-sheet p-4 flex items-center gap-4 min-h-[64px] active:scale-[0.99] transition-transform"
         >
-          <span className="w-10 h-10 rounded-xl bg-bg text-ink flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
             <Icon name={ICONS[l.kind] ?? "link"} />
           </span>
           <span className="font-semibold text-ink flex-1 truncate">{l.label || t.linkKinds[l.kind] || t.linkKinds.custom}</span>

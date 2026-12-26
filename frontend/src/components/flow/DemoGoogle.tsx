@@ -32,13 +32,13 @@ export function DemoGoogle({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="px-3 py-2 rounded-lg bg-paper-subtle/60 border border-dashed border-line-strong text-xs text-text-2 text-center">
+      <p className="px-3 py-2 rounded-lg bg-white/60 text-xs text-ink text-center">
         Demo stand-in. With a real code, your Google review page opens here.
       </p>
 
-      <div className="v2-sheet border border-line p-5 sm:p-8 flex flex-col gap-4">
+      <div className="v2-sheet p-5 sm:p-8 flex flex-col gap-4">
         <div className="pb-4 border-b border-line">
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">Reviewing on Google</p>
+          <p className="text-sm font-semibold text-text-2">Reviewing on Google</p>
           <h1 className="font-display text-2xl leading-tight tracking-tight text-ink mt-1">{businessName}</h1>
           <p className="text-sm text-text-2 mt-1.5">Posted publicly, under the customer&rsquo;s own Google account.</p>
         </div>
@@ -67,12 +67,12 @@ export function DemoGoogle({
         <FlowButton variant="primary" onClick={goBack}>
           Post (demo) and go back
         </FlowButton>
-        <button type="button" onClick={goBack} className="min-h-[44px] text-sm font-semibold text-text-2 cursor-pointer self-center">
+        <button type="button" onClick={goBack} className="min-h-[44px] text-sm font-semibold text-ink cursor-pointer self-center">
           ← Back without posting
         </button>
       </div>
 
-      <p className="text-xs text-text-muted leading-relaxed text-center px-4">
+      <p className="text-xs text-ink leading-relaxed text-center px-4">
         Revyu never posts for anyone and can&rsquo;t pre-fill Google&rsquo;s box. Nothing typed here is saved or sent.
       </p>
     </div>

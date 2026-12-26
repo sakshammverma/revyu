@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 
+import { useCountUp } from "@/components/marketing/interact/useCountUp";
 import { TREND_SERIES, TrendChart } from "@/components/dashboard/TrendChart";
 import type { Overview, Trend } from "@/lib/dashboard/api";
-import { useStrings } from "@/lib/i18n/owner/core";
+import { dateLocale, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { performanceText } from "@/lib/i18n/owner/dashboard";
 
 type Change = { direction: "up" | "down" | "flat"; text: string; spoken: string } | null;
@@ -32,9 +33,9 @@ function rateChange(t: PerfText, now: number, before: number | undefined, compar
 }
 
 const TONE = {
-  up: "text-success-strong bg-success-50",
-  down: "text-alert bg-alert-50",
-  flat: "text-text-2 bg-paper-subtle",
+  up: "text-[#8fe08f] bg-white/10",
+  down: "text-[#ff9aa8] bg-white/10",
+  flat: "text-text-on-dark bg-white/10",
 };
 
 function ChangeChip({ change }: { change: Change }) {
@@ -52,18 +53,18 @@ function ChangeChip({ change }: { change: Change }) {
   );
 }
 
-function Kpi({ label, lineKey, value, change, note }: { label: string; lineKey?: string; value: ReactNode; change: Change; note: string }) {
+/** `lead`: on a phone the first number has a row to itself and the other two share the next one. */
+function Kpi({ label, lineKey, value, change, note, lead = false, className }: { label: string; lineKey?: string; value: ReactNode; change: Change; note: string; lead?: boolean; className: string }) {
   return (
-    <div className="min-w-0 px-3 sm:px-5 first:pl-0 last:pr-0">
-      {/* Two lines of room on a phone, where "Drafts copied" wraps, so the three numbers stay level. */}
-      <p className="flex items-start gap-1.5 text-xs sm:text-sm font-semibold text-text-2 leading-tight min-h-[2lh] sm:min-h-0">
-        {lineKey && <span aria-hidden className="w-3 h-0.5 rounded-full shrink-0 mt-[0.5lh] -translate-y-px" style={{ background: lineKey }} />}
+    <div className={`min-w-0 ${className}`}>
+      <p className="flex items-start gap-1.5 text-sm font-semibold text-text-on-dark leading-tight">
+        {lineKey && <span aria-hidden className="w-2.5 h-2.5 rounded-[2px] shrink-0 mt-[0.5lh] -translate-y-1/2" style={{ background: lineKey }} />}
         <span>{label}</span>
       </p>
-      <p className="font-display text-[1.75rem] sm:text-4xl leading-none text-ink mt-2">{value}</p>
+      <p className={`font-display sm:text-6xl leading-none text-white mt-2 ${lead ? "text-[4.5rem]" : "text-[2.75rem]"}`}>{value}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 min-h-[22px]">
         <ChangeChip change={change} />
-        <span className="hidden sm:inline text-xs text-text-2">{note}</span>
+        <span className="text-xs text-text-on-dark">{note}</span>
       </div>
     </div>
   );
@@ -72,30 +73,39 @@ function Kpi({ label, lineKey, value, change, note }: { label: string; lineKey?:
 /**
  * The top of the Overview: three numbers for the chosen period, each with its
  * change against the period before, and the daily chart they add up from. The
- * line keys beside the first two labels are the chart's legend.
+ * squares beside the first two labels are the chart's legend. `control` is the period
+ * switch, which belongs with the numbers it changes.
  */
-export function PerformanceCard({ trend, overview }: { trend: Trend; overview: Overview }) {
+export function PerformanceCard({ trend, overview, control }: { trend: Trend; overview: Overview; control?: ReactNode }) {
   const t = useStrings(performanceText);
   const days = trend.days.length;
   const { totals, previous } = trend;
+  const scans = useCountUp(totals.scans, 800, 0);
+  const completed = useCountUp(totals.completed, 800, 0);
+  const locale = dateLocale(useOwnerLang());
+  const busiest = trend.days.reduce<(typeof trend.days)[number] | null>((best, d) => (d.scans > (best?.scans ?? 0) ? d : best), null);
   return (
-    <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col">
-      <div className="grid grid-cols-3 divide-x divide-line">
+    <section className="night-surface rounded-[var(--r-card)] p-4 sm:p-6 flex flex-col">
+      <div className="grid grid-cols-2 sm:grid-cols-3">
         <Kpi
+          lead
+          className="col-span-2 pb-5 sm:col-span-1 sm:pb-0 sm:pr-5"
           label={t[TREND_SERIES[0].labelKey]}
           lineKey={TREND_SERIES[0].color}
-          value={totals.scans.toLocaleString("en-IN")}
+          value={scans.toLocaleString("en-IN")}
           change={countChange(t, totals.scans, previous?.scans)}
           note={t.openedYourPage}
         />
         <Kpi
+          className="border-t border-white/15 pr-3 pt-4 sm:border-l sm:border-t-0 sm:px-5 sm:pt-0"
           label={t[TREND_SERIES[1].labelKey]}
           lineKey={TREND_SERIES[1].color}
-          value={totals.completed.toLocaleString("en-IN")}
+          value={completed.toLocaleString("en-IN")}
           change={countChange(t, totals.completed, previous?.completed)}
           note={t.readyToPost}
         />
         <Kpi
+          className="border-l border-t border-white/15 pl-4 pt-4 sm:border-t-0 sm:pl-5 sm:pt-0"
           label={t.conversion}
           value={`${(totals.conversion_rate * 100).toFixed(totals.conversion_rate > 0 && totals.conversion_rate < 0.1 ? 1 : 0)}%`}
           change={rateChange(t, totals.conversion_rate, previous?.conversion_rate, (previous?.scans ?? 0) > 0)}
@@ -103,11 +113,26 @@ export function PerformanceCard({ trend, overview }: { trend: Trend; overview: O
         />
       </div>
 
-      <div className="mt-5 sm:mt-6">
+      <div className="mt-auto pt-5 sm:pt-7">
+        <div className="mb-2 flex items-center justify-between gap-4">
+        {busiest && (
+          <p className="text-sm text-text-on-dark">
+            {t.busiest}{" "}
+            <span className="font-semibold text-white">
+              {t.busiestDay(
+                new Date(`${busiest.date}T00:00:00Z`).toLocaleDateString(locale, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }),
+                busiest.scans,
+              )}
+            </span>
+          </p>
+        )}
+        {/* Beside the big number on a phone, beside the chart's caption on a wide screen. */}
+        {control && <div className="absolute right-3 top-3 sm:static sm:ml-auto sm:shrink-0">{control}</div>}
+        </div>
         <TrendChart days={trend.days} />
       </div>
 
-      <p className="mt-3 pt-3 border-t border-line text-xs text-text-2 flex flex-wrap gap-x-4 gap-y-1 justify-between">
+      <p className="mt-3 pt-3 border-t border-white/15 text-xs text-text-on-dark flex flex-wrap gap-x-4 gap-y-1 justify-between">
         <span>{previous ? t.compareWith(days) : t.comparisonsStart(days * 2)}</span>
         <span className="tabular-nums">
           {t.allTime(overview.scans.toLocaleString("en-IN"), overview.completed_flows.toLocaleString("en-IN"))}

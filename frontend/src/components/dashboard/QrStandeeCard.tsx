@@ -6,13 +6,10 @@ import { Icon } from "@/components/hub/Icons";
 import { Button, useToast } from "@/components/ui";
 import { useStrings } from "@/lib/i18n/owner/core";
 import { firstRunText, qrCardText } from "@/lib/i18n/owner/dashboard";
+import { QrSign } from "./QrSign";
 import { shareFile, useCanShareFiles } from "@/lib/shareFile";
 
-/**
- * The owner's real QR code on a counter standee, drawn in CSS 3D (no WebGL, so
- * it costs nothing on a budget phone). It turns to face you on hover. Beside
- * it: the three things owners come back to this code for.
- */
+/** The owner's real QR code on its sign, and the three things owners come back to it for. */
 export function QrStandeeCard({ outletId, slug, businessName }: { outletId: string; slug: string; businessName: string }) {
   const qrUrl = `/api/app/outlets/${outletId}/qr?format=png`;
   const canShare = useCanShareFiles();
@@ -29,20 +26,12 @@ export function QrStandeeCard({ outletId, slug, businessName }: { outletId: stri
   }
 
   return (
-    <section className="v2-sheet border border-line overflow-hidden flex flex-col">
-      <div className="group relative flex-1 flex items-center justify-center px-6 pt-6 pb-4 bg-gradient-to-b from-accent-50 to-sheet [perspective:900px]">
-        <div className="relative [transform:rotateX(10deg)_rotateY(-24deg)] group-hover:[transform:rotateX(3deg)_rotateY(-6deg)] transition-transform duration-500 ease-out motion-reduce:transition-none">
-          <div className="relative w-32 rounded-2xl bg-sheet border border-line p-2.5 flex flex-col items-center gap-2 shadow-[10px_14px_28px_-12px_rgba(22,26,30,0.35),5px_0_0_-1px_var(--color-line-strong)]">
-            <p className="max-w-full truncate text-[10px] font-bold uppercase tracking-wider text-text-2">{businessName}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qrUrl} alt={shared.qrAlt(businessName)} width={104} height={104} className="w-[104px] h-[104px]" />
-            <span aria-hidden className="h-1.5 w-10 rounded-full bg-accent" />
-          </div>
-        </div>
-        <div aria-hidden className="absolute bottom-3 left-1/2 -translate-x-1/2 h-3 w-32 rounded-[50%] bg-ink/20 blur-md" />
+    <section className="v2-sheet overflow-hidden flex flex-col">
+      <div className="flex flex-1 items-center justify-center bg-mint-50 px-6 py-7">
+        <QrSign outletId={outletId} businessName={businessName} />
       </div>
 
-      <div className="p-4 sm:p-5 border-t border-line flex flex-col gap-2">
+      <div className="p-4 sm:p-6 flex flex-col gap-2">
         <h2 className="font-display text-xl text-ink">{t.title}</h2>
         <p className="text-sm text-text-2 -mt-1">{t.sub}</p>
         <div className={`mt-1 grid gap-2 ${canShare ? "grid-cols-3" : "grid-cols-2"}`}>

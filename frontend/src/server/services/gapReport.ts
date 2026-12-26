@@ -23,6 +23,18 @@ export interface Business {
   review_count: number | null;
 }
 
+/** One thing a customer looks for on a Google listing, read from the public listing itself. */
+export interface ProfileCheck {
+  key: "category" | "phone" | "hours" | "website" | "photos" | "reviews";
+  ok: boolean;
+  /** How many there are, for photos (Google returns at most 10) and reviews. */
+  count?: number;
+}
+
+/** Below this many photos or reviews a listing looks unattended. Our guidance, not a Google rule. */
+const ENOUGH_PHOTOS = 5;
+const ENOUGH_REVIEWS = 20;
+
 export interface GapReport {
   business: Business;
   competitors: Business[];
@@ -30,6 +42,8 @@ export interface GapReport {
   rank_by_reviews: number; // 1 = most reviews among the group
   group_size: number;
   headline: string;
+  /** What is filled in on the listing and what is missing. */
+  checks: ProfileCheck[];
 }
 
 function headline(me: Business, top: Business | null, gap: number, rank: number, n: number): string {
@@ -62,11 +76,11 @@ export async function buildReport(placeId: string): Promise<GapReport> {
 
 /** The report plus the listing's own details (the sales demo's header and category). */
 export async function buildReportDetailed(placeId: string): Promise<{ report: GapReport; shop: ShopDetails }> {
-  const [me, competitors, shop] = await fetchBusinesses(placeId);
-  return { report: gapReportFrom(me, competitors), shop };
+  const [me, competitors, shop, checks] = await fetchBusinesses(placeId);
+  return { report: { ...gapReportFrom(me, competitors), checks }, shop };
 }
 
-function gapReportFrom(me: Business, competitors: Business[]): GapReport {
+function gapReportFrom(me: Business, competitors: Business[]): Omit<GapReport, "checks"> {
   // Stable sort by count, descending (ties keep Places' order, like Python's sort).
   const withCounts = competitors
     .filter((c) => c.review_count !== null)
@@ -99,6 +113,23 @@ interface PlaceJson {
   primaryTypeDisplayName?: { text?: string };
   shortFormattedAddress?: string;
   addressComponents?: { shortText?: string; types?: string[] }[];
+  nationalPhoneNumber?: string;
+  websiteUri?: string;
+  regularOpeningHours?: { periods?: unknown[] };
+  photos?: { name?: string }[];
+}
+
+export function profileChecks(p: PlaceJson): ProfileCheck[] {
+  const photos = p.photos?.length ?? 0;
+  const reviews = p.userRatingCount ?? 0;
+  return [
+    { key: "category", ok: Boolean(p.primaryType) },
+    { key: "phone", ok: Boolean(p.nationalPhoneNumber) },
+    { key: "hours", ok: Boolean(p.regularOpeningHours?.periods?.length) },
+    { key: "photos", ok: photos >= ENOUGH_PHOTOS, count: photos },
+    { key: "website", ok: Boolean(p.websiteUri) },
+    { key: "reviews", ok: reviews >= ENOUGH_REVIEWS, count: reviews },
+  ];
 }
 
 function toShop(p: PlaceJson): ShopDetails {
@@ -119,7 +150,7 @@ const toBusiness = (p: PlaceJson, fallbackId: string): Business => ({
   review_count: p.userRatingCount ?? null,
 });
 
-async function fetchBusinesses(placeId: string): Promise<[Business, Business[], ShopDetails]> {
+async function fetchBusinesses(placeId: string): Promise<[Business, Business[], ShopDetails, ProfileCheck[]]> {
   const env = getEnv();
   if (!env.googlePlacesApiKey) {
     if (env.isLocal) return fake(placeId);
@@ -130,10 +161,10 @@ async function fetchBusinesses(placeId: string): Promise<[Business, Business[], 
     const det = await fetch(DETAILS_URL + encodeURIComponent(placeId), {
       headers: {
         "X-Goog-Api-Key": key,
-        // types..addressComponents are Essentials/Pro fields; rating already makes this an
-        // Enterprise call, so they add no cost.
+        // rating already makes this an Enterprise call; every other field here is Enterprise
+        // or below, so the profile check adds no cost.
         "X-Goog-FieldMask":
-          "id,displayName,rating,userRatingCount,location,primaryType,types,primaryTypeDisplayName,shortFormattedAddress,addressComponents",
+          "id,displayName,rating,userRatingCount,location,primaryType,types,primaryTypeDisplayName,shortFormattedAddress,addressComponents,nationalPhoneNumber,websiteUri,regularOpeningHours.periods,photos.name",
       },
       signal: AbortSignal.timeout(10_000),
     });
@@ -141,7 +172,8 @@ async function fetchBusinesses(placeId: string): Promise<[Business, Business[], 
     const d = (await det.json()) as PlaceJson;
     const me = toBusiness(d, placeId);
     const shop = toShop(d);
-    if (!d.location) return [me, [], shop];
+    const checks = profileChecks(d);
+    if (!d.location) return [me, [], shop, checks];
 
     const body: Record<string, unknown> = {
       maxResultCount: 20,
@@ -162,14 +194,14 @@ async function fetchBusinesses(placeId: string): Promise<[Business, Business[], 
     });
     if (!near.ok) throw new Error(`HTTP ${near.status}`);
     const places = ((await near.json()) as { places?: PlaceJson[] }).places ?? [];
-    return [me, places.filter((p) => p.id !== me.place_id).map((p) => toBusiness(p, "")), shop];
+    return [me, places.filter((p) => p.id !== me.place_id).map((p) => toBusiness(p, "")), shop, checks];
   } catch (err) {
     throw new PlacesUnavailableError(`Places lookup failed: ${err instanceof Error ? err.message : err}`);
   }
 }
 
 /** Deterministic local/dev data so the UI is buildable without a key. */
-function fake(placeId: string): [Business, Business[], ShopDetails] {
+function fake(placeId: string): [Business, Business[], ShopDetails, ProfileCheck[]] {
   return [
     { place_id: placeId, name: "Your Business", rating: 4.3, review_count: 47 },
     [
@@ -184,7 +216,8 @@ function fake(placeId: string): [Business, Business[], ShopDetails] {
       address: "Indiranagar, Bengaluru",
       country_code: "IN",
     },
-  ] as [Business, Business[], ShopDetails];
+    profileChecks({ primaryType: "store", nationalPhoneNumber: "080 4000 0000", photos: [{}, {}], userRatingCount: 47 }),
+  ];
 }
 
 /**

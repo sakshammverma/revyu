@@ -9,8 +9,8 @@ export default async function FlowNotFound() {
   const { lang } = await requestFlowLanguage();
   const t = hubStrings(lang);
   return (
-    <div lang={lang} className="min-h-screen bg-bg flex items-start sm:items-center justify-center px-3 pt-8">
-      <div className="v2-sheet border border-line w-full max-w-md p-8 text-center">
+    <div lang={lang} className="min-h-screen bg-mint flex items-start sm:items-center justify-center px-3 pt-8">
+      <div className="v2-sheet w-full max-w-md p-8 text-center">
         <Logo className="text-lg text-ink" markClassName="w-6 h-6" />
         <h1 className="font-display text-2xl text-ink mt-4">{t.notFoundTitle}</h1>
         <p className="text-sm text-text-2 mt-2">

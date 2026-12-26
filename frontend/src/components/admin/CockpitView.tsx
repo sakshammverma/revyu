@@ -28,7 +28,7 @@ export function CockpitView() {
       {/* The one number the product is a bet on. */}
       <section className={`rounded-2xl border p-5 sm:p-7 ${band.cls}`} aria-labelledby="kill-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="kill-heading" className="text-xs font-semibold uppercase tracking-wider text-text-2">
+          <h2 id="kill-heading" className="text-xs font-semibold text-text-2">
             Kill metric · scan to completed review · last {data.window_days} days
           </h2>
           <StatusPill tone={band.tone}>{data.band === "unknown" ? "Collecting data" : data.band}</StatusPill>
@@ -64,7 +64,7 @@ export function CockpitView() {
           <div className="overflow-x-auto -mx-2">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wider text-text-2">
+                <tr className="text-left text-xs text-text-2">
                   <th scope="col" className="px-2 py-2 font-semibold">Outlet</th>
                   <th scope="col" className="px-2 py-2 font-semibold">State</th>
                   <th scope="col" className="px-2 py-2 font-semibold text-right">Scans</th>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Standee3D } from "@/components/marketing/Standee3D";
+import { PrintedSign } from "@/components/marketing/PrintedSign";
 import { VIA_DECK, type SalesKit } from "@/lib/marketing/salesTypes";
 
 const CHIPS = ["Customers tap, they don't type", "The draft comes only from their taps", "Google button at every star rating"];
@@ -47,14 +47,11 @@ export function TrySlide({ kit, name }: { kit: SalesKit; name: string }) {
 
       {/* Full size and face-on at every width: the owner scans this code off the screen. */}
       <div className="shrink-0 sm:order-1">
-        <Standee3D
-          flat
+        <PrintedSign
           qrPath={kit.try.qr.d}
           qrSize={kit.try.qr.size}
           label={`QR code: open ${name}'s customer page`}
           name={name}
-          headline="Scan to share your experience"
-          cta="Scan with your phone camera"
         />
       </div>
 

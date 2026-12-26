@@ -82,14 +82,14 @@ export default function BillingPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
         <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
       </div>
 
       {paid ? <PaidCard billing={billing} plan={paid.plan} confirmed={paid.confirmed} onRefresh={refresh} /> : <StatusCard billing={billing} isPaid={isPaid} />}
 
       {billing.referral_discounts_earned > 0 && (
-        <div className="rounded-xl border border-success/25 bg-success-50 p-4 text-sm">
+        <div className="rounded-[var(--r-card)] bg-success-50 p-4 sm:px-6 text-sm">
           <p className="font-semibold text-success-strong">{t.referralEarned(billing.referral_discounts_earned)}</p>
           <p className="text-text-2 mt-0.5">{t.referralApplied}</p>
         </div>
@@ -99,7 +99,7 @@ export default function BillingPage() {
         <Card title={isPaid ? t.switchOrRenew : t.choosePlan}>
           {/* Trial with the payment set up at signup: paying now replaces it (server-side). */}
           {billing.state === "trial" && billing.subscription_status !== null && (
-            <p className="text-sm text-text-2 mb-4 rounded-xl border border-line bg-paper-subtle p-3">{t.trialMandateNote}</p>
+            <p className="text-sm text-text-2 mb-4 rounded-[var(--r-control)] bg-bg p-3.5">{t.trialMandateNote}</p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             {monthly && (
@@ -186,18 +186,18 @@ function PaidCard({
   }, [settled, onRefresh]);
 
   return (
-    <section className="rounded-2xl border border-success/25 bg-success-50 p-5 sm:p-7" aria-live="polite">
+    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-9" aria-live="polite">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="w-10 h-10 shrink-0 rounded-full bg-success text-white flex items-center justify-center">
+        <span aria-hidden className="w-10 h-10 shrink-0 rounded-[8px] bg-night text-mint flex items-center justify-center">
           <svg viewBox="0 0 20 20" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
         <div className="min-w-0">
-          <h2 ref={heading} tabIndex={-1} className="font-display text-2xl text-ink outline-none">
+          <h2 ref={heading} tabIndex={-1} className="font-display text-3xl sm:text-4xl leading-tight text-ink outline-none">
             {t.paidHeading}
           </h2>
-          <p className="text-sm text-text-2 mt-1">
+          <p className="text-base text-ink mt-2">
             {option ? t.paidPlan(plan === "annual", formatMoney(option.amount_minor, option.currency_code)) : ""}
             {settled
               ? billing.current_period_end
@@ -207,7 +207,7 @@ function PaidCard({
                 ? t.unlocking
                 : t.confirming}
           </p>
-          <p className="text-xs text-text-2 mt-2">{t.receiptNote}</p>
+          <p className="text-sm text-on-mint mt-2">{t.receiptNote}</p>
         </div>
       </div>
       <div className="mt-5 flex flex-col sm:flex-row gap-2">
@@ -255,10 +255,10 @@ function StatusCard({ billing, isPaid }: { billing: BillingStatus; isPaid: boole
     body = t.notSubscribedBody;
   }
   return (
-    <Card>
-      <p className="font-semibold text-ink">{title}</p>
-      <p className="text-sm text-text-2 mt-0.5">{body}</p>
-    </Card>
+    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-9">
+      <p className="font-display text-4xl leading-none text-ink sm:text-6xl">{title}</p>
+      <p className="mt-4 max-w-[52ch] text-base text-ink">{body}</p>
+    </section>
   );
 }
 
@@ -285,17 +285,17 @@ function PlanCard({
 }) {
   const t = useStrings(billingText);
   return (
-    <div className={`rounded-xl border p-5 flex flex-col ${highlight ? "border-accent bg-accent-50/40" : "border-line bg-sheet"}`}>
+    <div className={`rounded-[var(--r-card)] p-5 sm:p-6 flex flex-col ${highlight ? "mint-surface" : "bg-bg"}`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold text-ink">{name}</p>
-        {badge && <span className="text-xs font-bold text-success-strong bg-success-50 border border-success/25 px-2 py-0.5 rounded-full">{badge}</span>}
+        <p className="font-display text-xl text-ink">{name}</p>
+        {badge && <span className="text-xs font-bold text-white bg-night px-2.5 py-1 rounded-[6px]">{badge}</span>}
       </div>
-      <p className="mt-2 font-display text-4xl text-ink tabular-nums">
+      <p className="mt-4 font-display text-5xl sm:text-6xl leading-none text-ink tabular-nums">
         {price}
-        <span className="text-base text-text-2 font-sans">{unit}</span>
+        <span className={`text-base font-sans font-medium tracking-normal ${highlight ? "text-on-mint" : "text-text-2"}`}>{unit}</span>
       </p>
-      <p className="text-sm text-text-2 mt-1 flex-1">{note}</p>
-      <Button onClick={onPick} loading={loading} disabled={disabled} full className="mt-4" variant={highlight ? "primary" : "secondary"}>
+      <p className={`text-sm mt-3 flex-1 ${highlight ? "text-ink" : "text-text-2"}`}>{note}</p>
+      <Button onClick={onPick} loading={loading} disabled={disabled} full className="mt-5" variant={highlight ? "primary" : "secondary"}>
         {t.pay(price)}
       </Button>
     </div>

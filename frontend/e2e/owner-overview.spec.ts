@@ -128,7 +128,7 @@ async function shot(page: Page, name: string) {
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
-  test("active: numbers, change against the period before, rating, journey and QR", async ({ page }) => {
+  test("active: numbers, change against the period before, rating, today's jobs and QR", async ({ page }) => {
     await open(page, "active");
     const days = trendDays(30);
     const scans = days.reduce((t, d) => t + d.scans, 0);
@@ -137,7 +137,7 @@ test.describe("desktop", () => {
     await expect(page.getByText("up 22 percent")).toBeAttached();
     await expect(page.getByRole("img", { name: "4.5 out of 5 stars" })).toBeVisible();
     await expect(page.getByText("new Google reviews since you joined")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "From scan to Google" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today, in five minutes" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download" })).toHaveAttribute("href", /\/qr\?format=png$/);
     // No private feedback waiting: the reply card is not there at all.
     await expect(page.getByText(/need(s)? a reply/)).toHaveCount(0);
@@ -152,7 +152,6 @@ test.describe("desktop", () => {
 
     await page.getByRole("button", { name: "7 days" }).click();
     await expect(page.getByText("Changes compare with the 7 days before.")).toBeVisible();
-    await expect(page.getByText("How far customers got, last 7 days")).toBeVisible();
     await shot(page, "desktop-active-7d");
   });
 
@@ -174,7 +173,7 @@ test.describe("desktop", () => {
     await open(page, "locked");
     await expect(page.getByRole("heading", { name: "612 scans and 188 completed reviews are waiting for you" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Unlock for ₹499\/month/ })).toHaveAttribute("href", "/app/billing");
-    await expect(page.getByRole("heading", { name: "From scan to Google" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Today, in five minutes" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "7 days" })).toHaveCount(0);
     await shot(page, "desktop-locked");
   });

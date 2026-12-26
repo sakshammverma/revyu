@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -129,11 +130,21 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-bg">
-      <div className="v2-sheet border border-line max-w-sm w-full p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-3 mb-6 pb-5 border-b border-line">
-          <Link href="/" className="text-ink flex">
-            <Logo className="text-xl" markClassName="w-6 h-6" />
+    <main className="min-h-screen bg-sheet lg:grid lg:grid-cols-[1.1fr_1fr]">
+      {/* Someone like them at their own counter: the whole left half on a computer, a strip on a phone. */}
+      <div className="night-surface overflow-hidden px-5 pb-9 pt-24 sm:px-10 lg:flex lg:flex-col lg:justify-end lg:pb-16">
+        <div className="absolute inset-y-0 right-0 -z-10 w-[66%] translate-x-[14%] lg:w-full lg:translate-x-0">
+          <Image src="/images/owner-kirana.webp" alt="" fill priority sizes="(min-width: 1024px) 55vw, 70vw" className="object-cover object-[50%_18%] lg:object-[50%_10%]" />
+        </div>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f3d2c_46%,rgba(15,61,44,0.6)_64%,rgba(15,61,44,0.08)_88%)] lg:bg-[linear-gradient(180deg,rgba(7,48,31,0.75),transparent_24%,transparent_42%,rgba(7,48,31,0.94)_82%)]" />
+        <p className="font-display text-[2.5rem] max-w-[8ch] leading-none text-white sm:max-w-none sm:text-6xl lg:text-7xl">{t.panelTitle}</p>
+        <p className="mt-4 max-w-[24ch] sm:max-w-[34ch] text-base leading-relaxed text-white/90 sm:text-xl">{t.panelBody}</p>
+      </div>
+      <div className="flex flex-col justify-center px-5 py-9 sm:px-10">
+       <div className="mx-auto w-full max-w-sm">
+        <div className="absolute inset-x-0 top-0 z-10 flex h-[72px] items-center justify-between gap-3 px-5 sm:px-10">
+          <Link href="/" aria-label="Revyu" className="flex min-h-11 items-center text-white">
+            <Logo className="font-display text-2xl" markClassName="w-7 h-7" />
           </Link>
           <LanguageToggle />
         </div>
@@ -148,7 +159,7 @@ function LoginForm() {
             noValidate
           >
             <div>
-              <h1 className="font-display text-2xl text-ink">{t.title}</h1>
+              <h1 className="font-display text-3xl leading-tight text-ink">{t.title}</h1>
               <p className="text-sm text-text-2 mt-1">{t.intro}</p>
             </div>
             <Field
@@ -188,7 +199,7 @@ function LoginForm() {
             }}
           >
             <div>
-              <h1 className="font-display text-2xl text-ink">{isDemo ? t.demoTitle : t.checkEmail}</h1>
+              <h1 className="font-display text-3xl leading-tight text-ink">{isDemo ? t.demoTitle : t.checkEmail}</h1>
               {isDemo ? (
                 <p className="text-sm text-text-2 mt-1 leading-relaxed">
                   {t.demoUseBefore} <strong className="text-ink font-mono tracking-widest">{DEMO_OTP}</strong> {t.demoUseAfter}
@@ -258,6 +269,7 @@ function LoginForm() {
             </div>
           </form>
         )}
+       </div>
       </div>
     </main>
   );

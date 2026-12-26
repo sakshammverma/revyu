@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 // Glides a number toward its target (~250ms) so changes read as cause and effect.
-export function useCountUp(target: number, ms = 250): number {
+// `start` makes the first render count up from there (a dashboard opening); without it the number just appears.
+export function useCountUp(target: number, ms = 250, start?: number): number {
   const reduced = usePrefersReducedMotion();
-  const [value, setValue] = useState(target);
-  const from = useRef(target);
+  const [value, setValue] = useState(start ?? target);
+  const from = useRef(start ?? target);
   useEffect(() => {
     if (reduced) {
       from.current = target;

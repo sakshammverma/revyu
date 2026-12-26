@@ -7,6 +7,8 @@ import { useStrings } from "@/lib/i18n/owner/core";
 import { firstRunText } from "@/lib/i18n/owner/dashboard";
 import { shareFile } from "@/lib/shareFile";
 
+import { QrSign } from "./QrSign";
+
 type StepId = "print" | "test" | "place" | "hub";
 const STEPS: StepId[] = ["print", "test", "place", "hub"];
 
@@ -76,7 +78,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
   return (
     <Card>
       {welcome && (
-        <div role="status" className="-mx-1 mb-5 rounded-xl bg-success-50 border border-success/25 px-4 py-3">
+        <div role="status" className="-mx-1 mb-5 rounded-[var(--r-control)] bg-mint-50 px-4 py-3">
           <p className="font-semibold text-success-strong">{t.welcome(businessName)}</p>
           <p className="text-sm text-text-2 mt-0.5">{t.welcomeBody}</p>
         </div>
@@ -84,14 +86,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
 
       <div className="flex flex-col md:flex-row gap-6">
         <div className="flex flex-col items-center gap-3 md:w-48 shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={qrUrl}
-            alt={t.qrAlt(businessName)}
-            width={176}
-            height={176}
-            className="w-44 h-44 rounded-xl border border-line bg-white p-2"
-          />
+          <QrSign outletId={outletId} businessName={businessName} />
           <a
             href={qrUrl}
             download="revyu-qr.png"
@@ -104,18 +99,18 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
 
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-xl text-ink">{t.title}</h2>
+            <h2 className="font-display text-2xl text-ink">{t.title}</h2>
             <span className="text-sm text-text-2 tabular-nums">{t.progress(count, STEPS.length)}</span>
           </div>
           <div
-            className="mt-2 h-2 rounded-full bg-paper-subtle overflow-hidden"
+            className="mt-2 h-3 rounded-[4px] bg-paper-subtle overflow-hidden"
             role="progressbar"
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={t.progressAria}
           >
-            <div className="h-full bg-accent rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-mint rounded-[4px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
 
           <ol className="mt-4 flex flex-col divide-y divide-line">
@@ -185,8 +180,8 @@ function SetupStep({
   return (
     <li className="py-4 first:pt-0 last:pb-0 flex gap-3">
       <span
-        className={`mt-0.5 w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
-          done ? "bg-accent border-accent text-white" : "border-line-strong text-text-2"
+        className={`mt-0.5 w-7 h-7 shrink-0 rounded-[6px] flex items-center justify-center text-xs font-bold border-2 ${
+          done ? "bg-night border-ink text-mint" : "border-line-strong text-text-2"
         }`}
       >
         {done ? (

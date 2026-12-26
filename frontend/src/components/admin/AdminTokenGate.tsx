@@ -17,7 +17,7 @@ export function AdminTokenGate({ children }: { children: React.ReactNode }) {
   if (!token) {
     return (
       <form
-        className="v2-sheet border border-line p-6 sm:p-8 max-w-md mx-auto"
+        className="v2-sheet p-6 sm:p-8 max-w-md mx-auto"
         onSubmit={(e) => {
           e.preventDefault();
           if (tokenInput.trim()) setAdminToken(tokenInput.trim());

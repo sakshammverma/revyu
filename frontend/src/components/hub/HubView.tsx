@@ -39,8 +39,6 @@ export function HubView({
     if (!quiet) beacon(outlet.id, "hub_viewed", { modules: modules.map((m) => m.key) });
   }, [outlet.id, modules, quiet]);
 
-  const odd = modules.length % 2 === 1;
-
   return (
     <main lang={lang} className="flex flex-col gap-4">
       {otherLangs.length > 0 && (
@@ -61,23 +59,27 @@ export function HubView({
           ))}
         </div>
       )}
-      <header className="v2-sheet border border-line overflow-hidden">
+      <header className="night-surface overflow-hidden rounded-[var(--r-sheet)]">
         {profile?.cover_image_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.cover_image_url} alt="" className="w-full h-28 object-cover" loading="eager" />
+          <img src={profile.cover_image_url} alt="" className="h-32 w-full object-cover" loading="eager" />
         )}
-        <div className="p-5 flex items-center gap-4">
-          {outlet.logo_url && (
+        <div className="flex items-center gap-4 px-5 py-5">
+          {outlet.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={outlet.logo_url} alt="" className="w-14 h-14 rounded-xl object-contain bg-bg border border-line" />
+            <img src={outlet.logo_url} alt="" className="h-14 w-14 rounded-xl border border-line bg-bg object-contain" />
+          ) : (
+            <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-mint font-display text-2xl text-accent">
+              {outlet.name.trim().charAt(0).toUpperCase()}
+            </span>
           )}
           <div className="min-w-0">
-            <h1 className="font-display text-xl leading-tight text-ink truncate">{outlet.name}</h1>
+            <h1 className="font-display text-[1.75rem] leading-tight text-white line-clamp-2">{outlet.name}</h1>
             {(profile?.tagline || profile?.locality) && (
-              <p className="text-sm text-text-2 mt-0.5 line-clamp-2">{profile?.tagline || profile?.locality}</p>
+              <p className="mt-0.5 text-[15px] text-white/85 line-clamp-2">{profile?.tagline || profile?.locality}</p>
             )}
             {open_now && (
-              <p className={`text-xs font-semibold mt-1.5 ${open_now.open ? "text-[#2f7a16]" : "text-text-2"}`}>
+              <p className={`mt-1 text-sm font-semibold ${open_now.open ? "text-gold" : "text-white/85"}`}>
                 {open_now.open ? (open_now.until ? t.openUntil(open_now.until) : t.openNow) : t.closedNow}
               </p>
             )}
@@ -85,30 +87,32 @@ export function HubView({
         </div>
       </header>
 
-      <ul className="grid grid-cols-2 gap-3">
-        {modules.map((m, i) => (
-          <li key={m.key} className={odd && i === modules.length - 1 ? "col-span-2" : ""}>
+      {/* Equal rows, equal weight: no module is pushed over another (FR-80). */}
+      <ul className="flex flex-col gap-3">
+        {modules.map((m) => (
+          <li key={m.key}>
             <Link
               href={m.key === "review" ? `/r/${slug}/review?from=hub` : `/r/${slug}/${m.route}`}
               onClick={(e) => {
                 if (quiet) e.preventDefault();
                 else beacon(outlet.id, "module_selected", { module: m.key });
               }}
-              className="v2-sheet border border-line min-h-[132px] h-full p-4 flex flex-col justify-between gap-4 transition-transform duration-150 active:scale-[0.98] hover:border-[#bfc8ca] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+              className="v2-sheet flex min-h-[84px] items-center gap-4 p-4 transition-colors hover:bg-mint-50 active:bg-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="w-10 h-10 rounded-xl bg-accent-50 text-accent-hover flex items-center justify-center">
-                <Icon name={m.icon} />
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mint text-accent">
+                <Icon name={m.icon} className="h-6 w-6" />
               </span>
-              <span>
-                <span className="block font-semibold text-ink leading-snug">{moduleLabel(t, m.key, m.label)}</span>
-                <span className="block text-xs text-text-2 mt-0.5 leading-snug">{moduleBlurb(t, m.key, m.blurb)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-lg leading-tight text-ink">{moduleLabel(t, m.key, m.label)}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-text-2">{moduleBlurb(t, m.key, m.blurb)}</span>
               </span>
+              <span aria-hidden className="text-xl text-text-muted">›</span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <p className="text-center text-xs text-text-2 pt-2">{t.poweredBy}</p>
+      <p className="mt-2 text-center text-xs text-text-muted">{t.poweredBy}</p>
     </main>
   );
 }

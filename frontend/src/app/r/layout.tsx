@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover" };
 
 // Customer flow layout (/r/{slug}). Deliberately adds nothing: the flow uses
-// the root layout's design-system faces (Plus Jakarta Sans for text, Lora for
+// the root layout's design-system faces (Plus Jakarta Sans for text, Anek Latin for
 // the display headings), which are already loaded. The previous Archivo and
 // Geist Mono faces were declared here but referenced by no class, so they only
 // cost preload bytes on the surface with the tightest budget (< 150KB, NFR-2).

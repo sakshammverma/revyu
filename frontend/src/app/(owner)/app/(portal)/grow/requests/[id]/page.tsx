@@ -94,9 +94,9 @@ export default function RequestPage() {
 
   return (
     <>
-      <Link href="/app/grow" className="text-sm font-semibold text-text-2 min-h-[44px] inline-flex items-center">{t.allServices}</Link>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{req.service_name}</h1>
+        <Link href="/app/grow" className="mb-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-ink">{t.allServices}</Link>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{req.service_name}</h1>
         <p className="text-sm text-text-2 mt-1">{t.requestedOn(formatDay(req.created_at, lang))}</p>
       </div>
 
@@ -108,7 +108,7 @@ export default function RequestPage() {
             {STEPS.map((s, i) => (
               <li key={s} aria-current={i === step ? "step" : undefined} className="text-center">
                 <span className={`block h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-line"}`} />
-                <span className={`block mt-1.5 text-[11px] leading-tight ${i === step ? "font-bold text-ink" : "text-text-2"}`}>{t.status[s]}</span>
+                <span className={`block mt-1.5 text-[12px] leading-tight ${i === step ? "font-bold text-ink" : "text-text-2"}`}>{t.status[s]}</span>
               </li>
             ))}
           </ol>

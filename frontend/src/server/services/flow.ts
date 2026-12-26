@@ -10,7 +10,7 @@ import { HttpError } from "@/server/http";
 import { notify } from "@/server/notifications";
 import { isCollecting } from "./outletState";
 
-const { accounts, outlets, privateFeedback, tags } = schema;
+const { accounts, outlets, outletProfiles, privateFeedback, tags } = schema;
 // `sessions` in the DB; named to avoid confusion with HTTP/auth sessions.
 const customerSessions = schema.sessions;
 
@@ -45,6 +45,8 @@ export interface FlowConfig {
     business_name: string;
     logo_url: string | null;
     vertical: string;
+    /** The shop's area, from the owner's profile. Used only as a fact in the draft's opener. */
+    locality: string | null;
     google_review_url: string | null;
   };
   tags: { id: string; label: string; phrases: string[]; sort_order: number }[];
@@ -73,14 +75,19 @@ export async function buildFlowConfig(
   const showFullFlow = collecting || preview;
 
   let tagConfigs: FlowConfig["tags"] = [];
+  let locality: string | null = null;
   if (showFullFlow) {
     // Client-side draft assembly (OD-8): phrases ship with config so the draft
     // screen needs no round trip, the worst drop-off point.
-    const rows = await db
-      .select()
-      .from(tags)
-      .where(and(eq(tags.outletId, outlet.id), eq(tags.active, true)))
-      .orderBy(asc(tags.sortOrder));
+    const [rows, [profile]] = await Promise.all([
+      db
+        .select()
+        .from(tags)
+        .where(and(eq(tags.outletId, outlet.id), eq(tags.active, true)))
+        .orderBy(asc(tags.sortOrder)),
+      db.select({ locality: outletProfiles.locality }).from(outletProfiles).where(eq(outletProfiles.outletId, outlet.id)).limit(1),
+    ]);
+    locality = profile?.locality ?? null;
     tagConfigs = rows.map((tag) => ({
       id: tag.id,
       label: pickLocale(tag.label as Record<string, string>, "", outlet.locale.split("-")[0]),
@@ -98,6 +105,7 @@ export async function buildFlowConfig(
       business_name: outlet.businessName,
       logo_url: outlet.logoUrl,
       vertical: outlet.vertical,
+      locality,
       google_review_url: showFullFlow ? outlet.googleReviewUrl : null,
     },
     tags: tagConfigs,

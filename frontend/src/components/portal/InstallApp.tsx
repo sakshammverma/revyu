@@ -89,7 +89,7 @@ export function InstallAppCard() {
   }
 
   return (
-    <section className="lg:hidden v2-sheet border border-line p-4 flex items-start gap-3.5">
+    <section className="lg:hidden v2-sheet p-4 flex items-start gap-3.5">
       <span aria-hidden className="w-12 h-12 shrink-0 rounded-2xl bg-accent text-white flex items-center justify-center shadow-v2-btn">
         <LogoMark className="w-6 h-6" />
       </span>

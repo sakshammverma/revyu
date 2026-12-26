@@ -77,7 +77,7 @@ export function PhoneMockup({
             {/* home indicator */}
             <span
               aria-hidden
-              className={`absolute bottom-2 left-1/2 -translate-x-1/2 w-[130px] h-[5px] rounded-full z-20 ${dark ? "bg-white/70" : "bg-ink/80"}`}
+              className={`absolute bottom-2 left-1/2 -translate-x-1/2 w-[130px] h-[5px] rounded-full z-20 ${dark ? "bg-white/70" : "bg-night/80"}`}
             />
           </div>
         </div>

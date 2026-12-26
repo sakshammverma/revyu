@@ -72,7 +72,7 @@ export function SignupStatus({ signupId, justPaid = false }: Props) {
 
   if (loadError === "not_found") {
     return (
-      <div role="alert" className="max-w-xl mx-auto v2-sheet border border-line p-6 sm:p-10 text-center">
+      <div role="alert" className="max-w-xl mx-auto v2-sheet p-6 sm:p-10 text-center">
         <h2 className="font-display text-2xl text-ink">We can&rsquo;t find that application</h2>
         <p className="mt-2 text-sm text-text-2">Check the link in your email, or start again. Nothing has been charged for an application we can&rsquo;t find.</p>
         <Link href="/signup" className="btn-primary mt-5 inline-flex min-h-[44px] items-center">
@@ -84,7 +84,7 @@ export function SignupStatus({ signupId, justPaid = false }: Props) {
 
   if (!status && loadError === "network") {
     return (
-      <div role="alert" className="max-w-xl mx-auto v2-sheet border border-line p-6 sm:p-10 text-center">
+      <div role="alert" className="max-w-xl mx-auto v2-sheet p-6 sm:p-10 text-center">
         <h2 className="font-display text-2xl text-ink">We can&rsquo;t load your application right now</h2>
         <p className="mt-2 text-sm text-text-2">This page will keep trying. Your application and any payment are safe; you can also refresh in a few minutes.</p>
       </div>
@@ -93,7 +93,7 @@ export function SignupStatus({ signupId, justPaid = false }: Props) {
 
   if (!status) {
     return (
-      <div className="max-w-xl mx-auto v2-sheet border border-line p-6 sm:p-10" aria-busy="true" aria-label="Loading your application">
+      <div className="max-w-xl mx-auto v2-sheet p-6 sm:p-10" aria-busy="true" aria-label="Loading your application">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-24 w-full mt-6" />
         <Skeleton className="h-8 w-3/4 mt-6" />
@@ -128,9 +128,9 @@ export function SignupStatus({ signupId, justPaid = false }: Props) {
           : { tone: "info" as const, label: "Verifying" };
 
   return (
-    <div className="max-w-xl mx-auto v2-sheet border border-line p-5 sm:p-10">
+    <div className="max-w-xl mx-auto v2-sheet p-5 sm:p-10">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-line">
-        <span className="font-mono text-xs uppercase tracking-wider text-text-2">Application #{signupId.slice(0, 8)}</span>
+        <span className="text-sm tabular-nums text-text-2">Application #{signupId.slice(0, 8)}</span>
         <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
       </div>
 

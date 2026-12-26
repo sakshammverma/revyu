@@ -18,9 +18,9 @@ export function weeklyRank(view: CompetitorsView): { rank: number; of: number } 
 }
 
 /**
- * "This week" in one glance: Google reviews gained, scans, and the rank among followed
- * shops (public Google numbers, checked weekly). Without followed shops it invites the owner
- * to pick some instead of showing an empty comparison.
+ * "This week" as a race along the street: Google reviews gained by the owner and by the
+ * shops they follow (public Google numbers, checked weekly), fastest first. Without
+ * followed shops it invites the owner to pick some instead of showing an empty race.
  */
 export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendDay[] }) {
   const scans = days.slice(-7).reduce((t, d) => t + d.scans, 0);
@@ -30,40 +30,63 @@ export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendD
   const t = useStrings(ratingText);
   const lang = useOwnerLang();
 
+  const rows = [{ ...view.me, you: true }, ...view.competitors.map((c) => ({ ...c, you: false }))]
+    .filter((r) => r.delta !== null)
+    .sort((a, b) => (b.delta ?? 0) - (a.delta ?? 0) || Number(b.you) - Number(a.you));
+  const max = Math.max(1, ...rows.map((r) => r.delta ?? 0));
+
   return (
-    <section className="v2-sheet border border-line p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-accent-hover">{t.thisWeek}</h2>
+    <section className="@container v2-sheet p-4 sm:p-6">
+      <div className="grid h-full content-between gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] @3xl:gap-10">
+      <div className="min-w-0 flex flex-col">
+        <h2 className="font-display text-xl text-ink">{t.thisWeek}</h2>
+        <div className="mt-3 grid grid-cols-3 gap-4">
+          <Stat
+            value={rank ? `#${rank.rank}` : "–"}
+            label={rank ? t.ofNearby(rank.of) : following ? t.rankAfterCheck : t.rankNearby}
+          />
+          <Stat value={gained === null ? "–" : `${gained > 0 ? "+" : ""}${gained}`} label={t.googleReviews} />
+          <Stat value={scans.toLocaleString("en-IN")} label={t.qrScans} />
+        </div>
+        <p className="mt-4 text-sm text-text-2 leading-snug">{competitorHeadline(view, lang)}</p>
         <Link
           href="/app/competitors"
-          className="inline-flex items-center gap-1 min-h-[40px] -my-2 text-sm font-semibold text-accent-hover hover:underline underline-offset-2"
+          className="mt-auto inline-flex items-center gap-1 self-start min-h-[44px] -mb-2 text-sm font-semibold text-ink underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
         >
           {following ? t.compare : t.followNearby}
           <Icon name="chevron" className="w-4 h-4" />
         </Link>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-4">
-        <Stat value={gained === null ? "–" : `${gained > 0 ? "+" : ""}${gained}`} label={t.googleReviews} tone={gained ? "good" : "plain"} />
-        <Stat value={scans.toLocaleString("en-IN")} label={t.qrScans} />
-        <Stat
-          value={rank ? `#${rank.rank}` : "–"}
-          label={rank ? t.ofNearby(rank.of) : following ? t.rankAfterCheck : t.rankNearby}
-          tone={rank?.rank === 1 ? "good" : "plain"}
-        />
+      {following && rows.length > 1 && (
+        <ol className="min-w-0 flex flex-col justify-center gap-2.5">
+          {rows.map((r) => (
+            <li key={r.id ?? "me"} className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] items-center gap-3 @3xl:grid-cols-[minmax(0,10rem)_1fr_3rem]">
+              <span className={`truncate text-sm ${r.you ? "font-bold text-ink" : "text-text-2"}`}>{r.name}</span>
+                              <span aria-hidden className="h-3 rounded-full bg-paper-subtle">
+                  <span
+                    className={`block h-full rounded-full ${r.you ? "bg-accent" : "bg-line-strong"}`}
+                    style={{ width: `${Math.max(1.5, (Math.max(0, r.delta ?? 0) / max) * 100)}%` }}
+                  />
+                </span>
+              <span className={`text-right font-display text-lg leading-none tabular-nums ${r.you ? "text-ink" : "text-text-2"}`}>
+                {(r.delta ?? 0) > 0 ? "+" : ""}
+                {r.delta}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
       </div>
-
-      <p className="mt-3 text-sm text-text-2 leading-snug">{competitorHeadline(view, lang)}</p>
-
     </section>
   );
 }
 
-function Stat({ value, label, tone = "plain" }: { value: string; label: string; tone?: "good" | "plain" }) {
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-xl bg-paper-subtle/60 border border-line px-3 py-2.5 min-w-0">
-      <p className={`font-display text-2xl leading-none tabular-nums ${tone === "good" ? "text-success-strong" : "text-ink"}`}>{value}</p>
-      <p className="mt-1.5 text-[11px] sm:text-xs text-text-2 font-semibold leading-tight">{label}</p>
+    <div className="min-w-0">
+      <p className="font-display text-3xl sm:text-4xl leading-none tabular-nums text-ink">{value}</p>
+      <p className="mt-1.5 text-xs text-text-2 font-medium leading-tight">{label}</p>
     </div>
   );
 }

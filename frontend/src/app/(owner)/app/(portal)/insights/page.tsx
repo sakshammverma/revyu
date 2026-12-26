@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { HUB_INSIGHTS_MAX_DAYS, HubInsightsPanel } from "@/components/dashboard/HubInsightsPanel";
 import { FunnelView } from "@/components/dashboard/FunnelView";
-import { RatingView } from "@/components/dashboard/RatingView";
+import { RatingCard } from "@/components/dashboard/RatingCard";
 import { TagFrequencyView } from "@/components/dashboard/TagFrequencyView";
 import { LockedNotice } from "@/components/portal/LockedNotice";
 import { useOwner } from "@/components/portal/OwnerContext";
@@ -26,7 +26,7 @@ export default function InsightsPage() {
   if (isDashboardLocked(outlet.state)) {
     return (
       <>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
         <LockedNotice headline={t.lockedHeadline} body={t.lockedBody} />
       </>
     );
@@ -44,19 +44,19 @@ function UnlockedInsights() {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className=" flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+          <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
           <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
         </div>
-        <div role="group" aria-label={t.dateRange} className="inline-flex rounded-[var(--r-control)] bg-paper-subtle p-1 self-start">
+        <div role="group" aria-label={t.dateRange} className="inline-flex rounded-[var(--r-control)] bg-band-textured p-1 self-start">
           {RANGES.map((r) => (
             <button
               key={r.value}
               aria-pressed={range === r.value}
               onClick={() => setRange(r.value)}
               className={`px-3.5 min-h-[40px] rounded-md text-sm font-semibold cursor-pointer ${
-                range === r.value ? "bg-sheet text-ink shadow-v2-rest" : "text-text-2"
+                range === r.value ? "bg-night text-white" : "text-text-2 hover:text-ink"
               }`}
             >
               {t[r.label]}
@@ -79,7 +79,7 @@ function UnlockedInsights() {
         {tags.error ? (
           <ErrorState message={t.tagsError} onRetry={tags.reload} />
         ) : tags.data ? (
-          <div aria-busy={tags.loading} className={`transition-opacity ${tags.loading ? "opacity-60" : ""}`}>
+          <div aria-busy={tags.loading} className={`grid transition-opacity ${tags.loading ? "opacity-60" : ""}`}>
             <TagFrequencyView data={tags.data} />
           </div>
         ) : (
@@ -89,7 +89,7 @@ function UnlockedInsights() {
           <ErrorState message={t.ratingError}
  onRetry={rating.reload} />
         ) : rating.data ? (
-          <RatingView data={rating.data} />
+          <RatingCard data={rating.data} />
         ) : (
           <Skeleton className="h-56" />
         )}

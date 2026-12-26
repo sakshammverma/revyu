@@ -18,9 +18,9 @@ const Ctx = createContext<Api>({ toast: () => {} });
 export const useToast = () => useContext(Ctx);
 
 const TONE: Record<Tone, string> = {
-  success: "bg-ink text-white",
+  success: "bg-night text-white",
   error: "bg-alert text-white",
-  info: "bg-ink text-white",
+  info: "bg-night text-white",
 };
 
 // A toast with an Undo stays longer: 6s was too short for keyboard and screen-reader users (WCAG 2.2.1).

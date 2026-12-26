@@ -6,7 +6,7 @@ import type { Prospect } from "@/lib/marketing/salesTypes";
 /** "Live from Google": these numbers are the listing's real public numbers, read just now. */
 export function LiveBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-strong">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success-50 px-2.5 py-1 text-[12px] font-semibold text-success-strong">
       <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-success" />
       Live from Google
     </span>

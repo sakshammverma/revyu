@@ -71,7 +71,7 @@ test("the draft is kept on return and can be copied again", async ({ page, conte
   await page.getByRole("button", { name: "Copy again" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clip).toContain("Sharma General Store");
+  expect(clip).toContain("Sharma Sweets");
 });
 
 test("language switch: Hindi text, the approved English labels kept, and it survives the steps", async ({ page }) => {

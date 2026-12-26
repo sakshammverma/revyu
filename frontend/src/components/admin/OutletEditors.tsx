@@ -148,7 +148,7 @@ export function TagEditor({ detail, onSaved }: { detail: OutletDetail; onSaved: 
               </div>
             </div>
             <label className="mt-2 inline-flex items-center gap-2 min-h-[44px] text-sm cursor-pointer">
-              <input type="checkbox" checked={r.active} onChange={(e) => update(i, { active: e.target.checked })} className="w-5 h-5 accent-[#2f6df0]" />
+              <input type="checkbox" checked={r.active} onChange={(e) => update(i, { active: e.target.checked })} className="w-5 h-5 accent-accent" />
               Shown to customers
             </label>
           </li>

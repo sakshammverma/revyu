@@ -272,7 +272,7 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
 
     const text = assembleDraft(
       selectedTags,
-      { businessName: config.outlet.business_name, vertical: config.outlet.vertical },
+      { businessName: config.outlet.business_name, vertical: config.outlet.vertical, locality: config.outlet.locality ?? undefined },
       sessionId
     );
     setDraft(text);
@@ -407,25 +407,25 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     step === "done";
   // Devanagari sits taller than Latin: give its headings room so matras aren't clipped.
   const titleClass = `font-display tracking-tight text-ink ${lang === "hi" ? "leading-snug" : "leading-tight"}`;
-  const h1Class = `${titleClass} text-[26px] sm:text-[28px]`;
+  const h1Class = `${titleClass} text-[30px] sm:text-[34px]`;
 
   return (
     <>
       <div
         ref={sheetRef}
         lang={lang}
-        className={`v2-sheet border border-line p-5 sm:p-8 ${showStickyOptions ? "mb-36" : ""}`}
+        className={`v2-sheet p-5 sm:p-8 ${showStickyOptions ? "mb-36" : ""}`}
       >
-        {/* Brand header */}
-        <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-line">
+        {/* The shop's name on green, as on the printed sign they just scanned: they are in the right place. */}
+        <div className="-mx-5 -mt-5 mb-6 flex min-h-[64px] items-center justify-between gap-3 rounded-t-[var(--r-sheet)] bg-night px-5 py-3 text-white sm:-mx-8 sm:-mt-8 sm:px-8">
           <div className="flex items-center gap-2 min-w-0">
             {config.outlet.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={config.outlet.logo_url} alt="" width={28} height={28} decoding="async" className="w-7 h-7 rounded-md object-cover shrink-0" />
             ) : (
-              <span aria-hidden className="w-2 h-2 rounded-full bg-accent shrink-0" />
+              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint font-display text-base text-accent">{config.outlet.business_name.trim().charAt(0).toUpperCase()}</span>
             )}
-            <span className="text-sm font-semibold text-ink truncate">{config.outlet.business_name}</span>
+            <span className="font-display text-lg leading-tight line-clamp-2 sm:text-xl">{config.outlet.business_name}</span>
           </div>
           {otherLangs.length > 0 ? (
             <div className="flex items-center gap-1 shrink-0">
@@ -446,15 +446,15 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
               ))}
             </div>
           ) : (
-            progressIndex >= 0 && <span className="text-xs text-text-2 shrink-0">{t.stepOf(progressIndex + 1, 3)}</span>
+            progressIndex >= 0 && <span className="text-xs text-white/85 shrink-0">{t.stepOf(progressIndex + 1, 3)}</span>
           )}
         </div>
 
         {progressIndex >= 0 && (
-          <div aria-hidden className="flex items-center gap-3 -mt-2 mb-5">
+          <div aria-hidden className="flex items-center gap-3 mb-6">
             <div className="flex flex-1 gap-1.5">
               {PROGRESS_STEPS.map((s, i) => (
-                <span key={s} className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= progressIndex ? "bg-accent" : "bg-line"}`} />
+                <span key={s} className={`h-1.5 flex-1 rounded-[2px] transition-colors duration-300 ${i <= progressIndex ? "bg-accent" : "bg-line"}`} />
               ))}
             </div>
             {/* The header's right side holds the language switch, so the count moves here. */}
@@ -481,7 +481,7 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
               </h1>
               <p className="text-sm text-text-2 mt-1.5">{t.ratingHint}</p>
             </div>
-            <div className="py-3 px-2 bg-paper-subtle/50 rounded-2xl border border-line">
+            <div className="-mx-1 pb-2 pt-3">
               <StarRating value={rating} onChange={handleRate} groupLabel={t.ratingGroup} starLabel={t.rateStar} />
             </div>
           </div>
@@ -540,7 +540,7 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
               <h1 className={h1Class}>
                 <span className="sr-only">{t.stepOf(3, 3)}. </span>{t.draftTitle}
               </h1>
-              <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-accent-50 border border-accent/25 text-sm font-medium leading-snug text-[#1e4fae]">
+              <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-accent-50 border border-accent/25 text-sm font-medium leading-snug text-ink">
                 {t.draftNote}
               </div>
             </div>
@@ -918,7 +918,7 @@ function PrivateScreen({
 
 function NeutralScreen({ businessName, t }: { businessName: string; t: FlowStrings }) {
   return (
-    <div className="v2-sheet border border-line px-6 py-10 sm:px-8 text-center flex flex-col items-center gap-3 before:block before:w-10 before:h-1 before:rounded-full before:bg-accent before:mb-3">
+    <div className="v2-sheet px-6 py-10 sm:px-8 text-center flex flex-col items-center gap-3 before:block before:w-10 before:h-1 before:rounded-full before:bg-accent before:mb-3">
       <h1 className="font-display text-2xl leading-tight text-ink">{businessName}</h1>
       <p className="text-sm text-text-2 leading-relaxed max-w-xs">{t.neutral}</p>
     </div>

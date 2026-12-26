@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { ShopBoard } from "@/components/flow/Frame";
 import {
   HubApiError,
   clearStaffToken,
@@ -90,11 +91,11 @@ function PinPad({ onSubmit, busy, error }: { onSubmit: (pin: string) => void; bu
   const [pin, setPin] = useState("");
   const press = (d: string) => setPin((p) => (p.length < 6 ? p + d : p));
   return (
-    <div className="v2-sheet border border-line p-6 flex flex-col items-center gap-4">
+    <div className="v2-sheet p-6 flex flex-col items-center gap-4">
       <h1 className="font-display text-xl text-ink">Staff sign in</h1>
-      <div className="flex gap-2 h-4" aria-label={`${pin.length} digits entered`}>
+      <div className="flex gap-2 h-4" role="img" aria-label={`${pin.length} digits entered`}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <span key={i} className={`w-3 h-3 rounded-full ${i < pin.length ? "bg-ink" : "bg-[#d5dcdc]"}`} />
+          <span key={i} className={`w-3 h-3 rounded-full ${i < pin.length ? "bg-night" : "bg-[#d5dcdc]"}`} />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-3 w-full max-w-[16rem]">
@@ -209,13 +210,14 @@ export function StaffConsole({ slug }: { slug: string }) {
   const member = result?.member ?? lookup?.member;
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between">
-        <h1 className="font-display text-xl text-ink">Counter{label ? ` · ${label}` : ""}</h1>
-        <button type="button" onClick={() => { clearStaffToken(slug); setAuthed(false); }} className="text-sm text-text-2 underline min-h-[44px]">Sign out</button>
-      </header>
+    <ShopBoard
+      title={`Counter${label ? ` · ${label}` : ""}`}
+      bar={
+        <button type="button" onClick={() => { clearStaffToken(slug); setAuthed(false); }} className="ml-auto text-sm font-semibold text-mint underline underline-offset-4 min-h-[44px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint">Sign out</button>
+      }
+    >
 
-      <div className="v2-sheet border border-line p-4 flex flex-col gap-3">
+      <div className="v2-sheet p-4 flex flex-col gap-3">
         <label className="text-sm font-medium text-ink" htmlFor="visit-code">Customer code</label>
         <input
           id="visit-code"
@@ -235,13 +237,13 @@ export function StaffConsole({ slug }: { slug: string }) {
       </div>
 
       {error && <p className="text-sm text-alert px-1" role="alert">{error}</p>}
-      {redeemed && <p className="text-sm font-semibold text-[#2f7a16] px-1" role="status">✓ {redeemed}</p>}
+      {redeemed && <p className="text-sm font-semibold text-success-strong px-1" role="status">✓ {redeemed}</p>}
 
       {scanning && <Scanner onCode={onScanned} onClose={() => setScanning(false)} />}
 
       {member && (
-        <section className="v2-sheet border border-line p-5" aria-live="polite">
-          {result && <p className="text-3xl text-[#2f7a16]" aria-hidden="true">✓</p>}
+        <section className="v2-sheet p-5" aria-live="polite">
+          {result && <p className="text-3xl text-success-strong" aria-hidden="true">✓</p>}
           <p className="font-semibold text-lg text-ink">{member.name} <span className="text-text-2 font-normal">· {member.public_id}</span></p>
           <p className="text-sm text-text-2">
             {result ? `Visit recorded · ${result.visits} total` : `${lookup?.visits ?? 0} visits`}
@@ -307,6 +309,6 @@ export function StaffConsole({ slug }: { slug: string }) {
           )}
         </section>
       )}
-    </div>
+    </ShopBoard>
   );
 }

@@ -16,8 +16,8 @@ export function TryHint({ label, done, className = "" }: { label: string; done: 
   return (
     <span
       aria-live="polite"
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-v2-btn ${
-        done ? "bg-success-50 text-success-strong" : "afford-ring bg-white text-ink border border-accent/40"
+      className={`inline-flex items-center gap-2 rounded-[var(--r-control)] px-3 py-1.5 text-xs font-semibold ${
+        done ? "bg-success-50 text-success-strong" : "afford-ring bg-mint-50 text-ink"
       } ${className}`}
     >
       {done ? (

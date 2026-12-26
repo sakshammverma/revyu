@@ -32,20 +32,20 @@ function InertButton({ icon, label }: { icon: string; label: string }) {
  */
 export function FeedbackPreview({ items }: { items: ExampleFeedback[] }) {
   return (
-    <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col">
+    <section className="v2-sheet p-4 sm:p-6 flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-xl text-ink">Private feedback</h2>
           <p className="text-sm text-text-2 mt-0.5">Only you see these</p>
         </div>
-        <span className="shrink-0 mt-1 inline-flex items-center rounded-full bg-accent-50 text-accent-hover px-2 py-0.5 text-xs font-semibold tabular-nums">
+        <span className="shrink-0 mt-1 inline-flex items-center rounded-[6px] bg-mint text-ink px-2 py-1 text-xs font-semibold tabular-nums">
           {items.length} new
         </span>
       </div>
 
-      <ul className="mt-4 flex flex-col gap-3">
+      <ul className="mt-4 grid flex-1 auto-rows-fr gap-3">
         {items.map((item) => (
-          <li key={item.id} className="rounded-xl border border-line bg-bg/60 p-3">
+          <li key={item.id} className="flex flex-col justify-between rounded-[var(--r-control)] bg-bg p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-sheet border border-line px-2 py-0.5 text-xs font-semibold text-ink tabular-nums">
                 <span aria-hidden className="text-star">★</span>

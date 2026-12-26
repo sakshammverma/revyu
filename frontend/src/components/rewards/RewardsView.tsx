@@ -33,13 +33,13 @@ function Ring({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(1, value / max) : 1;
   return (
     <svg viewBox="0 0 80 80" className="w-20 h-20 -rotate-90" aria-hidden="true">
-      <circle cx="40" cy="40" r={r} fill="none" stroke="#e8ecec" strokeWidth="8" />
+      <circle cx="40" cy="40" r={r} fill="none" stroke="var(--line)" strokeWidth="8" />
       <circle
         cx="40"
         cy="40"
         r={r}
         fill="none"
-        stroke="#2f68db"
+        stroke="var(--accent)"
         strokeWidth="8"
         strokeLinecap="round"
         strokeDasharray={c}
@@ -245,13 +245,13 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
   }
 
   if (info.enabled === false)
-    return <p className="v2-sheet border border-line p-6 text-sm text-text-2 text-center">{t.rewardsOff}</p>;
+    return <p className="v2-sheet p-6 text-sm text-text-2 text-center">{t.rewardsOff}</p>;
 
   const ladder = (
     <ul className="flex flex-col gap-2">
       {(info.badges ?? []).map((b) => (
-        <li key={b.name} className="v2-sheet border border-line p-3.5 flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-accent-50 text-accent-hover flex items-center justify-center shrink-0"><Icon name={b.icon} /></span>
+        <li key={b.name} className="v2-sheet p-3.5 flex items-center gap-3">
+          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0"><Icon name={b.icon} /></span>
           <span className="min-w-0">
             <span className="block font-semibold text-ink">{b.name} <span className="font-normal text-text-2">· {t.visits(b.visits_required)}</span></span>
             {b.reward_title && <span className="block text-sm text-text-2">{b.reward_title}</span>}
@@ -265,7 +265,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
 
   if (!wallet && loadFailed)
     return (
-      <div role="alert" className="v2-sheet border border-line p-6 text-center flex flex-col items-center gap-3">
+      <div role="alert" className="v2-sheet p-6 text-center flex flex-col items-center gap-3">
         <p className="text-sm text-text-2">{t.walletLoadFailed}</p>
         <button type="button" onClick={() => void loadWallet()} className="btn-primary min-h-[48px] px-6">
           {t.tryAgain}
@@ -278,7 +278,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
       <div className="flex flex-col gap-4">
         <p className="text-text-2 text-sm leading-relaxed">{t.rewardsIntro(info.outlet.name)}</p>
         {!recovering && ladder}
-        {!recovering && <form onSubmit={submit} className="v2-sheet border border-line p-4 flex flex-col gap-3">
+        {!recovering && <form onSubmit={submit} className="v2-sheet p-4 flex flex-col gap-3">
           <h2 className="font-semibold text-ink">{t.startWallet}</h2>
           <label className="text-sm font-medium text-ink">
             {t.yourName}
@@ -289,7 +289,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
             <input required inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1 w-full rounded-lg border border-line-strong px-3.5 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" />
           </label>
           <label className="flex items-start gap-3 text-sm text-text-2">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 w-5 h-5 accent-[#2f68db]" />
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 w-5 h-5 accent-accent" />
             <span>{t.consent(info.outlet.name)}</span>
           </label>
           <p className="text-xs text-text-2 leading-relaxed">
@@ -301,7 +301,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
         {!recovering && info.terms && <p className="text-xs text-text-2 leading-relaxed">{info.terms}</p>}
         <div className="text-center">
           {recovering ? (
-            <form onSubmit={claim} className="v2-sheet border border-line p-4 flex flex-col gap-3 text-left">
+            <form onSubmit={claim} className="v2-sheet p-4 flex flex-col gap-3 text-left">
               <h2 className="font-semibold text-ink">{t.moveTitle}</h2>
               <p className="text-sm text-text-2">{t.moveHint}</p>
               <input aria-label={t.mobile} required inputMode="tel" autoComplete="tel" placeholder={t.mobile} value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-lg border border-line-strong px-3.5 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" />
@@ -324,7 +324,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="v2-sheet border border-line p-5 flex items-center gap-4">
+      <section className="v2-sheet p-5 flex items-center gap-4">
         <div className="relative shrink-0">
           <Ring value={next ? wallet.visits - prevReq : 1} max={next ? next.visits_required - prevReq : 1} />
           <span className="absolute inset-0 flex items-center justify-center font-bold text-lg text-ink">{wallet.visits}</span>
@@ -346,7 +346,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
           <ul className="flex flex-col gap-2">
             {available.map((g) => (
               <li key={g.id} className="rounded-2xl border-2 border-dashed border-accent bg-white p-4">
-                <p className="text-xs font-semibold text-accent uppercase tracking-wide">{rewardLine(g, t)}</p>
+                <p className="text-sm font-semibold text-accent">{rewardLine(g, t)}</p>
                 <p className="font-semibold text-ink mt-0.5">{g.title}</p>
                 {g.terms && <p className="text-sm text-text-2 mt-1">{g.terms}</p>}
                 <p className="mt-3 font-mono text-xl tracking-widest text-ink">{g.redeem_code}</p>
@@ -364,7 +364,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
         <h2 className="vf-section-label mb-2">{t.badges}</h2>
         <ul className="grid grid-cols-3 gap-2">
           {wallet.badges.map((b) => (
-            <li key={b.id} className={`v2-sheet border border-line p-3 text-center ${b.earned ? "" : "opacity-50"}`}>
+            <li key={b.id} className={`v2-sheet p-3 text-center ${b.earned ? "" : "opacity-50"}`}>
               <span className={`mx-auto w-11 h-11 rounded-full flex items-center justify-center ${b.earned ? "bg-accent text-white" : "bg-line text-text-2"}`}>
                 <Icon name={b.earned ? b.icon : "clock"} />
               </span>
@@ -380,7 +380,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
           <h2 className="vf-section-label mb-2">{t.usedAndExpired}</h2>
           <ul className="flex flex-col gap-2">
             {past.map((g) => (
-              <li key={g.id} className="v2-sheet border border-line p-3 flex justify-between text-sm opacity-60">
+              <li key={g.id} className="v2-sheet p-3 flex justify-between text-sm opacity-60">
                 <span>{g.title}</span>
                 <span>{t.grantStatus[g.status] ?? g.status}</span>
               </li>
@@ -399,7 +399,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
               <button
                 type="button"
                 disabled={deleting}
-                className="min-h-[44px] px-5 rounded-full bg-[#c62445] text-white font-semibold disabled:opacity-60"
+                className="min-h-[44px] px-5 rounded-full bg-alert text-white font-semibold disabled:opacity-60"
                 onClick={() => void removeWallet()}
               >
                 {deleting ? t.deleting : t.deleteWallet}

@@ -28,7 +28,7 @@ export const DEMO_VERTICALS: DemoVertical[] = [
     key: "general",
     label: "Shops & local businesses",
     singular: "shop or local business",
-    exampleBusiness: "Sharma General Store",
+    exampleBusiness: "Sharma Sweets",
     exampleLocality: "Indiranagar, Bengaluru",
     tags: [
       { id: "general-0", label: "friendly staff", phrases: ["the staff were friendly", "warm and welcoming team", "everyone was courteous", "felt well looked after"] },

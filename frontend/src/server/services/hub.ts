@@ -70,6 +70,8 @@ export function googleMapsUrl(businessName: string, placeId: string | null): str
 type ModuleRow = typeof outletModules.$inferSelect;
 
 export async function ensureModules(db: DbLike, outlet: Pick<Outlet, "id">): Promise<ModuleRow[]> {
+  // The table also holds the public shop page's switch (services/shopPage.ts), which is not a hub module.
+  const hubRows = (rows: ModuleRow[]) => rows.filter((m) => MODULE_BY_KEY.has(m.module)).sort((a, b) => a.sortOrder - b.sortOrder);
   const existing = await db.select().from(outletModules).where(eq(outletModules.outletId, outlet.id));
   const have = new Set(existing.map((m) => m.module));
   const missing = MODULES.map((mod, i) => ({ mod, i })).filter(({ mod }) => !have.has(mod.key));
@@ -89,9 +91,9 @@ export async function ensureModules(db: DbLike, outlet: Pick<Outlet, "id">): Pro
       )
       .onConflictDoNothing();
     const rows = await db.select().from(outletModules).where(eq(outletModules.outletId, outlet.id));
-    return rows.sort((a, b) => a.sortOrder - b.sortOrder);
+    return hubRows(rows);
   }
-  return existing.sort((a, b) => a.sortOrder - b.sortOrder);
+  return hubRows(existing);
 }
 
 export interface LinkItem {
@@ -297,7 +299,7 @@ export async function menuTree(db: DbLike, outlet: Pick<Outlet, "id">, opts: { o
 /* ------------------------------------------------------ public payloads */
 
 /** A draft outlet is previewable; otherwise only collecting outlets are live. */
-function isLive(outlet: Outlet): boolean {
+export function isLive(outlet: Outlet): boolean {
   return isCollecting(outlet.state) || outlet.state === "draft";
 }
 

@@ -200,7 +200,7 @@ function Countries({ data, onSaved, toast }: { data: AdminPricing; onSaved: (d: 
                 <td className="text-right">
                   <button
                     type="button"
-                    className="text-[#2f6df0] font-semibold px-2 min-h-[36px]"
+                    className="text-accent font-semibold px-2 min-h-[36px]"
                     onClick={() => {
                       setCountry(c.country_code);
                       setTier(c.tier_code);

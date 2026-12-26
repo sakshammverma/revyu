@@ -27,7 +27,7 @@ function Queue() {
 
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-4 sm:gap-5">
-      <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#dfe5e5]">
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-line">
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-ink">Pending Outlets</span>
           <span className="text-xs tabular-nums px-2.5 py-0.5 rounded-full bg-accent-50 border border-accent/20 text-accent-hover font-semibold">
@@ -36,7 +36,7 @@ function Queue() {
         </div>
         <button
           onClick={load}
-          className="btn-pill-light border border-line text-xs"
+          className="btn-pill-light border border-line text-xs min-h-11"
         >
           ↻ Refresh
         </button>
@@ -57,7 +57,7 @@ function Queue() {
       )}
 
       {!loading && error == null && items.length === 0 && (
-        <div className="v2-sheet border border-line p-8 sm:p-10 text-center text-text-2 text-sm">
+        <div className="v2-sheet p-8 sm:p-10 text-center text-text-2 text-sm">
           ✓ Verification queue is empty. All outlets reviewed.
         </div>
       )}
@@ -126,12 +126,12 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
   return (
     <div
       className={`v2-sheet p-4 sm:p-6 border transition-colors ${
-        isAgedOut ? "border-alert/50 ring-1 ring-[#c62445]/15" : "border-line"
+        isAgedOut ? "border-alert/50 ring-1 ring-alert/15" : "border-line"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between pb-3 border-b border-line gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wide font-semibold text-accent-hover bg-accent-50 border border-accent/20 px-2.5 py-0.5 rounded-full">
+          <span className="text-xs font-semibold text-accent-hover bg-accent-50 border border-accent/20 px-2.5 py-0.5 rounded-full">
             {item.vertical}
           </span>
           <span className="text-xs tabular-nums text-text-2">
@@ -139,7 +139,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
           </span>
         </div>
         {isAgedOut && (
-          <span className="text-xs uppercase tracking-wide text-alert bg-alert-50 border border-alert/25 px-2.5 py-0.5 rounded-full font-bold">
+          <span className="text-xs text-alert bg-alert-50 border border-alert/25 px-2.5 py-0.5 rounded-full font-bold">
             Over 24h SLA
           </span>
         )}
@@ -147,7 +147,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mt-4">
         <div className="p-1 md:py-4">
-          <p className="text-[11px] uppercase tracking-wider text-text-2 font-semibold">
+          <p className="text-xs text-text-2 font-semibold">
             Submitted by Owner
           </p>
           <p className="font-display text-xl text-ink mt-1">{item.business_name}</p>
@@ -156,8 +156,8 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#f5f9ff] border border-accent/25 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-accent font-semibold">
+        <div className="rounded-xl bg-accent-50 border border-accent/25 p-4">
+          <p className="text-[12px] text-accent font-semibold">
             Matched Google Business Profile
           </p>
           <p className="font-display text-xl sm:text-2xl text-ink mt-1">{item.google_match.name}</p>
@@ -174,7 +174,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
       </div>
 
       <fieldset className="mt-4 pt-4 border-t border-line">
-        <legend className="text-xs uppercase tracking-wider text-text-2 font-semibold mb-2">
+        <legend className="text-xs text-text-2 font-semibold mb-2">
           Both checks are required to approve
         </legend>
         <label className="flex items-start gap-3 min-h-[44px] py-1.5 cursor-pointer">
@@ -182,7 +182,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
             type="checkbox"
             checked={placeVerified}
             onChange={(e) => setPlaceVerified(e.target.checked)}
-            className="mt-0.5 w-5 h-5 accent-[#2f6df0]"
+            className="mt-0.5 w-5 h-5 accent-accent"
           />
           <span className="text-sm text-ink">
             <strong>Place verified.</strong> The Google listing above is this business (name, address and photos match).
@@ -193,7 +193,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
             type="checkbox"
             checked={placementConfirmed}
             onChange={(e) => setPlacementConfirmed(e.target.checked)}
-            className="mt-0.5 w-5 h-5 accent-[#2f6df0]"
+            className="mt-0.5 w-5 h-5 accent-accent"
           />
           <span className="text-sm text-ink">
             <strong>Placement confirmed.</strong> The owner agreed to printed placement only: no tablet, no staff watching.
@@ -245,10 +245,10 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
       </div>
 
       {showInfo && (
-        <div className="mt-4 p-3 sm:p-4 rounded-xl bg-[#f5f9ff] border border-accent/25 flex flex-col sm:flex-row gap-2">
+        <div className="mt-4 p-3 sm:p-4 rounded-xl bg-accent-50 border border-accent/25 flex flex-col sm:flex-row gap-2">
           <input
             aria-label="What do you need from the owner?"
-            className="flex-1 rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-[#2f6df0] focus:ring-2 focus:ring-[#2f6df0]/20"
+            className="flex-1 rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
             placeholder="What do you need from the owner? They get this by email."
             value={infoMessage}
             onChange={(e) => setInfoMessage(e.target.value)}
@@ -266,7 +266,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
       {showReject && (
         <div className="mt-4 p-3 sm:p-4 rounded-xl bg-alert-50/60 border border-alert/25 flex flex-col sm:flex-row gap-2">
           <input
-            className="flex-1 rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-alert focus:ring-2 focus:ring-[#c62445]/20"
+            className="flex-1 rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-alert focus:ring-2 focus:ring-alert/20"
             placeholder="Reason for rejection (triggers automatic refund notification)"
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
@@ -274,7 +274,7 @@ function QueueRow({ item, onDone }: { item: ApprovalQueueItem; onDone: () => voi
           <button
             disabled={busy || !rejectReason.trim()}
             onClick={handleReject}
-            className="min-h-[40px] px-4 py-2 rounded-lg bg-[#c62445] text-white text-sm font-semibold hover:bg-[#a51d38] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-lg bg-alert text-white text-sm font-semibold hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Confirm Rejection
           </button>

@@ -18,7 +18,7 @@ export default function FeedbackPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
         <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
       </div>
       {locked ? <LockedFeedback outletId={outlet.outlet_id} /> : <Inbox outletId={outlet.outlet_id} />}

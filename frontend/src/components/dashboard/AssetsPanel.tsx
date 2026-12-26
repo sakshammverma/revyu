@@ -31,8 +31,8 @@ export function AssetsPanel({ outletId, state, businessName }: { outletId: strin
   }
 
   return (
-    <div className="v2-sheet border border-line p-4 sm:p-6">
-      <div className="pb-4 border-b border-line">
+    <div className="v2-sheet p-4 sm:p-6">
+      <div>
         <h2 className="font-display text-xl text-ink">{t.heading}</h2>
         <p className="text-sm text-text-2 mt-0.5">{t.intro}</p>
       </div>
@@ -62,7 +62,7 @@ export function AssetsPanel({ outletId, state, businessName }: { outletId: strin
           </div>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {PRINT_ASSETS.map((key) => ({ key, ...t.assets[key] })).map((a) => (
-              <li key={a.key} className="flex rounded-xl border border-line bg-sheet overflow-hidden hover:border-accent/40 transition-colors">
+              <li key={a.key} className="flex rounded-[var(--r-control)] bg-bg overflow-hidden">
                 <a
                   href={`${base}/print-assets/${a.key}`}
                   className="flex-1 min-w-0 flex items-center justify-between gap-3 px-3.5 py-3 min-h-[56px] hover:bg-paper-subtle active:bg-paper-subtle transition-colors"

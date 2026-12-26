@@ -15,7 +15,7 @@ export function CueStrip({ step, vars }: { step: DeckStep; vars: CueVars }) {
   const lines = cuesFor(step, vars);
   return (
     <div id="say-this" className="border-b border-line bg-accent-50 px-4 py-3 sm:px-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-hover">Say this</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent-hover">Say this</p>
       <ul className="mt-1.5 flex flex-col gap-1 max-h-[22dvh] overflow-y-auto">
         {lines.map((l) => (
           <li key={l} className="text-sm leading-snug text-ink">

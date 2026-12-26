@@ -84,7 +84,7 @@ function Loaded({ data, refreshing, onRefresh }: { data: CustomersOverview; refr
       <Kpis data={data} onAttention={() => setTab("attention")} />
       <Inbox queue={data.queue} />
 
-      <section aria-labelledby="customers-list" className="v2-sheet border border-line overflow-hidden">
+      <section aria-labelledby="customers-list" className="v2-sheet overflow-hidden">
         <h2 id="customers-list" className="sr-only">Customer list</h2>
         {/* Toolbar */}
         <div className="p-3 sm:p-4 border-b border-line flex flex-col gap-3">
@@ -98,12 +98,12 @@ function Loaded({ data, refreshing, onRefresh }: { data: CustomersOverview; refr
                   aria-selected={on}
                   onClick={() => setTab(t.id)}
                   className={`shrink-0 inline-flex items-center gap-2 px-3 min-h-[36px] rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
-                    on ? "bg-ink text-white" : "text-text-2 hover:bg-paper-subtle hover:text-ink"
+                    on ? "bg-night text-white" : "text-text-2 hover:bg-paper-subtle hover:text-ink"
                   }`}
                 >
                   {t.label}
                   <span
-                    className={`tabular-nums text-[11px] rounded-full px-1.5 min-w-5 ${
+                    className={`tabular-nums text-[12px] rounded-full px-1.5 min-w-5 ${
                       on ? "bg-white/20 text-white" : t.id === "attention" && counts.attention ? "bg-alert-50 text-alert" : "bg-paper-subtle text-text-2"
                     }`}
                   >
@@ -160,7 +160,7 @@ function Loaded({ data, refreshing, onRefresh }: { data: CustomersOverview; refr
         </div>
 
         {/* Column heads (desktop) */}
-        <div aria-hidden className="hidden lg:grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.7fr)] gap-4 px-5 py-2.5 bg-paper-subtle/60 border-b border-line text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <div aria-hidden className="hidden lg:grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.7fr)] gap-4 px-5 py-2.5 bg-paper-subtle/60 border-b border-line text-[12px] font-semibold text-text-muted">
           <span>Customer</span>
           <span>Status</span>
           <span>Plan</span>
@@ -209,13 +209,13 @@ function Kpi({
 }) {
   const body = (
     <>
-      <p className="text-xs font-semibold uppercase tracking-wider text-text-2">{label}</p>
-      <p className={`mt-2 text-[28px] sm:text-[32px] leading-none font-bold tracking-tight tabular-nums ${tone === "alert" ? "text-alert" : "text-ink"}`}>{value}</p>
+      <p className="text-xs font-semibold text-text-2">{label}</p>
+      <p className={`mt-3 font-display text-4xl leading-none tabular-nums ${tone === "alert" ? "text-alert" : "text-ink"}`}>{value}</p>
       {children && <div className="mt-2 text-xs text-text-2 leading-snug flex flex-wrap items-center gap-x-1.5">{children}</div>}
     </>
   );
-  const cls = `text-left rounded-2xl border p-4 sm:p-5 min-w-0 ${
-    tone === "alert" ? "bg-alert-50 border-alert/20" : "bg-sheet border-line"
+  const cls = `text-left rounded-[var(--r-card)] border p-4 sm:p-5 min-w-0 ${
+    tone === "alert" ? "bg-alert-50 border-alert/20" : "bg-sheet border-transparent"
   }`;
   return onClick ? (
     <button type="button" onClick={onClick} className={`${cls} cursor-pointer hover:border-alert/40 transition-colors`}>
@@ -368,7 +368,7 @@ function CustomerItem({ c }: { c: CustomerRow }) {
           <div>
             <dt className="text-text-muted">Scans</dt>
             <dd className="font-semibold text-ink tabular-nums">
-              {c.usage.scans_30d} <Trend cur={c.usage.scans_30d} prev={c.usage.scans_prev_30d} className="text-[10px]" />
+              {c.usage.scans_30d} <Trend cur={c.usage.scans_30d} prev={c.usage.scans_prev_30d} className="text-[12px]" />
             </dd>
           </div>
           <div>

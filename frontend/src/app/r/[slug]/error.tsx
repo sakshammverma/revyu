@@ -30,8 +30,8 @@ export default function FlowError({ error, retry }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-bg flex items-start sm:items-center justify-center px-3 pt-8">
-      <div role="alert" lang={lang} className="v2-sheet border border-line w-full max-w-md p-8 text-center">
+    <div className="min-h-screen bg-mint flex items-start sm:items-center justify-center px-3 pt-8">
+      <div role="alert" lang={lang} className="v2-sheet w-full max-w-md p-8 text-center">
         <h1 className="font-display text-2xl text-ink">{t.errorTitle}</h1>
         <p className="text-sm text-text-2 mt-2">{t.errorBody}</p>
         <button

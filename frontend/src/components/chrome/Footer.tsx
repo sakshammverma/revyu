@@ -1,70 +1,66 @@
 import Link from "next/link";
 
-import { EmailCapture } from "@/components/marketing/EmailCapture";
 import { Logo } from "@/components/ui/Logo";
 import { BUSINESS, businessMailto } from "@/lib/business";
-import { Price } from "@/lib/pricing";
+import type { HomeLang } from "@/lib/i18n/home";
 
 const COLUMNS = [
   {
-    title: "Product",
+    title: { en: "Product", hi: "प्रोडक्ट" },
     links: [
-      { href: "/how-it-works", label: "How it works" },
-      { href: "/demo", label: "Try the demo" },
-      { href: "/pricing", label: "Pricing" },
-      { href: "/gap-report", label: "Free gap report" },
-      { href: "/compliance", label: "Our five rules" },
+      { href: "/how-it-works", label: { en: "How it works", hi: "कैसे काम करता है" } },
+      { href: "/demo", label: { en: "Try the demo", hi: "डेमो देखें" } },
+      { href: "/pricing", label: { en: "Pricing", hi: "दाम" } },
+      { href: "/gap-report", label: { en: "Free Google check", hi: "फ़्री Google जाँच" } },
+      { href: "/get-on-google", label: { en: "Get your shop on Google", hi: "दुकान को Google पर लाएँ" } },
     ],
   },
   {
-    title: "Account",
+    title: { en: "Account", hi: "अकाउंट" },
     links: [
-      { href: "/signup", label: "Start 15-day trial" },
-      { href: "/app", label: "Owner login" },
-      { href: "/contact", label: "Contact and support" },
+      { href: "/signup", label: { en: "Start free", hi: "फ़्री शुरू करें" } },
+      { href: "/app", label: { en: "Owner login", hi: "मालिक लॉगिन" } },
+      { href: "/contact", label: { en: "Contact and support", hi: "संपर्क और मदद" } },
     ],
   },
   {
-    title: "Legal",
+    title: { en: "Rules", hi: "नियम" },
     links: [
-      { href: "/privacy", label: "Privacy Policy" },
-      { href: "/terms", label: "Terms of Service" },
-      { href: "/refund-policy", label: "Refund Policy" },
-      { href: "/shipping-policy", label: "Shipping Policy" },
-      { href: "/contact", label: "Contact" },
-      { href: "/credits", label: "Photo Credits" },
+      { href: "/compliance", label: { en: "How we keep reviews honest", hi: "रिव्यू सच्चे कैसे रहते हैं" } },
+      { href: "/privacy", label: { en: "Privacy Policy", hi: "Privacy Policy" } },
+      { href: "/terms", label: { en: "Terms of Service", hi: "Terms of Service" } },
+      { href: "/refund-policy", label: { en: "Refund Policy", hi: "Refund Policy" } },
+      { href: "/shipping-policy", label: { en: "Shipping Policy", hi: "Shipping Policy" } },
+      { href: "/credits", label: { en: "Credits", hi: "Credits" } },
     ],
   },
 ];
 
-export function Footer() {
+const LINE = {
+  en: "Get found on Google. Bring customers back.",
+  hi: "Google पर दिखें। ग्राहकों को वापस बुलाएँ।",
+};
+
+export function Footer({ lang = "en" }: { lang?: HomeLang }) {
   return (
-    <div className="mx-2 sm:mx-3 mb-3 mt-3">
-      <footer className="night-surface overflow-hidden rounded-2xl p-8 sm:p-12 lg:p-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
-          <div className="lg:col-span-6 max-w-lg">
-            <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
-              <Logo className="text-2xl text-white" markClassName="w-7 h-7 transition-transform group-hover:scale-105" />
+    <footer className="night-surface">
+      <div className="mx-auto max-w-[1360px] px-5 pb-8 pt-14 sm:px-10 sm:pt-16">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <Link href={lang === "hi" ? "/hi" : "/"} aria-label="Revyu" className="inline-flex text-white">
+              <Logo className="font-display text-4xl" markClassName="h-10 w-10" />
             </Link>
-            <p className="heading-h3 text-white!">A printed QR that helps your customers write their own Google reviews.</p>
-            <p className="mt-3 text-sm text-white/70 leading-relaxed">For any local shop or business. No app, no gating, no incentives.</p>
-
-            <EmailCapture tone="dark" cta="Start trial" className="mt-7 max-w-[400px]" />
-            <p className="text-xs text-white/70 mt-2">
-              15 days free · then <Price plan="monthly" suffix="/month flat" fallback="one flat monthly price" /> · cancel anytime
-            </p>
+            <p className="mt-4 max-w-xs text-xl leading-snug text-white">{LINE[lang]}</p>
+            <a href={businessMailto} className="mt-4 inline-flex min-h-[44px] items-center text-white/85 underline underline-offset-4 hover:text-white">{BUSINESS.email}</a>
           </div>
-
-          <nav aria-label="Footer" className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {COLUMNS.map((col) => (
-              <div key={col.title}>
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-4">{col.title}</p>
-                <ul className="flex flex-col gap-3 text-sm text-white/85">
+              <div key={col.title.en}>
+                <p className="font-display text-lg text-white">{col.title[lang]}</p>
+                <ul className="mt-3 flex flex-col">
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="hover:text-white hover:underline transition-colors">
-                        {l.label}
-                      </Link>
+                      <Link href={l.href} className="inline-flex min-h-[40px] items-center text-white/85 hover:text-white hover:underline">{l.label[lang]}</Link>
                     </li>
                   ))}
                 </ul>
@@ -72,21 +68,10 @@ export function Footer() {
             ))}
           </nav>
         </div>
-
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
-          <div className="flex items-center gap-2">
-            <span aria-hidden className="w-2 h-2 rounded-full bg-[#5fd068]" />
-            <span>Google link shown at every rating · no incentives, ever</span>
-          </div>
-          <p className="text-center sm:text-right">
-            © {new Date().getFullYear()} {BUSINESS.tradingName} · operated by {BUSINESS.operatorName} ({BUSINESS.entityType}),{" "}
-            {BUSINESS.country} ·{" "}
-            <a href={businessMailto} className="hover:text-white hover:underline">
-              {BUSINESS.email}
-            </a>
-          </p>
-        </div>
-      </footer>
-    </div>
+        <p className="mt-10 border-t border-white/15 pt-6 text-sm text-white/80">
+          © {new Date().getFullYear()} {BUSINESS.tradingName}, operated by {BUSINESS.operatorName} ({BUSINESS.entityType}), {BUSINESS.country}. Google is a trademark of Google LLC. Revyu is not affiliated with Google.
+        </p>
+      </div>
+    </footer>
   );
 }

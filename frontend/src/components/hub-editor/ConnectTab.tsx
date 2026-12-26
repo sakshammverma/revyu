@@ -75,7 +75,7 @@ export function ConnectTab({ api, state, reload, toast, onDirtyChange }: TabProp
     <div className="flex flex-col gap-4">
       <Card title={t.title} hint={t.hint}>
         {state.google_maps_auto && !links.some((l) => l.kind === "google_maps") && (
-          <p className="text-sm text-[#2f7a16] bg-[#f0f8ec] rounded-lg px-3 py-2 mb-3">
+          <p className="text-sm text-success-strong bg-success-50 rounded-lg px-3 py-2 mb-3">
             {t.mapsAuto}
           </p>
         )}

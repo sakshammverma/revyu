@@ -27,7 +27,7 @@ export default function CompetitorsPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-ink">{t.title}</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
         <p className="text-sm text-text-2 mt-1">{t.intro}</p>
       </div>
 
@@ -51,9 +51,9 @@ function Headline({ view }: { view: CompetitorsView }) {
   const t = useStrings(competitorsText);
   const lang = useOwnerLang();
   return (
-    <section className="v2-card-elevated border border-accent/20 p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">{t.thisWeek}</p>
-      <p className="font-display text-xl sm:text-2xl text-ink mt-1.5">{competitorHeadline(view, lang)}</p>
+    <section className="night-surface rounded-[var(--r-card)] p-6 sm:p-8">
+      <p className="font-semibold text-mint">{t.thisWeek}</p>
+      <p className="font-display text-3xl sm:text-5xl leading-[1.05] text-white mt-2 max-w-[22ch]">{competitorHeadline(view, lang)}</p>
     </section>
   );
 }
@@ -96,7 +96,7 @@ function Standings({ view, onChange }: { view: CompetitorsView; onChange: (v: Co
         {rows.map((r) => (
           <li key={r.id ?? "me"}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className={`text-sm truncate ${r.you ? "font-bold text-ink" : "text-ink"}`}>
+              <span className={`text-base truncate text-ink ${r.you ? "font-bold" : "font-medium"}`}>
                 {r.name}
                 {r.you && t.you}
               </span>
@@ -104,9 +104,9 @@ function Standings({ view, onChange }: { view: CompetitorsView; onChange: (v: Co
                 {t.counts(r.review_count ?? "–", r.rating ?? "–")}
               </span>
             </div>
-            <div className="mt-1.5 h-2.5 rounded-full bg-paper-subtle overflow-hidden" aria-hidden>
+            <div className="mt-2 h-8 rounded-r-[4px] bg-paper-subtle overflow-hidden" aria-hidden>
               <div
-                className={`h-full rounded-full ${r.you ? "bg-accent" : "bg-line-strong"}`}
+                className={`h-full rounded-r-[4px] ${r.you ? "bg-mint" : "bg-night/25"}`}
                 style={{ width: `${Math.max(3, Math.round(((r.review_count ?? 0) / max) * 100))}%` }}
               />
             </div>
@@ -205,7 +205,7 @@ function AddCompetitor({ onChange }: { onChange: (v: CompetitorsView) => void })
         <ul className="mt-4 flex flex-col gap-2">
           {results.length === 0 && <li className="text-sm text-text-2">{t.noMatch}</li>}
           {results.map((r) => (
-            <li key={r.place_id} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+            <li key={r.place_id} className="flex items-center justify-between gap-3 rounded-[var(--r-control)] bg-bg p-3.5">
               <div className="min-w-0">
                 <p className="font-semibold text-ink truncate">{r.name}</p>
                 <p className="text-sm text-text-2 truncate">

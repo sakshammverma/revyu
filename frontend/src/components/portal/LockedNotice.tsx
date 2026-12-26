@@ -12,14 +12,14 @@ import { useStrings } from "@/lib/i18n/owner/core";
 export function LockedNotice({ headline, body }: { headline: string; body: string }) {
   const t = useStrings(lockedText);
   return (
-    <section className="v2-card-elevated border border-accent/20 p-6 sm:p-8 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">{t.eyebrow}</p>
-      <h2 className="font-display text-2xl text-ink mt-2">{headline}</h2>
-      <p className="text-text-2 mt-2 max-w-md mx-auto">{body}</p>
+    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-10">
+      <p className="font-semibold text-on-mint">{t.eyebrow}</p>
+      <h2 className="font-display text-3xl sm:text-5xl leading-[1.02] text-ink mt-2 max-w-[18ch]">{headline}</h2>
+      <p className="text-ink mt-3 max-w-md">{body}</p>
       <Button href="/app/billing" className="mt-5 w-full sm:w-auto sm:min-w-[240px]">
         {t.unlock}
       </Button>
-      <p className="text-xs text-text-2 mt-2">{t.sameLink}</p>
+      <p className="text-xs text-on-mint mt-2">{t.sameLink}</p>
     </section>
   );
 }

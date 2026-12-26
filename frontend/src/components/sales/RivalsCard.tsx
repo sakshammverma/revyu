@@ -32,7 +32,7 @@ export function RivalsCard({ report }: { report: GapReport }) {
   const max = Math.max(1, ...rows.map((r) => r.reviews));
 
   return (
-    <section className="v2-sheet border border-line p-4 sm:p-6 flex flex-col">
+    <section className="v2-sheet p-4 sm:p-6 flex flex-col">
       <h2 className="font-display text-xl text-ink">You vs nearby</h2>
       <p className="text-sm text-text-2 mt-0.5">Google reviews, similar shops within 3 km</p>
 
@@ -43,7 +43,7 @@ export function RivalsCard({ report }: { report: GapReport }) {
               <p className="min-w-0 flex items-center gap-1.5">
                 <span className={`truncate ${r.you ? "font-semibold text-ink" : "text-ink"}`}>{r.name}</span>
                 {r.you && (
-                  <span className="shrink-0 rounded-full bg-accent text-white px-1.5 text-[10px] font-bold uppercase tracking-wider leading-4">
+                  <span className="shrink-0 rounded-full bg-accent text-white px-1.5 text-[12px] font-bold uppercase tracking-wider leading-4">
                     You
                   </span>
                 )}

@@ -7,15 +7,16 @@ import { dateLocale, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { performanceText } from "@/lib/i18n/owner/dashboard";
 
 /**
- * The two series, in a fixed order. Colours are tokens (globals.css), validated as a colour-blind-safe pair.
+ * The two series, in a fixed order. A day is one column: its full height is the scans (neutral), and
+ * the part of it that became a copied draft is marigold. Drawn for the ink scoreboard card.
  * `labelKey` names the series in `performanceText`.
  */
 export const TREND_SERIES = [
-  { key: "scans", labelKey: "qrScans", color: "var(--accent)" },
-  { key: "completed", labelKey: "draftsCopied", color: "var(--chart-2)" },
+  { key: "scans", labelKey: "qrScans", color: "var(--score-rest)" },
+  { key: "completed", labelKey: "draftsCopied", color: "var(--gold)" },
 ] as const;
 
-const PAD = { left: 34, right: 14, top: 14, bottom: 26 };
+const PAD = { left: 34, right: 14, top: 22, bottom: 26 };
 
 const utcDay = (date: string) => new Date(`${date}T00:00:00Z`);
 const fmt = (locale: string, date: string, opts: Intl.DateTimeFormatOptions) =>
@@ -31,41 +32,11 @@ function niceScale(dataMax: number) {
   return { max, ticks: Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step) };
 }
 
-/** Smooth line through the points that never overshoots them (monotone cubic, Fritsch-Carlson). */
-function monotonePath(pts: [number, number][]): string {
-  const n = pts.length;
-  if (n === 0) return "";
-  if (n === 1) return `M${pts[0][0]},${pts[0][1]}`;
-  const dx: number[] = [];
-  const slope: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    dx.push(pts[i + 1][0] - pts[i][0]);
-    slope.push((pts[i + 1][1] - pts[i][1]) / dx[i]);
-  }
-  const t = [slope[0]];
-  for (let i = 1; i < n - 1; i++) t.push(slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2);
-  t.push(slope[n - 2]);
-  for (let i = 0; i < n - 1; i++) {
-    if (slope[i] === 0) {
-      t[i] = 0;
-      t[i + 1] = 0;
-      continue;
-    }
-    const a = t[i] / slope[i];
-    const b = t[i + 1] / slope[i];
-    const s = a * a + b * b;
-    if (s > 9) {
-      const tau = 3 / Math.sqrt(s);
-      t[i] = tau * a * slope[i];
-      t[i + 1] = tau * b * slope[i];
-    }
-  }
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const h = dx[i] / 3;
-    d += `C${pts[i][0] + h},${pts[i][1] + t[i] * h} ${pts[i + 1][0] - h},${pts[i + 1][1] - t[i + 1] * h} ${pts[i + 1][0]},${pts[i + 1][1]}`;
-  }
-  return d;
+/** A column with rounded top corners, square at the baseline. */
+function column(x: number, y: number, w: number, bottom: number): string {
+  const h = bottom - y;
+  const r = Math.max(0, Math.min(4, w / 2, h));
+  return `M${x},${bottom}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${bottom}Z`;
 }
 
 /**
@@ -95,19 +66,11 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
     const innerW = Math.max(width - PAD.left - PAD.right, 1);
     const innerH = height - PAD.top - PAD.bottom;
     const scale = niceScale(Math.max(0, ...days.map((d) => Math.max(d.scans, d.completed))));
-    const x = (i: number) => PAD.left + (n <= 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+    const slot = innerW / Math.max(n, 1);
+    const barW = Math.max(2, Math.min(24, slot - Math.max(2, slot * 0.28)));
+    const x = (i: number) => PAD.left + slot * (i + 0.5);
     const y = (v: number) => PAD.top + innerH - (v / scale.max) * innerH;
-    const line = (key: "scans" | "completed") => monotonePath(days.map((d, i) => [x(i), y(d[key])]));
-    const scans = line("scans");
-    return {
-      innerW,
-      scale,
-      x,
-      y,
-      scans,
-      completed: line("completed"),
-      area: n > 1 ? `${scans}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z` : "",
-    };
+    return { slot, barW, scale, x, y };
   }, [days, width, height, n]);
 
   // A label on every day for a week; weekly labels counted back from today for a month.
@@ -116,13 +79,14 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
     [days, n],
   );
   const empty = days.every((d) => d.scans === 0 && d.completed === 0);
+  // The tallest day carries its number, so the peak reads without touching the chart.
+  const peak = empty ? -1 : days.reduce((best, d, i) => (d.scans > days[best].scans ? i : best), 0);
   const current = active !== null && active < n ? days[active] : null;
 
   function pick(clientX: number) {
     const box = wrap.current?.getBoundingClientRect();
     if (!box || n === 0) return;
-    const ratio = (clientX - box.left - PAD.left) / geo.innerW;
-    setActive(Math.min(n - 1, Math.max(0, Math.round(ratio * (n - 1)))));
+    setActive(Math.min(n - 1, Math.max(0, Math.floor((clientX - box.left - PAD.left) / geo.slot))));
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -166,13 +130,6 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
             onPointerDown={(e) => pick(e.clientX)}
             onPointerLeave={() => setActive(null)}
           >
-            <defs>
-              <linearGradient id="trend-area" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
             {geo.scale.ticks.map((tick) => (
               <g key={tick}>
                 <line
@@ -180,11 +137,11 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
                   x2={width - PAD.right}
                   y1={geo.y(tick)}
                   y2={geo.y(tick)}
-                  stroke={tick === 0 ? "var(--color-line-strong)" : "var(--line)"}
+                  stroke={tick === 0 ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.1)"}
                   strokeWidth="1"
                   shapeRendering="crispEdges"
                 />
-                <text x={PAD.left - 8} y={geo.y(tick)} dy="0.32em" textAnchor="end" className="fill-text-muted text-[11px] tabular-nums">
+                <text x={PAD.left - 8} y={geo.y(tick)} dy="0.32em" textAnchor="end" className="fill-text-on-dark text-[12px] tabular-nums">
                   {tick}
                 </text>
               </g>
@@ -195,48 +152,54 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
                 key={days[i].date}
                 x={geo.x(i)}
                 y={height - 6}
-                textAnchor={i === n - 1 ? "end" : "middle"}
-                className="fill-text-muted text-[11px]"
+                textAnchor={i === n - 1 && n > 8 ? "end" : "middle"}
+                className="fill-text-on-dark text-[12px]"
               >
                 {n <= 8 ? fmt(locale, days[i].date, { weekday: "short" }) : shortDate(days[i].date)}
               </text>
             ))}
 
-            {geo.area && <path d={geo.area} fill="url(#trend-area)" />}
-            <path d={geo.completed} fill="none" stroke="var(--chart-2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <path d={geo.scans} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-
-            {/* Today: the one point marked without hovering. */}
-            {!current && n > 0 && !empty && (
-              <circle cx={geo.x(n - 1)} cy={geo.y(days[n - 1].scans)} r="4" fill="var(--accent)" stroke="var(--sheet)" strokeWidth="2" />
+            {current && (
+              <rect x={cx - geo.slot / 2} y={PAD.top} width={geo.slot} height={geo.y(0) - PAD.top} rx="4" fill="rgba(255,255,255,0.1)" />
             )}
 
-            {current && (
-              <g>
-                <line x1={cx} x2={cx} y1={PAD.top} y2={geo.y(0)} stroke="var(--color-line-strong)" strokeWidth="1" />
-                {TREND_SERIES.map((s) => (
-                  <circle key={s.key} cx={cx} cy={geo.y(current[s.key])} r="4.5" fill={s.color} stroke="var(--sheet)" strokeWidth="2" />
-                ))}
-              </g>
+            {days.map((d, i) => {
+              const left = geo.x(i) - geo.barW / 2;
+              const total = Math.max(d.scans, d.completed);
+              return (
+                <g key={d.date} className="score-cols" style={{ animationDelay: `${i * 12}ms` }}>
+                  {total > 0 && <path d={column(left, geo.y(total), geo.barW, geo.y(0))} fill={i === peak ? "#a89f8c" : "var(--score-rest)"} />}
+                  {/* A 2px gap in the surface colour keeps the two parts apart without an outline. */}
+                  {d.completed > 0 && total > d.completed && (
+                    <rect x={left} y={geo.y(d.completed) - 2} width={geo.barW} height="4" fill="var(--night)" />
+                  )}
+                  {d.completed > 0 && <path d={column(left, geo.y(d.completed), geo.barW, geo.y(0))} fill="var(--gold)" />}
+                </g>
+              );
+            })}
+            {peak >= 0 && !current && (
+              <text x={geo.x(peak)} y={geo.y(days[peak].scans) - 7} textAnchor="middle" fontSize="13" fontWeight="700" className="fill-white tabular-nums">
+                {days[peak].scans}
+              </text>
             )}
           </svg>
         )}
 
         {empty && width > 0 && (
-          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-text-2 pointer-events-none">
+          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-text-on-dark pointer-events-none">
             {t.chartEmpty}
           </p>
         )}
 
         {current && (
           <div
-            className="absolute top-2 z-10 pointer-events-none rounded-xl bg-sheet border border-line shadow-v2-elevated px-3 py-2 min-w-[150px]"
+            className="absolute top-2 z-10 pointer-events-none rounded-xl bg-sheet text-ink shadow-v2-elevated px-3 py-2 min-w-[150px]"
             style={tipOnLeft ? { right: width - cx + 12 } : { left: cx + 12 }}
           >
             <p className="text-xs text-text-2">{longDate(current.date)}</p>
             {TREND_SERIES.map((s) => (
               <p key={s.key} className="mt-1 flex items-center gap-2 text-sm">
-                <span aria-hidden className="w-3 h-0.5 rounded-full shrink-0" style={{ background: s.color }} />
+                <span aria-hidden className="w-2.5 h-2.5 rounded-[2px] shrink-0" style={{ background: s.color }} />
                 <span className="font-semibold text-ink tabular-nums">{current[s.key]}</span>
                 <span className="text-text-2">{t[s.labelKey]}</span>
               </p>

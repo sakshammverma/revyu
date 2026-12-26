@@ -139,7 +139,7 @@ export function StartSlide({ kit, name, onEnd }: { kit: SalesKit; name: string; 
       <ol className="grid grid-cols-3 gap-2 border-t border-line pt-2.5 sm:pt-5">
         {NEXT_STEPS.map((s, i) => (
           <li key={s.title} className="flex items-start gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[12px] font-semibold text-accent">
               {i + 1}
             </span>
             <span className="min-w-0 text-[13px] leading-snug sm:text-sm">

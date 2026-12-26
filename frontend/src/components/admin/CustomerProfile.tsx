@@ -42,7 +42,7 @@ function Loaded({ c, detail, reload }: { c: Profile; detail: OutletDetail; reloa
   return (
     <div className="flex flex-col gap-5">
       {/* Identity + one-tap contact */}
-      <header className="v2-sheet border border-line p-5 sm:p-6">
+      <header className="v2-sheet p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -69,7 +69,7 @@ function Loaded({ c, detail, reload }: { c: Profile; detail: OutletDetail; reloa
             role="status"
             className={`mt-5 rounded-xl border p-4 ${c.health === "at_risk" ? "bg-alert-50 border-alert/20" : "bg-warning-50 border-warning/25"}`}
           >
-            <p className={`text-xs font-bold uppercase tracking-wider ${h.text}`}>Why this needs you</p>
+            <p className={`text-xs font-bold ${h.text}`}>Why this needs you</p>
             <ul className="mt-2 flex flex-col gap-1">
               {c.reasons.map((r) => (
                 <li key={r} className="text-sm text-ink flex gap-2">
@@ -121,7 +121,7 @@ function Loaded({ c, detail, reload }: { c: Profile; detail: OutletDetail; reloa
           />
           {detail.payments.length > 0 && (
             <>
-              <p className="mt-5 mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted">Payments</p>
+              <p className="mt-5 mb-1 text-xs font-semibold text-text-muted">Payments</p>
               <ul className="divide-y divide-line text-sm">
                 {detail.payments.map((p, i) => (
                   <li key={i} className="py-2 flex items-center justify-between gap-3">
@@ -192,9 +192,9 @@ function Action({ href, icon, label, external, primary }: { href: string; icon: 
 
 function Stat({ label, value, note, children }: { label: string; value: string; note?: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-sheet p-4 sm:p-5 min-w-0">
-      <p className="text-xs font-semibold uppercase tracking-wider text-text-2">{label}</p>
-      <p className="mt-2 text-2xl sm:text-[28px] leading-none font-bold tracking-tight tabular-nums text-ink truncate">{value}</p>
+    <div className="rounded-[var(--r-card)] bg-sheet p-4 sm:p-5 min-w-0">
+      <p className="text-xs font-semibold text-text-2">{label}</p>
+      <p className="mt-3 font-display text-3xl leading-none tabular-nums text-ink truncate">{value}</p>
       {(note || children) && (
         <div className="mt-2 text-xs text-text-2 leading-snug flex flex-wrap items-center gap-x-1.5">
           {note}
@@ -254,7 +254,7 @@ function ActivityChart({ series }: { series: Profile["series"] }) {
             {/* Recessive grid: baseline, midline, top */}
             {[0, 0.5, 1].map((f) => (
               <div key={f} aria-hidden className="absolute left-8 right-0 border-t border-line" style={{ bottom: `${f * 100}%` }}>
-                <span className="absolute -left-8 -translate-y-1/2 w-6 text-right text-[11px] text-text-muted tabular-nums">
+                <span className="absolute -left-8 -translate-y-1/2 w-6 text-right text-[12px] text-text-muted tabular-nums">
                   {Math.round(top * f)}
                 </span>
               </div>
@@ -293,7 +293,7 @@ function ActivityChart({ series }: { series: Profile["series"] }) {
               {active && hover !== null && (
                 <div
                   role="presentation"
-                  className="pointer-events-none absolute -top-2 -translate-y-full z-10 rounded-lg bg-ink text-white px-3 py-2 text-xs shadow-lg whitespace-nowrap"
+                  className="pointer-events-none absolute -top-2 -translate-y-full z-10 rounded-lg bg-night text-white px-3 py-2 text-xs shadow-lg whitespace-nowrap"
                   style={{ left: `clamp(0px, calc(${((hover + 0.5) / series.length) * 100}% - 70px), calc(100% - 140px))` }}
                 >
                   <p className="font-semibold">{label(active.day)}</p>
@@ -304,7 +304,7 @@ function ActivityChart({ series }: { series: Profile["series"] }) {
               )}
             </div>
           </div>
-          <div aria-hidden className="pl-8 mt-2 flex justify-between text-[11px] text-text-muted">
+          <div aria-hidden className="pl-8 mt-2 flex justify-between text-[12px] text-text-muted">
             <span>{shortDate(`${series[0].day}T12:00:00`)}</span>
             <span>{shortDate(`${series[Math.floor(series.length / 2)].day}T12:00:00`)}</span>
             <span>Today</span>
@@ -353,7 +353,7 @@ function Messages({ items }: { items: OutletDetail["notifications"] }) {
 
 function AdminControls({ detail, outletId, reload }: { detail: OutletDetail; outletId: string; reload: () => void }) {
   return (
-    <details className="group v2-sheet border border-line">
+    <details className="group v2-sheet">
       <summary className="list-none cursor-pointer p-4 sm:p-6 flex items-center justify-between gap-3 min-h-[44px]">
         <span>
           <span className="block font-semibold text-ink">Admin controls</span>

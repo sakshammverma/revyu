@@ -46,7 +46,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
         }
         failed={(retry) => (
           <main className="min-h-screen bg-bg flex items-center justify-center p-4">
-            <div role="alert" className="v2-sheet border border-line p-8 text-center max-w-md w-full">
+            <div role="alert" className="v2-sheet p-8 text-center max-w-md w-full">
               <p className="font-display text-xl text-ink">{st.loadFailedTitle}</p>
               <p className="text-sm text-text-2 mt-1">{st.loadFailedBody}</p>
               <Button onClick={retry} className="mt-4">

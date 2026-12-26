@@ -125,7 +125,7 @@ export function RewardsTab({ api, reload, toast }: TabProps) {
           [t.statBadges, s.badges_awarded],
           [t.statRewards, s.rewards_redeemed],
         ].map(([l, v]) => (
-          <div key={l} className="v2-sheet border border-line p-3.5">
+          <div key={l} className="v2-sheet p-3.5">
             <p className="text-2xl font-bold text-ink">{v}</p>
             <p className="text-xs text-text-2">{l}</p>
           </div>
@@ -143,7 +143,7 @@ export function RewardsTab({ api, reload, toast }: TabProps) {
           <ol className="flex flex-col gap-2">
             {data.badges.filter((b) => b.active).map((b) => (
               <li key={b.id}>
-                <button type="button" onClick={() => { setError(null); setDraft(b); }} className="w-full text-left rounded-xl border border-line p-3.5 flex items-center gap-3 hover:border-[#bfc8ca]">
+                <button type="button" onClick={() => { setError(null); setDraft(b); }} className="w-full text-left rounded-xl border border-line p-3.5 flex items-center gap-3 hover:border-line-strong">
                   <span className="w-10 h-10 rounded-xl bg-accent-50 text-accent-hover flex items-center justify-center shrink-0"><Icon name={b.icon} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink">{b.name} <span className="font-normal text-text-2">· {t.visits(b.visits_required)}</span></span>

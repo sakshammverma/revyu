@@ -84,20 +84,34 @@ export const common = defineStrings({
 });
 
 /** Labels for the sidebar, the phone tab bar and the More page (keyed by route). */
+type NavEntry = { label: string; note: string; tab?: string };
+type NavHref =
+  | "/app" | "/app/google" | "/app/competitors" | "/app/qr" | "/app/feedback" | "/app/insights"
+  | "/app/regulars" | "/app/hub" | "/app/billing" | "/app/referrals" | "/app/grow" | "/app/more";
+type NavText = Record<NavHref, NavEntry> & {
+  groups: Record<"Home" | "Found" | "Trusted" | "Back" | "Account", string>;
+  dashboardTitle: string;
+  skipToContent: string;
+  mainNav: string;
+  homeLink: string;
+  waiting: (n: number) => string;
+};
+
 export const navText = defineStrings({
   en: {
-    "/app": { label: "Overview", note: "How your QR code is performing" },
-    "/app/feedback": { label: "Feedback", note: "Private messages from customers" },
-    "/app/insights": { label: "Insights", note: "Funnel, top compliments and your rating" },
-    "/app/qr": { label: "QR & Print", note: "Your QR code and print-ready files" },
-    "/app/hub": { label: "Customer page", tab: "Page", note: "Links, menu, rewards and what customers see after scanning" },
-    "/app/competitors": { label: "Competitors", note: "Follow nearby businesses and see who is gaining reviews" },
-    "/app/grow": { label: "Grow", note: "Website, video, content and automation services" },
-    "/app/referrals": { label: "Refer & save", note: "70% off when a referral subscribes" },
+    "/app": { label: "Overview", tab: "Home", note: "Your rating, your scans and today’s small jobs" },
+    "/app/google": { label: "Google listing", tab: "Google", note: "Complete your listing, your shop page and replies" },
+    "/app/competitors": { label: "Nearby shops", note: "See who near you is gaining reviews" },
+    "/app/qr": { label: "QR & ask", tab: "QR", note: "Your QR code, print files and WhatsApp link" },
+    "/app/feedback": { label: "Private messages", note: "What customers told only you" },
+    "/app/insights": { label: "Insights", note: "What customers praise and where they stop" },
+    "/app/regulars": { label: "Regulars", note: "Who comes often and who stopped coming" },
+    "/app/hub": { label: "Rewards & page", note: "Rewards, menu, links and what customers see" },
     "/app/billing": { label: "Billing", note: "Your plan, payments and invoices" },
+    "/app/referrals": { label: "Refer & save", note: "70% off when a referral subscribes" },
+    "/app/grow": { label: "Services", note: "Website, video and content, done for you" },
     "/app/more": { label: "More", note: "" },
-    groups: { Daily: "Daily", Setup: "Setup", Grow: "Grow", Account: "Account" },
-    growSection: "Grow your business",
+    groups: { Home: "", Found: "Get found", Trusted: "Get trusted", Back: "Get them back", Account: "Account" },
     dashboardTitle: "Dashboard",
     skipToContent: "Skip to content",
     mainNav: "Main",
@@ -105,18 +119,19 @@ export const navText = defineStrings({
     waiting: (n: number) => `${n} waiting`,
   } as NavText,
   hi: {
-    "/app": { label: "सारांश", note: "आपका QR कोड कैसा चल रहा है" },
-    "/app/feedback": { label: "फ़ीडबैक", note: "ग्राहकों के निजी मैसेज" },
-    "/app/insights": { label: "इनसाइट्स", note: "फ़नल, सबसे ज़्यादा तारीफ़ें और आपकी रेटिंग" },
-    "/app/qr": { label: "QR और प्रिंट", note: "आपका QR कोड और प्रिंट के लिए तैयार फ़ाइलें" },
-    "/app/hub": { label: "ग्राहक पेज", tab: "पेज", note: "लिंक, मेन्यू, रिवॉर्ड्स और स्कैन के बाद ग्राहक क्या देखते हैं" },
-    "/app/competitors": { label: "प्रतिस्पर्धी", note: "आस-पास की दुकानों पर नज़र रखें, देखें किसे ज़्यादा रिव्यू मिल रहे हैं" },
-    "/app/grow": { label: "ग्रोथ", note: "वेबसाइट, वीडियो, कंटेंट और ऑटोमेशन सेवाएँ" },
-    "/app/referrals": { label: "रेफ़र करें, बचाएँ", note: "आपके रेफ़रल के सब्सक्राइब करने पर 70% छूट" },
+    "/app": { label: "सारांश", tab: "होम", note: "आपकी रेटिंग, स्कैन और आज के छोटे काम" },
+    "/app/google": { label: "Google लिस्टिंग", tab: "Google", note: "लिस्टिंग, दुकान पेज और रिव्यू के जवाब" },
+    "/app/competitors": { label: "आस-पास की दुकानें", note: "देखें पास में किसे ज़्यादा रिव्यू मिल रहे हैं" },
+    "/app/qr": { label: "QR और लिंक", tab: "QR", note: "QR कोड, प्रिंट फ़ाइलें और WhatsApp लिंक" },
+    "/app/feedback": { label: "निजी मैसेज", note: "जो ग्राहकों ने सिर्फ़ आपको बताया" },
+    "/app/insights": { label: "इनसाइट्स", note: "ग्राहक क्या पसंद करते हैं और कहाँ रुकते हैं" },
+    "/app/regulars": { label: "पक्के ग्राहक", tab: "ग्राहक", note: "कौन बार-बार आता है, किसने आना छोड़ दिया" },
+    "/app/hub": { label: "रिवॉर्ड्स और पेज", note: "रिवॉर्ड्स, मेन्यू, लिंक और ग्राहक को क्या दिखता है" },
     "/app/billing": { label: "बिलिंग", note: "आपका प्लान, भुगतान और इनवॉइस" },
+    "/app/referrals": { label: "रेफ़र करें, बचाएँ", note: "आपके रेफ़रल के सब्सक्राइब करने पर 70% छूट" },
+    "/app/grow": { label: "सेवाएँ", note: "वेबसाइट, वीडियो और कंटेंट, हम बनाकर देते हैं" },
     "/app/more": { label: "और", note: "" },
-    groups: { Daily: "रोज़ाना", Setup: "सेटअप", Grow: "ग्रोथ", Account: "अकाउंट" },
-    growSection: "बिज़नेस बढ़ाएँ",
+    groups: { Home: "", Found: "लोग आपको ढूँढें", Trusted: "भरोसा करें", Back: "दोबारा आएँ", Account: "अकाउंट" },
     dashboardTitle: "डैशबोर्ड",
     skipToContent: "सीधे कंटेंट पर जाएँ",
     mainNav: "मुख्य मेन्यू",
@@ -124,17 +139,6 @@ export const navText = defineStrings({
     waiting: (n) => `${n} बाकी`,
   },
 });
-
-type NavEntry = { label: string; note: string; tab?: string };
-type NavText = Record<"/app" | "/app/feedback" | "/app/insights" | "/app/qr" | "/app/hub" | "/app/competitors" | "/app/grow" | "/app/referrals" | "/app/billing" | "/app/more", NavEntry> & {
-  groups: Record<"Daily" | "Setup" | "Grow" | "Account", string>;
-  growSection: string;
-  dashboardTitle: string;
-  skipToContent: string;
-  mainNav: string;
-  homeLink: string;
-  waiting: (n: number) => string;
-};
 
 type OutletStateKey = "trial" | "active" | "locked" | "past_due" | "suspended" | "deactivated" | "pending_payment" | "pending_approval" | "rejected";
 
