@@ -22,6 +22,24 @@ export interface SalesSession {
   role: SalesRole;
 }
 
+/** GET /api/marketing/usage: Google calls, shared by the whole product. */
+export interface GoogleUsage {
+  /** Text searches today, and the daily limit set in Google Cloud. */
+  today: number;
+  daily_limit: number;
+  /** The free monthly allowance closest to running out (counted since 2026-12-29). */
+  month: number;
+  month_free: number;
+  /** ISO times the limits start again (midnight Pacific). */
+  day_resets_at: string;
+  month_resets_at: string;
+  /** "day_spent": Google itself refused a call today. "month_spent": we stopped, so Google can't charge. */
+  level: "ok" | "low" | "day_spent" | "month_spent";
+  demos_left: number;
+  /** Most of that allowance is used. */
+  month_low: boolean;
+}
+
 /** GET /api/marketing/search?q=&lat=&lng= */
 export interface SalesSearchResponse {
   results: PlaceSearchResult[];

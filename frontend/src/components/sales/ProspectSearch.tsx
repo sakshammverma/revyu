@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import { useSalesSession } from "@/components/sales/SalesGate";
+import { UsageNotice } from "@/components/sales/UsageNotice";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { formatDistance } from "@/lib/distance";
@@ -26,7 +28,7 @@ export function readRecent(): RecentShop[] {
 
 function searchError(e: unknown): string {
   if (e instanceof SalesApiError) {
-    if (e.code === "PLACES_QUOTA") return "Today's Google search limit is used up. Open a recent shop, or raise the limit in Google Cloud.";
+    if (e.code === "PLACES_QUOTA") return "Today's Google searches are used up. Try again after the time shown above.";
     if (e.status === 503) return "Google search is unavailable right now. Try again in a minute.";
     if (e.status === 429) return "Search limit reached for now. Try again later, or open a recent shop.";
     if (e.status === 0) return "No connection. Check the internet and try again.";
@@ -58,6 +60,8 @@ export function ProspectSearch({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<PlaceSearchResult[] | null>(null);
+  const [searches, setSearches] = useState(0);
+  const { role } = useSalesSession();
   const position = useDevicePosition();
   const [recent, setRecent] = useState<RecentShop[]>([]);
 
@@ -82,6 +86,7 @@ export function ProspectSearch({
       setError(searchError(err));
     } finally {
       setBusy(false);
+      setSearches((n) => n + 1);
     }
   }
 
@@ -101,6 +106,8 @@ export function ProspectSearch({
 
         <h1 className="font-display text-4xl text-ink mt-10 tracking-tight">Find the shop</h1>
         <p className="text-text-2 mt-2">Search its Google listing. The demo is built from its public numbers.</p>
+
+        <UsageNotice role={role} refresh={searches} />
 
         {notice && (
           <p role="alert" className="mt-5 rounded-[var(--r-control)] border border-alert/30 bg-alert-50 px-4 py-3 text-sm text-alert">

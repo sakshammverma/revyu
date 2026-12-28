@@ -5,6 +5,7 @@
  * Never used for trial metering (C-2).
  */
 import { getEnv } from "@/server/env";
+import { callGoogle, GoogleLimitError } from "./googleUsage";
 
 const PLACES_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
 const PLACES_AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete";
@@ -77,9 +78,14 @@ export function searchFrom(request: Request): SearchFrom {
 
 /** Raised when the Places API key is not configured or the call fails. */
 export class PlacesUnavailableError extends Error {
-  /** Google answered 429: the Cloud project's own daily or per-minute limit is used up. */
-  get quota(): boolean {
-    return this.message.endsWith("HTTP 429");
+  /** A limit is used up: Google's (429), or our own monthly stop. */
+  quota = false;
+
+  static from(what: string, err: unknown): PlacesUnavailableError {
+    const reason = err instanceof Error ? err.message : String(err);
+    const out = new PlacesUnavailableError(`${what} failed: ${reason}`);
+    out.quota = err instanceof GoogleLimitError || reason === "HTTP 429";
+    return out;
   }
 }
 
@@ -99,6 +105,14 @@ function fakeHash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
   return h % 100000;
+}
+
+export function textSearch(body: Record<string, unknown>, fields: string): Promise<Response> {
+  return callGoogle("text", PLACES_SEARCH_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": getEnv().googlePlacesApiKey, "X-Goog-FieldMask": fields },
+    body: JSON.stringify(body),
+  });
 }
 
 export async function searchPlaces(
@@ -132,22 +146,15 @@ export async function searchPlaces(
   }
 
   try {
-    const resp = await fetch(PLACES_SEARCH_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": env.googlePlacesApiKey,
-        "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.location",
-      },
-      body: JSON.stringify({
+    const resp = await textSearch(
+      {
         textQuery: near ? `${query} near ${near}` : query,
         languageCode: "en",
         regionCode: from.country,
         ...locationBias(from),
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
+      },
+      "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.location",
+    );
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = (await resp.json()) as {
       places?: {
@@ -168,13 +175,13 @@ export async function searchPlaces(
       ...(from.exact && from.at && p.location ? { distance_m: metresBetween(from.at, p.location) } : {}),
     }));
   } catch (err) {
-    throw new PlacesUnavailableError(`Places search failed: ${err instanceof Error ? err.message : err}`);
+    throw PlacesUnavailableError.from("Places search", err);
   }
 }
 
 /** Google's type-ahead: finds "Nirmal Momos Point" from "nirmal mom", which the text search can't. */
 async function autocompletePlaces(query: string, from: SearchFrom): Promise<PlaceResult[]> {
-  const resp = await fetch(PLACES_AUTOCOMPLETE_URL, {
+  const resp = await callGoogle("autocomplete", PLACES_AUTOCOMPLETE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": getEnv().googlePlacesApiKey },
     body: JSON.stringify({
@@ -184,7 +191,6 @@ async function autocompletePlaces(query: string, from: SearchFrom): Promise<Plac
       ...locationBias(from),
       ...(from.exact && from.at ? { origin: from.at } : {}),
     }),
-    signal: AbortSignal.timeout(10_000),
   });
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const data = (await resp.json()) as {
@@ -271,15 +277,14 @@ export async function getPlaceSnapshot(placeId: string): Promise<[rating: number
     throw new PlacesUnavailableError("GOOGLE_PLACES_API_KEY is not configured");
   }
   try {
-    const resp = await fetch(PLACES_DETAILS_URL + encodeURIComponent(placeId), {
+    const resp = await callGoogle("details", PLACES_DETAILS_URL + encodeURIComponent(placeId), {
       headers: { "X-Goog-Api-Key": env.googlePlacesApiKey, "X-Goog-FieldMask": "rating,userRatingCount" },
-      signal: AbortSignal.timeout(10_000),
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = (await resp.json()) as { rating?: number; userRatingCount?: number };
     return [data.rating ?? null, data.userRatingCount ?? null];
   } catch (err) {
-    throw new PlacesUnavailableError(`Places details failed: ${err instanceof Error ? err.message : err}`);
+    throw PlacesUnavailableError.from("Places details", err);
   }
 }
 
@@ -393,9 +398,8 @@ export async function placeCountry(placeId: string): Promise<string | null> {
   const env = getEnv();
   if (!env.googlePlacesApiKey) return null;
   try {
-    const resp = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+    const resp = await callGoogle("address", PLACES_DETAILS_URL + encodeURIComponent(placeId), {
       headers: { "X-Goog-Api-Key": env.googlePlacesApiKey, "X-Goog-FieldMask": "addressComponents" },
-      signal: AbortSignal.timeout(10_000),
     });
     if (!resp.ok) return null;
     const data = (await resp.json()) as { addressComponents?: { shortText?: string; types?: string[] }[] };

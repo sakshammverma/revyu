@@ -6,6 +6,12 @@ vi.mock("@/server/env", async (importOriginal) => {
   return { ...actual, getEnv: () => ({ ...actual.getEnv(), ...envOverride }) };
 });
 
+// These tests fake Google, so they must not add to the real count.
+vi.mock("./googleUsage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./googleUsage")>()),
+  callGoogle: (_kind: string, url: string, init: RequestInit) => fetch(url, init),
+}));
+
 import { makeRequest } from "@/server/testing/helpers";
 import {
   AmbiguousPlaceError,

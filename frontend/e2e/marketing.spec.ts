@@ -59,6 +59,11 @@ const SEARCH = {
   results: [{ place_id: PLACE_ID, name: SHOP, address: "Lajpat Nagar, New Delhi", rating: 4.3, review_count: 47 }],
 };
 
+const USAGE = {
+  today: 12, daily_limit: 100, month: 40, month_free: 7000, day_resets_at: "2026-12-30T08:00:00Z", month_resets_at: "2027-01-01T08:00:00Z",
+  level: "ok", demos_left: 44, month_low: false,
+};
+
 /** Fakes the two Google-backed routes. Anything else under /api/marketing hits the real server. */
 async function fakeGoogle(page: Page) {
   await page.route("**/api/marketing/search**", (route) => route.fulfill({ json: SEARCH }));
@@ -155,6 +160,46 @@ test.describe("sales deck", () => {
     await expect(half).toContainText("170 m away");
     await expect(half).not.toContainText("No rating"); // not looked up is not the same as none
     await expect(page.getByRole("button", { name: new RegExp(SHOP) }).first()).toContainText("1.4 km away");
+  });
+
+  test("warns before Google's daily searches run out, on the search screen only", async ({ page }) => {
+    let usage: Record<string, unknown> = USAGE;
+    await page.route("**/api/marketing/usage", (route) => route.fulfill({ json: usage }));
+    await unlocked(page);
+    await page.goto("/marketing");
+    await expect(page.getByText("About 44 demos left today. 12 of 100 Google searches used today.")).toBeVisible();
+
+    // The count is read again after a search.
+    usage = { ...USAGE, today: 90, demos_left: 5, level: "low", month: 6000, month_low: true };
+    await page.getByLabel("Shop name and area").fill("Gupta Sweets");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText("About 5 demos left today", { exact: true })).toBeVisible();
+    await expect(page.getByText("6,000 of 7,000 free Google searches used this month.")).toBeVisible(); // founder only
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, "usage-low.png") });
+
+    await page.getByRole("button", { name: new RegExp(SHOP) }).first().click();
+    await expect(page.getByRole("heading", { name: `${SHOP} on Google today.` })).toBeVisible();
+    await expect(page.getByText(/demos left/)).toHaveCount(0);
+
+    usage = { ...USAGE, today: 71, demos_left: 0, level: "day_spent" };
+    await page.evaluate(() => sessionStorage.removeItem("revyu:sales:deck"));
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/marketing");
+    await expect(page.getByText("Today’s Google searches are used up")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Search", exact: true })).toBeInViewport({ ratio: 1 });
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, "usage-spent.png") });
+    await axe(page);
+
+    usage = { ...USAGE, month: 7000, demos_left: 0, level: "month_spent", month_low: true };
+    await page.reload();
+    await expect(page.getByText("This month’s free Google searches are used up")).toBeVisible();
+    await expect(page.getByText("New demos won’t open until 1 January.")).toBeVisible();
+
+    // A count that can't be read says so, and never blocks searching.
+    await page.route("**/api/marketing/usage", (route) => route.fulfill({ status: 500, json: {} }));
+    await page.reload();
+    await expect(page.getByText("Couldn’t read how many Google searches are left.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
   });
 
   test("the presenter can correct what the shop sells and compare again", async ({ page }) => {

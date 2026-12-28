@@ -8,6 +8,7 @@
 import { API_BASE } from "@/lib/api-base";
 import {
   SALES_PIN_KEY,
+  type GoogleUsage,
   type PlaceSearchResult,
   type Prospect,
   type SalesKit,
@@ -89,6 +90,10 @@ async function get<T>(path: string, pin?: string): Promise<T> {
 /** Checks a PIN (the given one, else the stored one) and returns who it unlocks. */
 export function getSession(pin?: string): Promise<SalesSession> {
   return get<SalesSession>("/api/marketing/session", pin);
+}
+
+export function getUsage(): Promise<GoogleUsage> {
+  return get<GoogleUsage>("/api/marketing/usage");
 }
 
 /** `at` is this device's position, so the shop you are standing in comes first. */

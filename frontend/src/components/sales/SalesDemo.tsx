@@ -51,7 +51,7 @@ function remember(shop: ShopPick, name: string): void {
 
 function buildError(e: unknown): string {
   if (e instanceof SalesApiError) {
-    if (e.code === "PLACES_QUOTA") return "Today's Google search limit is used up, so the demo couldn't be built. Raise the limit in Google Cloud.";
+    if (e.code === "PLACES_QUOTA") return "Today's Google searches are used up, so the demo couldn't be built.";
     if (e.status === 503) return "Google is unavailable right now, so the demo couldn't be built. Try again in a minute.";
     if (e.status === 429) return "The demo limit is reached for now. Try again later.";
     if (e.status === 404) return "Google couldn't find that listing. Search again.";

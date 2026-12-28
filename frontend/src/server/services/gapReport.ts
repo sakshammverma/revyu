@@ -10,10 +10,10 @@
 import { schema, type DbLike } from "@/server/db";
 import { getEnv } from "@/server/env";
 import { sendEmail } from "@/server/notifications";
+import { callGoogle } from "./googleUsage";
 import { fit, isChain, clean, nicheFor, nicheFromText, type Fit, type Niche } from "./niche";
-import { metresBetween, PlacesUnavailableError } from "./places";
+import { metresBetween, PlacesUnavailableError, textSearch } from "./places";
 
-const SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
 const DETAILS_URL = "https://places.googleapis.com/v1/places/";
 const SEARCH_RADIUS_M = 3000;
 
@@ -215,7 +215,7 @@ async function fetchBusinesses(placeId: string, sells: string | null): Promise<L
   }
   const key = env.googlePlacesApiKey;
   try {
-    const det = await fetch(`${DETAILS_URL}${encodeURIComponent(placeId)}?languageCode=en`, {
+    const det = await callGoogle("details", `${DETAILS_URL}${encodeURIComponent(placeId)}?languageCode=en`, {
       headers: {
         "X-Goog-Api-Key": key,
         // rating already makes this an Enterprise call; every other field here is Enterprise
@@ -223,7 +223,6 @@ async function fetchBusinesses(placeId: string, sells: string | null): Promise<L
         "X-Goog-FieldMask":
           "id,displayName,rating,userRatingCount,location,primaryType,types,primaryTypeDisplayName,shortFormattedAddress,addressComponents,nationalPhoneNumber,websiteUri,regularOpeningHours.periods,photos.name",
       },
-      signal: AbortSignal.timeout(10_000),
     });
     if (!det.ok) throw new Error(`HTTP ${det.status}`);
     const d = (await det.json()) as PlaceJson;
@@ -234,29 +233,22 @@ async function fetchBusinesses(placeId: string, sells: string | null): Promise<L
 
     // A text search for what the shop sells, nearest first. Searching by Google's category
     // instead compared a momos stall with every big restaurant around.
-    const near = await fetch(SEARCH_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask":
-          "places.id,places.displayName,places.rating,places.userRatingCount,places.location,places.primaryType,places.types,places.businessStatus",
-      },
-      body: JSON.stringify({
+    const near = await textSearch(
+      {
         textQuery: niche.query,
         locationBias: { circle: { center: d.location, radius: SEARCH_RADIUS_M } },
         rankPreference: "DISTANCE",
         languageCode: "en",
         pageSize: 20,
         ...(base.shop.country_code ? { regionCode: base.shop.country_code } : {}),
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
+      },
+      "places.id,places.displayName,places.rating,places.userRatingCount,places.location,places.primaryType,places.types,places.businessStatus",
+    );
     if (!near.ok) throw new Error(`HTTP ${near.status}`);
     const places = ((await near.json()) as { places?: PlaceJson[] }).places ?? [];
     return { ...base, competitors: pickRivals(d, niche, places), comparedWith: niche.query };
   } catch (err) {
-    throw new PlacesUnavailableError(`Places lookup failed: ${err instanceof Error ? err.message : err}`);
+    throw PlacesUnavailableError.from("Places lookup", err);
   }
 }
 
