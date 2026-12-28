@@ -27,7 +27,7 @@ export function QrStandeeCard({ outletId, slug, businessName }: { outletId: stri
 
   return (
     <section className="v2-sheet overflow-hidden flex flex-col">
-      <div className="flex flex-1 items-center justify-center bg-mint-50 px-6 py-7">
+      <div className="flex flex-1 items-center justify-center bg-sun px-6 py-7">
         <QrSign outletId={outletId} businessName={businessName} />
       </div>
 

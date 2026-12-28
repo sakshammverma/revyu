@@ -4,6 +4,7 @@ import { MarketingPage } from "@/components/chrome/MarketingPage";
 import { Icon } from "@/components/hub/Icons";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PEOPLE } from "@/lib/marketing/people";
 import { SameAtEveryStar } from "@/components/marketing/SameAtEveryStar";
 import { pageMetadata } from "@/lib/seo";
 
@@ -30,6 +31,9 @@ export default function CompliancePage() {
       <PageHero
         title="Built to keep your Google listing safe."
         lead="If a review tool breaks Google’s rules, Google acts against your shop, not the tool. So we built the rules into the product."
+        tone="firozi"
+        person={PEOPLE.salon}
+        personAlt="A barber with his arms crossed, holding scissors and a comb"
       />
       <section aria-label="Our rules" className="mx-auto max-w-[1200px] px-5 py-14 sm:px-10 sm:py-20">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

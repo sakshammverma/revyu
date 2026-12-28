@@ -234,6 +234,8 @@ export interface BillingStatus {
   credits_left: number | null;
   scans_waiting: number;
   can_pay: boolean;
+  /** Payment was authorised at signup, or a plan is running: nothing left for the owner to do. */
+  payment_set_up?: boolean;
   /** A paid plan is running and can be cancelled (at the end of the paid period, no refund). */
   can_cancel?: boolean;
   /** Set once the owner has cancelled: access and collection continue until then. */

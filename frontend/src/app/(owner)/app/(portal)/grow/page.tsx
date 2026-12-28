@@ -68,7 +68,7 @@ export default function GrowPage() {
               <li key={s.id} className={i < 2 ? "xl:col-span-3" : "xl:col-span-2"}>
                 <Link
                   href={open ? `/app/grow/requests/${open.id}` : `/app/grow/${s.key}`}
-                  className={`${i === 0 ? "night-surface rounded-[var(--r-card)]" : i === 1 ? "mint-surface rounded-[var(--r-card)]" : "v2-sheet"} group p-6 sm:p-7 h-full ${i < 2 ? "min-h-[240px]" : "min-h-[210px]"} flex flex-col gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
+                  className={`${i === 0 ? "night-surface rounded-[var(--r-card)]" : i === 1 ? "sun-surface rounded-[var(--r-card)]" : "v2-sheet"} group p-6 sm:p-7 h-full ${i < 2 ? "min-h-[240px]" : "min-h-[210px]"} flex flex-col gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
                 >
                   <span aria-hidden className={`w-12 h-12 rounded-[10px] ${i === 0 ? "bg-mint text-ink" : "bg-night text-mint"} flex items-center justify-center text-xl`}>{ICON[s.key] ?? "✦"}</span>
                   <span>

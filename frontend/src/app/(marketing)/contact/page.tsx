@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { MarketingPage } from "@/components/chrome/MarketingPage";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PEOPLE } from "@/lib/marketing/people";
 import { BUSINESS, businessMailto, businessTelHref } from "@/lib/business";
 import { supportWhatsAppHref } from "@/lib/support";
 import { pageMetadata } from "@/lib/seo";
@@ -20,11 +21,11 @@ export default function ContactPage() {
   const whatsApp = supportWhatsAppHref("Hi Revyu, I have a question.");
   return (
     <MarketingPage>
-      <PageHero title="Talk to us." lead="Ask in Hindi or English. A person replies within one business day.">
+      <PageHero tone="sky" person={PEOPLE.chai} personAlt="A medical store owner sitting with a glass of chai, looking at her phone" title="Talk to us." lead="Ask in Hindi or English. A person replies within one business day.">
         <div className="flex flex-wrap gap-3">
-          <a href={businessMailto} className="btn-primary min-h-[56px] px-7 text-lg">{BUSINESS.email}</a>
-          {whatsApp && <a href={whatsApp} target="_blank" rel="noopener noreferrer" className="btn-primary min-h-[56px] px-7 text-lg">WhatsApp</a>}
-          {BUSINESS.phone && tel ? <a href={tel} className="btn-primary min-h-[56px] px-7 text-lg">{BUSINESS.phone}</a> : null}
+          <a href={businessMailto} className="inline-flex min-h-[58px] items-center justify-center rounded-2xl bg-[#07301f] px-7 text-lg font-bold text-white hover:bg-night-2">{BUSINESS.email}</a>
+          {whatsApp && <a href={whatsApp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[58px] items-center justify-center rounded-2xl bg-[#07301f] px-7 text-lg font-bold text-white hover:bg-night-2">WhatsApp</a>}
+          {BUSINESS.phone && tel ? <a href={tel} className="inline-flex min-h-[58px] items-center justify-center rounded-2xl bg-[#07301f] px-7 text-lg font-bold text-white hover:bg-night-2">{BUSINESS.phone}</a> : null}
         </div>
       </PageHero>
       <div className="mx-auto grid max-w-[1000px] gap-10 px-5 py-14 text-lg leading-relaxed text-text-2 sm:px-10 sm:py-20 md:grid-cols-2">

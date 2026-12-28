@@ -21,7 +21,7 @@ export function LegalPage({
         lead={
           <>
             {subtitle}
-            {updated ? <span className="mt-1 block text-sm text-on-mint">Last updated: {updated}</span> : null}
+            {updated ? <span className="mt-1 block text-sm text-white/80">Last updated: {updated}</span> : null}
           </>
         }
       />

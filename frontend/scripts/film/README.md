@@ -1,5 +1,7 @@
 # Films on the website
 
+**Not used on the site since 2026-12-28** (replaced by the cut-outs in `public/people`). Kept for reference.
+
 The short films in `public/film` are rendered with Blender 4.5 (Cycles, GPU). Working files, not part of the build.
 
 1. `fetch.py` downloads the wood and light textures (Poly Haven, CC0). `screens.mjs` captures the real app screens and the sign.

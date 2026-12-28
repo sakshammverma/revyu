@@ -105,7 +105,7 @@ function LoggingIn() {
 
 export default function MagicLoginPage() {
   return (
-    <main className="flex-1 min-h-screen flex items-center justify-center px-4 py-10 bg-mint">
+    <main className="flex-1 min-h-screen flex items-center justify-center px-4 py-10 bg-sun">
       <div className="v2-sheet max-w-sm w-full px-6 py-8 text-center">
         <div className="flex justify-center text-ink mb-5">
           <Logo className="text-xl" markClassName="w-6 h-6" />

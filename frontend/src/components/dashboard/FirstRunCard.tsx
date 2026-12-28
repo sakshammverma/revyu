@@ -85,7 +85,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
       )}
 
       <div className="flex flex-col md:flex-row gap-6">
-        <div className="flex flex-col items-center gap-3 md:w-48 shrink-0">
+        <div className="-mx-4 -mt-4 flex shrink-0 flex-col items-center gap-3 rounded-t-[var(--r-card)] bg-sun px-6 pb-3 pt-7 sm:mx-0 sm:mt-0 sm:rounded-[var(--r-card)] md:w-60">
           <QrSign outletId={outletId} businessName={businessName} />
           <a
             href={qrUrl}
@@ -110,7 +110,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
             aria-valuemax={100}
             aria-label={t.progressAria}
           >
-            <div className="h-full bg-mint rounded-[4px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-accent rounded-[4px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
 
           <ol className="mt-4 flex flex-col divide-y divide-line">

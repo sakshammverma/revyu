@@ -37,8 +37,8 @@ const COLUMNS = [
 ];
 
 const LINE = {
-  en: "Get found on Google. Bring customers back.",
-  hi: "Google पर दिखें। ग्राहकों को वापस बुलाएँ।",
+  en: "Help more people find your shop, trust it and come back.",
+  hi: "ज़्यादा लोग आपकी दुकान ढूँढें, भरोसा करें और लौटकर आएँ।",
 };
 
 export function Footer({ lang = "en" }: { lang?: HomeLang }) {

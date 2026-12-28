@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingPage } from "@/components/chrome/MarketingPage";
 import { FinalCTA } from "@/components/marketing/FinalCTA";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PEOPLE } from "@/lib/marketing/people";
 import { ShopCheck } from "@/components/marketing/ShopCheck";
 import { pageMetadata } from "@/lib/seo";
 
@@ -26,8 +27,10 @@ export default function GetOnGooglePage() {
     <MarketingPage>
       <PageHero
         title="Put your shop on Google. It is free."
-        lead="Google does not charge for a listing. If someone asks you for money to “register” your shop on Google, you do not need them."
-        picture="/film/found.webp"
+        lead="People nearby search there for what you sell. Five steps, on your own phone. Google does not charge for a listing, so do not pay anyone to “register” you."
+        tone="leaf"
+        person={PEOPLE.pin}
+        personAlt="A grocery shop owner hugging a giant yellow map pin"
       />
       <section aria-label="Steps" className="bg-sheet">
         <ol className="mx-auto max-w-[900px] px-5 py-10 sm:px-10 sm:py-16">
@@ -46,7 +49,7 @@ export default function GetOnGooglePage() {
           ))}
         </ol>
       </section>
-      <FinalCTA title="Listed? Now let customers talk about you." sub="One QR on your counter. Pay nothing for 15 days." />
+      <FinalCTA title="Listed? Now help your shop grow." sub="One QR on your counter lets customers tell others about you. Free for 15 days." />
     </MarketingPage>
   );
 }

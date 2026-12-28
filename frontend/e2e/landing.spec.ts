@@ -4,7 +4,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 test("the survey figure keeps its published wording and links to its source", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.getByText("47% of people won’t use a business with fewer than 20 reviews.")).toBeVisible();
+  await expect(page.getByText("85% of people say good reviews make them more likely to choose a business.")).toBeVisible();
   await expect(page.getByRole("link", { name: "BrightLocal survey, 2026" })).toHaveAttribute("href", /brightlocal\.com/);
 });
 
@@ -39,12 +39,32 @@ test("the Hindi page is Hindi, and the switch goes both ways", async ({ page }) 
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("banner").getByRole("link", { name: "हिन्दी" }).click();
   await expect(page).toHaveURL(/\/hi$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Google पर दिखें");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("और ग्राहक आने चाहिए।");
   await page.getByRole("banner").getByRole("link", { name: "English" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Get found on Google.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("more customers.");
 });
 
 test("rewards are for visits, and the page says so where it sells them", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator("section[aria-labelledby=back-title]")).toContainText("Treats are for visits, never for reviews.");
+});
+
+test("the hero says what Revyu does, shows a real price at once and warns that the shopkeepers are not customers", async ({ page }) => {
+  // The price is in the page itself, so it is there even while the pricing API is slow.
+  await page.route("**/api/pricing**", () => {});
+  await page.goto("/");
+  const hero = page.locator("section[aria-labelledby=hero-title]");
+  await expect(hero).toContainText("Help people nearby find you on Google, trust you, and come back again.");
+  await expect(hero).toContainText(/₹\d/);
+  await expect(page.getByText(/AI pictures.*not our customers/)).toBeVisible();
+});
+
+test("nothing on the home page is wider than the phone, down to 320px, in both languages", async ({ page }) => {
+  for (const width of [320, 360]) {
+    for (const path of ["/", "/hi", "/pricing", "/how-it-works", "/gap-report"]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}`).toBeLessThanOrEqual(width);
+    }
+  }
 });

@@ -27,5 +27,5 @@ const SHARE_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Revyu: a QR stand on a shop counter. Get found on Google. Bring customers back.",
+  alt: "Revyu: a sweet shop owner holding up his QR sign. Your shop deserves more customers.",
 };

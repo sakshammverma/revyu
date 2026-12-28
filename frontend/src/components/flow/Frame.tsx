@@ -1,8 +1,8 @@
-// The customer pages: one white card on a quiet page. No images and no script, so it is on
+// The customer pages: one white card on the marigold of the site and the owner app. No images and no script, so it is on
 // screen with the first paint, and every action stays above the fold at 360×640.
 export function FlowFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-bg">
+    <div className="flex min-h-[100dvh] flex-col sun-surface overflow-x-clip">
       <div className="flex flex-1 flex-col items-center px-3 pb-8 pt-4 sm:justify-center sm:px-6 sm:py-10">
         <div className="w-full max-w-md">{children}</div>
       </div>

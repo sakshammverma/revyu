@@ -186,7 +186,7 @@ function PaidCard({
   }, [settled, onRefresh]);
 
   return (
-    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-9" aria-live="polite">
+    <section className="sun-surface rounded-[var(--r-card)] p-6 sm:p-9" aria-live="polite">
       <div className="flex items-start gap-3">
         <span aria-hidden className="w-10 h-10 shrink-0 rounded-[8px] bg-night text-mint flex items-center justify-center">
           <svg viewBox="0 0 20 20" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -255,7 +255,7 @@ function StatusCard({ billing, isPaid }: { billing: BillingStatus; isPaid: boole
     body = t.notSubscribedBody;
   }
   return (
-    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-9">
+    <section className="sun-surface rounded-[var(--r-card)] p-6 sm:p-9">
       <p className="font-display text-4xl leading-none text-ink sm:text-6xl">{title}</p>
       <p className="mt-4 max-w-[52ch] text-base text-ink">{body}</p>
     </section>
@@ -285,7 +285,7 @@ function PlanCard({
 }) {
   const t = useStrings(billingText);
   return (
-    <div className={`rounded-[var(--r-card)] p-5 sm:p-6 flex flex-col ${highlight ? "mint-surface" : "bg-bg"}`}>
+    <div className={`rounded-[var(--r-card)] p-5 sm:p-6 flex flex-col ${highlight ? "sun-surface" : "bg-bg"}`}>
       <div className="flex items-center justify-between gap-2">
         <p className="font-display text-xl text-ink">{name}</p>
         {badge && <span className="text-xs font-bold text-white bg-night px-2.5 py-1 rounded-[6px]">{badge}</span>}

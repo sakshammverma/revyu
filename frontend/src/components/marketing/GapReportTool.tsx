@@ -238,7 +238,7 @@ function EmailCapture({ placeId, businessName }: { placeId: string; businessName
         <div>
           <h2 className="font-display text-xl text-ink">Start fixing it today</h2>
           <p className="text-sm text-text-2 mt-1">
-            One QR on your counter asks every customer, and your dashboard walks you through what is missing. <Price plan="monthly" suffix="/month, " fallback="" />15 days free.
+            You can fix all of this. Revyu shows you how, one small step at a time, and the QR on your counter lets every customer speak up for you. <Price plan="monthly" suffix="/month, " fallback="" />15 days free.
           </p>
           <Link
             href={`/signup?place=${encodeURIComponent(placeId)}&name=${encodeURIComponent(businessName)}`}

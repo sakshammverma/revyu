@@ -5,6 +5,7 @@ import { MarketingPage } from "@/components/chrome/MarketingPage";
 import { Icon } from "@/components/hub/Icons";
 import { CountryPicker } from "@/components/marketing/CountryPicker";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PEOPLE } from "@/lib/marketing/people";
 import { HOME } from "@/lib/i18n/home";
 import { IfPriced, PlanPrice, Price } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
@@ -39,7 +40,7 @@ const BUTTON = "mt-8 inline-flex min-h-[56px] w-full items-center justify-center
 export default function PricingPage() {
   return (
     <MarketingPage>
-      <PageHero title="One price. Everything in it." lead="The same product on both plans. Pay every month, or pay for the year and save." />
+      <PageHero title="One price. Everything in it." lead="Everything that helps people find your shop, trust it and come back. Pay by the month, or by the year and save." tone="jamun" person={PEOPLE.mobile} personAlt="A mobile repair shop owner holding up a phone and a small screwdriver" />
       <section aria-label="Plans" className="mx-auto max-w-[1120px] px-5 pb-16 pt-8 sm:px-10 sm:pb-24">
         <div className="flex justify-center"><CountryPicker /></div>
         <div className="mt-6 grid items-stretch gap-5 md:grid-cols-2">

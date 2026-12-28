@@ -28,19 +28,19 @@ export function PriceBlock({ lang }: { lang: HomeLang }) {
   return (
     <section id="price" aria-labelledby="price-title" className="bg-sheet">
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10 sm:py-24">
-        <h2 id="price-title" className="heading-h1">{t.title}</h2>
-        <div className="mt-8 grid overflow-hidden rounded-[22px] border-2 border-accent sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <div className="bg-night p-6 text-white sm:p-10">
+        <h2 id="price-title" className="poster lg:text-[clamp(3rem,5.6vw,5.4rem)]!">{t.title}</h2>
+        <div className="mt-8 grid overflow-hidden rounded-[28px] border-[5px] border-[#07301f] sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <div className="bg-sun p-6 text-ink sm:p-10">
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="font-display text-6xl leading-none tabular-nums sm:text-8xl">{p.monthly ?? "…"}</span>
-              <span className="text-xl text-white/85">{t.perMonth}</span>
+              <span className="font-display text-[5.6rem] font-extrabold! leading-[0.8] tracking-[-0.05em]! tabular-nums sm:text-[9.5rem]">{p.monthly ?? "…"}</span>
+              <span className="text-2xl font-semibold">{t.perMonth}</span>
             </p>
-            <p className="mt-4 text-xl font-semibold text-gold">{t.perDay(perDay)}</p>
-            {p.annual && p.saving && <p className="mt-1 text-white/85">{t.yearly(p.annual, p.saving)}</p>}
-            <Link href="/signup" className="mt-8 inline-flex min-h-[58px] w-full items-center justify-center rounded-xl bg-gold px-6 text-lg font-bold text-ink transition-colors hover:bg-[#ffcb5c] sm:w-auto sm:px-9">
+            <p className="mt-6 text-2xl font-bold">{t.perDay(perDay)}</p>
+            {p.annual && p.saving && <p className="mt-1 text-lg">{t.yearly(p.annual, p.saving)}</p>}
+            <Link href="/signup" className="mt-8 inline-flex min-h-[58px] w-full items-center justify-center rounded-xl bg-[#07301f] px-6 text-lg font-bold text-white transition-colors hover:bg-night-2 sm:w-auto sm:px-9">
               {t.cta}
             </Link>
-            <p className="mt-4 max-w-md text-white/85">{t.note}</p>
+            <p className="mt-4 max-w-md">{t.note}</p>
           </div>
           <div className="flex flex-col justify-between gap-8 p-6 sm:p-10">
             <ul className="grid gap-3.5">

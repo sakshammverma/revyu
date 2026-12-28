@@ -12,7 +12,7 @@ import { useStrings } from "@/lib/i18n/owner/core";
 export function LockedNotice({ headline, body }: { headline: string; body: string }) {
   const t = useStrings(lockedText);
   return (
-    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-10">
+    <section className="sun-surface rounded-[var(--r-card)] p-6 sm:p-10">
       <p className="font-semibold text-on-mint">{t.eyebrow}</p>
       <h2 className="font-display text-3xl sm:text-5xl leading-[1.02] text-ink mt-2 max-w-[18ch]">{headline}</h2>
       <p className="text-ink mt-3 max-w-md">{body}</p>

@@ -253,16 +253,16 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
                   {t.draftsCopiedWord(overview.completed_flows)}{" "}
                 </>
               )}
-              {t.trialThen}
+              {billing.payment_set_up ? t.paymentSetUp : t.trialThen}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        {!billing.payment_set_up && <div className="flex items-center gap-3 shrink-0">
           {price && <p className="order-2 sm:order-1 text-xs text-text-2 tabular-nums">{t.perMonth(price)}</p>}
           <Button href="/app/billing" variant={left <= 3 ? "primary" : "secondary"} className="order-1 sm:order-2 flex-1 sm:flex-none">
             {t.choosePlan}
           </Button>
-        </div>
+        </div>}
       </section>
     );
   }
@@ -300,7 +300,7 @@ function UnlockCard({
 }) {
   const t = useStrings(overviewText);
   return (
-    <section className="mint-surface rounded-[var(--r-card)] p-6 sm:p-10">
+    <section className="sun-surface rounded-[var(--r-card)] p-6 sm:p-10">
       <p className="font-semibold text-on-mint">
         {suspended ? t.collectionPaused : t.dashboardLocked}
       </p>

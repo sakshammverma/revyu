@@ -48,7 +48,7 @@ export default function ReferralsPage() {
         <Skeleton className="h-48" />
       ) : (
         <>
-          <section className="mint-surface rounded-[var(--r-card)] p-5 sm:p-8">
+          <section className="sun-surface rounded-[var(--r-card)] p-5 sm:p-8">
             <p aria-hidden className="font-display text-[6rem] font-extrabold! leading-[0.8] tracking-[-0.05em]! sm:text-[9rem]">
               {data.discount_percent}%
             </p>

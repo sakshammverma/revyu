@@ -39,9 +39,9 @@ export function PickOne({ lang }: { lang: HomeLang }) {
   const t = HOME[lang].pick;
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
   return (
-    <section aria-labelledby="pick-title" className="bg-sheet">
+    <section aria-labelledby="pick-title" className="bg-jamun text-white">
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10 sm:py-24">
-        <h2 id="pick-title" className="heading-h1 mx-auto max-w-[20ch] text-center">{t.title}</h2>
+        <h2 id="pick-title" className="poster mx-auto max-w-[14ch] text-center text-white lg:text-[clamp(3rem,5.6vw,5.4rem)]!">{t.title}</h2>
         <div className="mt-10 grid gap-4 [perspective:1400px] sm:mt-14 sm:gap-8 md:grid-cols-2">
           {SHOPS.map((s) => {
             const on = picked === s.key;
@@ -51,8 +51,8 @@ export function PickOne({ lang }: { lang: HomeLang }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setPicked(s.key)}
-                className={`pick-card group flex cursor-pointer flex-col rounded-[22px] border-2 bg-sheet p-4 text-left sm:p-6 ${
-                  on ? "border-accent" : "border-line hover:border-accent/50"
+                className={`pick-card group flex cursor-pointer flex-col rounded-[26px] border-[5px] bg-sheet p-4 text-left text-ink sm:p-7 ${
+                  on ? "border-sun" : "border-transparent hover:border-sun/70"
                 } ${picked && !on ? "is-out" : ""}`}
                 data-side={s.key}
               >
@@ -88,17 +88,17 @@ export function PickOne({ lang }: { lang: HomeLang }) {
         </div>
 
         <div aria-live="polite" className="mx-auto mt-8 min-h-[7.5rem] max-w-2xl text-center">
-          <p className="font-display text-xl leading-snug text-ink sm:text-2xl">{picked === "b" ? t.resultB : picked === "a" ? t.resultA : t.fact}</p>
-          {picked && <p className="mt-2 text-lg text-ink">{t.fact}</p>}
-          <p className="mt-2 text-sm text-text-2">
+          <p className="font-display text-xl leading-snug text-white sm:text-3xl">{picked === "b" ? t.resultB : picked === "a" ? t.resultA : t.fact}</p>
+          {picked && <p className="mt-2 text-lg text-white">{t.fact}</p>}
+          <p className="mt-2 text-sm text-white">
             <a href={SURVEY} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t.factSource}</a>, {t.factNote}
           </p>
         </div>
 
-        <div id="check" className="mt-8 rounded-[22px] bg-mint px-5 py-8 text-center sm:px-10 sm:py-10">
-          <p className="font-display text-2xl text-ink sm:text-3xl">{t.own}</p>
+        <div id="check" className="mt-8 rounded-[26px] bg-sun px-5 py-8 text-center sm:px-10 sm:py-10">
+          <p className="font-display text-3xl font-extrabold! leading-[1.05] tracking-[-0.03em]! text-ink sm:text-5xl">{t.own}</p>
           <ShopCheck className="mx-auto mt-5" placeholder={t.placeholder} button={t.check} />
-          <p className="mt-3 text-on-mint">{t.ownNote}</p>
+          <p className="mt-3 text-ink">{t.ownNote}</p>
         </div>
       </div>
     </section>

@@ -8,13 +8,14 @@ import { PlaygroundProvider } from "@/components/marketing/interact";
 import { PageHero } from "@/components/marketing/PageHero";
 import { PrintedSign } from "@/components/marketing/PrintedSign";
 import { SameAtEveryStar } from "@/components/marketing/SameAtEveryStar";
+import { PEOPLE } from "@/lib/marketing/people";
 import { demoQr } from "@/lib/marketing/qr";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   path: "/how-it-works",
   title: "How it works | Revyu",
-  description: "Sign up, print your QR, keep it where people pay. Customers write their own Google reviews and regulars collect visits. No app needed.",
+  description: "Sign up, print your QR and keep it where people pay. Customers tell others about you on Google, and regulars have a reason to return. No app needed.",
 });
 
 const START = [
@@ -37,11 +38,12 @@ export default function HowItWorksPage() {
       <MarketingPage>
         <PageHero
           title="Ready in a day. No machine, no app."
-          lead="You need a Google listing, a printer nearby and a phone. We do the rest."
-          picture="/film/hero.webp"
-          pictureAlt="A Revyu QR stand on a shop counter next to a phone, laddoos and chai"
+          lead="A Google listing, a printer nearby and your phone. That is all you need to help new people find you and bring old customers back."
+          tone="sun"
+          person={PEOPLE.hero}
+          personAlt="A sweet shop owner holding up his Revyu sign with a large QR code"
         >
-          <Link href="/demo" className="btn-primary min-h-[56px] px-7 text-lg">Try it as a customer</Link>
+          <Link href="/demo" className="inline-flex min-h-[58px] items-center justify-center rounded-2xl bg-[#07301f] px-8 text-lg font-bold text-white hover:bg-night-2">Try it as a customer</Link>
         </PageHero>
 
         <section aria-label="Getting started" className="bg-sheet">
@@ -58,20 +60,20 @@ export default function HowItWorksPage() {
 
         <FlowStory qr={qr} />
 
-        <section aria-labelledby="print-title" className="bg-mint">
+        <section aria-labelledby="print-title" className="bg-rani text-white">
           <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-16 sm:px-10 sm:py-24 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-24">
             <PrintedSign name="Your shop" qrPath={qr.d} qrSize={qr.size} label="QR code for the Revyu demo" className="mx-auto" />
             <div>
-              <h2 id="print-title" className="heading-h2">One QR, four places to put it.</h2>
+              <h2 id="print-title" className="heading-h1 text-white!">One QR, four places to put it.</h2>
               <ul className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
                 {PRINTS.map((p) => (
-                  <li key={p.title} className="border-t-2 border-ink/15 pt-3">
-                    <p className="font-display text-xl text-ink">{p.title}</p>
-                    <p className="text-lg text-on-mint">{p.body}</p>
+                  <li key={p.title} className="border-t-[3px] border-white/40 pt-3">
+                    <p className="font-display text-2xl">{p.title}</p>
+                    <p className="text-lg">{p.body}</p>
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-lg text-ink">The QR never changes, so what you print keeps working.</p>
+              <p className="mt-6 text-lg">The QR never changes, so what you print keeps working.</p>
             </div>
           </div>
         </section>

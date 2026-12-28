@@ -17,13 +17,13 @@ export type CueVars = Partial<Record<"name" | "m" | "rival" | "n" | "price" | "p
 
 export const SAY: Record<DeckStep | "open", string[]> = {
   open: [
-    "Namaste, main Revyu se hoon. Aapki shop ka Google pe ek cheez dikhani thi — 2 minute.",
+    "Namaste, main Revyu se hoon. Naye customers tak pahunchne ka tareeka dikhaun? 2 minute.",
     "Aapke {m} reviews hain, paas mein {rival} ke {n}.",
-    "Maine aapke liye kuch banaya hai — dikhaun?",
+    "Teen kaam: log aapko dhoondhein, bharosa karein, wapas aayein.",
   ],
   gap: [
-    "Customer jab Google pe search karta hai, dono shops saath dikhti hain.",
-    "Jitne zyada customers se puchoge, utne zyada log likhenge.",
+    "Naya customer Google pe dekhkar chunta hai. Wo aapko bhi chun sakta hai.",
+    "Counter ki tareef Google tak nahi pahunchti. Ye badal sakta hai.",
   ],
   try: [
     "Ye standee aapke counter pe, aapke naam ke saath.",
@@ -33,12 +33,12 @@ export const SAY: Record<DeckStep | "open", string[]> = {
   ],
   dashboard: [
     "Upar aapki asli Google rating, har hafte check.",
-    "Ye paas ki shops ke saath race, har Monday.",
-    "Koi naraaz hua toh private message aapko — yahin se call ya WhatsApp.",
+    "Paas ki dukaanein kaisi chal rahi hain, wo bhi yahin, har Monday.",
+    "Koi bhi customer aapko private message bhej sakta hai. Yahin se call ya WhatsApp.",
     "Ye activity numbers example hain; asli pehle scan se.",
   ],
   start: [
-    "15 din free, aaj kuch charge nahi; trial mein cancel kiya toh ek rupaya nahi.",
+    "Aapki dukaan mein aur customers aane chahiye. 15 din free dekhiye, aaj kuch charge nahi; trial mein cancel kiya toh ek rupaya nahi.",
     "Phir {price} mahina — din ka lagbhag {perDay}.",
     "Abhi aapke saath set kar deta hoon — ye QR scan kijiye, shop pehle se bhari hai.",
   ],
@@ -48,15 +48,15 @@ export const SAY: Record<DeckStep | "open", string[]> = {
 export const OBJECTIONS: { q: string; a: string }[] = [
   {
     q: "Google ka QR free hai",
-    a: "Free QR gives a blank box. We draft the first line from their taps, bring complaints to you privately, and show weekly numbers vs nearby shops.",
+    a: "Google's QR opens a blank box. Ours helps the customer start from a few taps, gives regulars a reason to return, brings private messages to you, and tells you what to do next.",
   },
   {
     q: "Sirf khush customers ko Google bhejo",
     a: "No — that's review gating; Google removes reviews and acts on profiles for it. Every customer sees Google; unhappy ones can also tell you privately first.",
   },
   {
-    q: "Guarantee?",
-    a: "No guarantees. You'll see scans and your Google count every week; 15 free days to judge.",
+    q: "Customers badhenge? Guarantee?",
+    a: "Nobody can honestly promise a number, so I won't. A shop grows when more people find it, trust it and come back; Revyu works on all three and shows you every week what changed. 15 free days to judge.",
   },
   {
     q: "Staff bhool jayega",
@@ -64,7 +64,7 @@ export const OBJECTIONS: { q: string; a: string }[] = [
   },
   {
     q: "Mehenga",
-    a: "About {perDay} a day; one extra customer a month covers it; first 15 days free.",
+    a: "About {perDay} a day; if it brings even one good bill a month, it has paid for itself; first 15 days free.",
   },
   {
     q: "Google penalty?",

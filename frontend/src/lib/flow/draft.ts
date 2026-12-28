@@ -85,7 +85,8 @@ export function assembleDraft(
   const body = phraseFragments.reduce((acc, fragment, i) => {
     if (i === 0) return capitalize(fragment);
     const connectiveIdx = hashIndex(sessionId, `conn:${i}`, CONNECTIVES.length);
-    return `${acc}${CONNECTIVES[connectiveIdx]}${fragment}`;
+    const connective = CONNECTIVES[connectiveIdx];
+    return `${acc}${connective}${connective === ". " ? capitalize(fragment) : fragment}`;
   }, "");
 
   return `${opening} ${body}.`;

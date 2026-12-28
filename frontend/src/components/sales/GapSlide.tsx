@@ -118,8 +118,8 @@ export function GapSlide({ prospect, name }: { prospect: Prospect; name: string 
       <div className="flex flex-col gap-1.5">
         {leads ? (
           <p className="text-base font-semibold leading-snug text-ink sm:text-lg">
-            You lead {Math.max(1, report.group_size - 1)} nearby shops with {mine.toLocaleString()} reviews. Staying ahead
-            means new reviews every week.
+            You lead {Math.max(1, report.group_size - 1)} nearby shops with {mine.toLocaleString()} reviews. Now help more
+            people see it, and give your regulars a reason to return.
           </p>
         ) : (
           <>
@@ -136,7 +136,7 @@ export function GapSlide({ prospect, name }: { prospect: Prospect; name: string 
               <p className="text-sm text-text-2">We couldn&rsquo;t find similar shops within 3 km.</p>
             )}
             <p className="text-sm leading-relaxed text-text-2 sm:text-base">
-              Customers rarely write a review unless someone asks. Revyu asks every customer, every time.
+              You can change this. Revyu gives every customer the chance to speak up for you.
             </p>
           </>
         )}

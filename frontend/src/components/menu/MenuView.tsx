@@ -80,7 +80,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
         />
       )}
       {!q && cats.length > 1 && (
-        <div className="sticky top-[52px] z-10 -mx-3 -mt-3 px-3 py-2.5 bg-bg overflow-x-auto flex gap-2 no-scrollbar">
+        <div className="sticky top-[52px] z-10 -mx-3 -mt-3 px-3 py-2.5 bg-sun overflow-x-auto flex gap-2 no-scrollbar">
           {cats.map((c) => (
             <button
               key={c.id}

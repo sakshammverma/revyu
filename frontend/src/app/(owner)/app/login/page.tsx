@@ -7,6 +7,7 @@ import { Logo } from "@/components/ui/Logo";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button, Field } from "@/components/ui";
+import { PEOPLE } from "@/lib/marketing/people";
 import { DashboardApiError, getMyOutlet, requestOtp, verifyOtp } from "@/lib/dashboard/api";
 import { safeNextPath } from "@/lib/ownerSession";
 import { LanguageToggle } from "@/components/portal/LanguageSwitch";
@@ -132,18 +133,15 @@ function LoginForm() {
   return (
     <main className="min-h-screen bg-sheet lg:grid lg:grid-cols-[1.1fr_1fr]">
       {/* Someone like them at their own counter: the whole left half on a computer, a strip on a phone. */}
-      <div className="night-surface overflow-hidden px-5 pb-9 pt-24 sm:px-10 lg:flex lg:flex-col lg:justify-end lg:pb-16">
-        <div className="absolute inset-y-0 right-0 -z-10 w-[66%] translate-x-[14%] lg:w-full lg:translate-x-0">
-          <Image src="/images/owner-kirana.webp" alt="" fill priority sizes="(min-width: 1024px) 55vw, 70vw" className="object-cover object-[50%_18%] lg:object-[50%_10%]" />
-        </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0f3d2c_46%,rgba(15,61,44,0.6)_64%,rgba(15,61,44,0.08)_88%)] lg:bg-[linear-gradient(180deg,rgba(7,48,31,0.75),transparent_24%,transparent_42%,rgba(7,48,31,0.94)_82%)]" />
-        <p className="font-display text-[2.5rem] max-w-[8ch] leading-none text-white sm:max-w-none sm:text-6xl lg:text-7xl">{t.panelTitle}</p>
-        <p className="mt-4 max-w-[24ch] sm:max-w-[34ch] text-base leading-relaxed text-white/90 sm:text-xl">{t.panelBody}</p>
+      <div className="relative overflow-hidden bg-sun px-5 pt-[88px] text-[#07301f] sm:px-10 lg:min-h-screen lg:pt-28">
+        <p className="relative z-10 max-w-[7ch] font-display text-[2.9rem] font-extrabold! leading-[0.94] tracking-[-0.04em]! sm:max-w-none sm:text-6xl lg:max-w-[9ch] lg:text-[clamp(3.8rem,6vw,6rem)]">{t.panelTitle}</p>
+        <p className="relative z-10 mt-3 max-w-[17ch] pb-8 text-base font-semibold leading-snug sm:max-w-[34ch] sm:text-xl lg:max-w-[15ch] xl:max-w-[18ch]">{t.panelBody}</p>
+        <Image src={PEOPLE.hero.src} alt="" width={PEOPLE.hero.width} height={PEOPLE.hero.height} priority sizes="(min-width: 1024px) 34vw, 50vw" className="absolute -right-[4%] top-[84px] h-auto w-[52%] max-w-[300px] lg:bottom-0 lg:right-[2%] lg:top-auto lg:h-[74vh] lg:w-auto lg:max-w-none" />
       </div>
       <div className="flex flex-col justify-center px-5 py-9 sm:px-10">
        <div className="mx-auto w-full max-w-sm">
         <div className="absolute inset-x-0 top-0 z-10 flex h-[72px] items-center justify-between gap-3 px-5 sm:px-10">
-          <Link href="/" aria-label="Revyu" className="flex min-h-11 items-center text-white">
+          <Link href="/" aria-label="Revyu" className="flex min-h-11 items-center text-[#07301f]">
             <Logo className="font-display text-2xl" markClassName="w-7 h-7" />
           </Link>
           <LanguageToggle />

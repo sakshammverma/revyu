@@ -9,10 +9,10 @@ import type { QrShape, SalesKit } from "@/lib/marketing/salesTypes";
 type Plan = "monthly" | "annual";
 
 const INCLUDED = [
-  "Your counter QR + print-ready files",
-  "Your customer page in your name",
-  "Private feedback with call/WhatsApp back",
-  "Weekly Google count + nearby shops",
+  "Help new people find you on Google",
+  "Your own QR, so customers can speak up for you",
+  "Rewards that give regulars a reason to return",
+  "Private messages from customers, straight to you",
   "Set up with you today",
 ];
 

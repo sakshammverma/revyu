@@ -25,7 +25,7 @@ export default function QrPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         {/* The code only exists once the outlet is approved. */}
         {!pending && (
-          <div className="mint-surface  flex items-center justify-center rounded-[var(--r-card)] px-6 pb-10 pt-6 lg:py-8">
+          <div className="sun-surface  flex items-center justify-center rounded-[var(--r-card)] px-6 pb-10 pt-6 lg:py-8">
             <QrSign outletId={outlet.outlet_id} businessName={outlet.business_name} className="w-[240px]" />
           </div>
         )}

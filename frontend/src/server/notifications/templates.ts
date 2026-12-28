@@ -49,7 +49,7 @@ export function render(template: string, data: TemplateData): [subject: string, 
           `usually within a few hours.\n` +
           `2. You get an email the moment your QR code is ready, with a link ` +
           `straight into your dashboard.\n` +
-          `3. Print the QR, put it where customers pay, and reviews start coming in.\n\n` +
+          `3. Print the QR and put it where customers pay. From then on, every customer can tell others about you.\n\n` +
           `Check your status any time: ${s(data.status_url)}\n\n` +
           `Questions? Just reply to this email.`,
       ];

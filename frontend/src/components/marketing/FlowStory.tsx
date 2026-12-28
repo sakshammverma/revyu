@@ -9,6 +9,9 @@ import { DEMO, DEMO_TAGS, DraftScreen, GoogleScreen, OwnerScreen, RateScreen, Sc
 import { TryHint, usePlayground, usePrefersReducedMotion } from "./interact";
 import { PhoneMockup } from "./PhoneMockup";
 
+/** The stage behind the phone changes colour with each step. */
+const STAGE = ["bg-sun", "bg-rani", "bg-firozi", "bg-jamun", "bg-sky", "bg-mirch"];
+
 /**
  * How it works, told once. On desktop the phone stays pinned while the steps
  * scroll past it; on phones the same steps are a tap-through. The star and tag
@@ -97,8 +100,8 @@ export function FlowStory({ qr, lang = "en", heading = "h2" }: { qr: QrShape; la
   return (
     <section id="how" aria-labelledby={heading === "h2" ? "how-title" : undefined} className="mx-auto max-w-[1360px] px-5 pb-10 pt-16 sm:px-10 sm:pt-24">
       {heading === "h2" && (
-        <div className="max-w-3xl">
-          <h2 id="how-title" className="heading-h1">
+        <div className="max-w-4xl">
+          <h2 id="how-title" className="heading-h1 whitespace-pre-line font-extrabold! lg:text-[clamp(3rem,5.4vw,5.2rem)]! leading-[0.98]!">
             {t.title}
           </h2>
           <p className="mt-4 max-w-[620px] text-lg leading-relaxed text-text-2">
@@ -148,12 +151,12 @@ export function FlowStory({ qr, lang = "en", heading = "h2" }: { qr: QrShape; la
             );
           })}
         </ol>
-        <div className="sticky top-20 my-10 flex h-[calc(100vh-6rem)] max-h-[860px] min-h-[600px] items-center justify-center self-start overflow-hidden rounded-[var(--r-card)] bg-mint-deep">
+        <div className={`sticky top-20 my-10 flex h-[calc(100vh-6rem)] max-h-[860px] min-h-[600px] items-center justify-center self-start overflow-hidden rounded-[28px] transition-colors duration-500 ${STAGE[active]}`}>
           <div className="phone-tilt" data-side={active % 2}>{phone(0.78)}</div>
           {/* Progress through the six steps */}
           <div aria-hidden className="absolute bottom-6 left-6 flex flex-col-reverse gap-1.5">
             {STEPS.map((s, i) => (
-              <span key={s.title} className={`h-3 w-3 rounded-full transition-colors duration-300 ${i <= active ? "bg-accent" : "bg-night/15"}`} />
+              <span key={s.title} className={`h-3 w-3 rounded-full transition-colors duration-300 ${i <= active ? "bg-[#07301f]" : "bg-white/50"}`} />
             ))}
           </div>
         </div>
@@ -161,9 +164,7 @@ export function FlowStory({ qr, lang = "en", heading = "h2" }: { qr: QrShape; la
 
       {/* Phones and tablets: the same steps, one tap at a time */}
       <div className="mt-8 flex flex-col items-center lg:hidden">
-        <div className="relative">
-          <div className="relative">{phone(0.62)}</div>
-        </div>
+        <div className={`-mx-5 flex w-screen max-w-[640px] justify-center overflow-hidden py-8 transition-colors duration-500 sm:mx-0 sm:w-full sm:rounded-[28px] ${STAGE[active]}`}>{phone(0.62)}</div>
         <div className="mt-6 w-full max-w-md rounded-[var(--r-card)] bg-mint p-5" aria-live="polite">
           <p className="text-sm font-semibold text-on-mint">
             {t.step(active + 1, STEPS.length)}

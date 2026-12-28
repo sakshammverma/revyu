@@ -12,10 +12,10 @@ const TEXT = {
   hi: { how: "कैसे काम करता है", demo: "डेमो", pricing: "दाम", check: "फ़्री Google जाँच", login: "मालिक लॉगिन", start: "फ़्री शुरू करें", menu: "मेन्यू", main: "मुख्य मेन्यू", other: "English" },
 } as const;
 
-// Pages that open on deep green (the home film and PageHero): the bar over them is white until scrolled.
-const DARK_TOP = new Set(["/", "/hi", "/how-it-works", "/pricing", "/gap-report", "/get-on-google", "/compliance", "/contact"]);
+// Pages whose first colour needs white text over it; every other opening takes ink. Keep in step with each page's PageHero tone.
+const DARK_TOP = new Set(["/pricing", "/get-on-google", "/privacy", "/terms", "/refund-policy", "/shipping-policy", "/credits"]);
 
-/** Lies on the page's first picture; once scrolled it becomes a white bar. */
+/** Lies on the page's first colour; once scrolled it becomes a white bar. */
 export function Header({ lang = "en" }: { lang?: HomeLang }) {
   const t = TEXT[lang];
   const nav = [
@@ -58,7 +58,7 @@ export function Header({ lang = "en" }: { lang?: HomeLang }) {
   return (
     <header className={`sticky top-0 z-50 w-full transition-colors duration-200 ${scrolled || open ? "border-b border-line bg-white text-ink" : `border-b border-transparent ${onDark ? "text-white" : "text-ink"}`}`}>
       <div className="mx-auto flex h-[71px] w-full max-w-[1360px] items-center justify-between gap-2 px-5 sm:gap-4 sm:px-10">
-        <Link href={lang === "hi" ? "/hi" : "/"} aria-label="Revyu" className={`flex min-h-11 items-center ${onDark ? "" : "text-accent-hover"}`}>
+        <Link href={lang === "hi" ? "/hi" : "/"} aria-label="Revyu" className={`flex min-h-11 items-center ${scrolled || open ? "text-accent-hover" : ""}`}>
           <Logo className="font-display text-[1.35rem] gap-1.5! sm:gap-2! sm:text-[1.7rem]" markClassName="h-7 w-7 sm:h-8 sm:w-8" />
         </Link>
 
@@ -77,7 +77,7 @@ export function Header({ lang = "en" }: { lang?: HomeLang }) {
             </Link>
           )}
           <Link href="/app" className={`${link} hidden lg:inline`}>{t.login}</Link>
-          <Link href="/signup" className={onDark ? "inline-flex min-h-[46px] items-center justify-center rounded-[var(--r-control)] bg-gold px-3 text-[0.95rem] font-bold text-ink transition-colors hover:bg-[#ffc95c] sm:px-5 sm:text-base" : "btn-primary min-h-[46px] px-3! text-[0.95rem]! sm:px-5! sm:text-base!"}>{t.start}</Link>
+          <Link href="/signup" className={onDark ? "inline-flex min-h-[46px] items-center justify-center rounded-[var(--r-control)] bg-gold px-3 text-[0.95rem] font-bold text-ink transition-colors hover:bg-[#ffc95c] sm:px-5 sm:text-base" : "inline-flex min-h-[46px] items-center justify-center rounded-[var(--r-control)] bg-[#07301f] px-3 text-[0.95rem] font-bold text-white transition-colors hover:bg-night-2 sm:px-5 sm:text-base"}>{t.start}</Link>
           <button
             type="button"
             onClick={() => setOpen(!open)}

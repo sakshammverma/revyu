@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui/Logo";
 /** A full-screen page for a single message: not found, something broke. */
 export function MessageBoard({ title, children, role }: { title: ReactNode; children: ReactNode; role?: "alert" }) {
   return (
-    <main className="mint-surface flex min-h-screen flex-col overflow-hidden">
+    <main className="sun-surface flex min-h-screen flex-col overflow-hidden">
       <div className="px-5 pt-6 text-accent sm:px-10">
         <Logo className="font-display text-2xl" markClassName="w-7 h-7" />
       </div>

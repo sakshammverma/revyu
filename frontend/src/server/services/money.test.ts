@@ -396,7 +396,7 @@ describe("owner billing (Python test_billing_api.py)", () => {
       const get = () => getBillingStatus(makeRequest("/api/app/billing/status", { session }), undefined as never);
 
       const status = await (await get()).json();
-      expect(status).toMatchObject({ state: "locked", credits_left: 6, can_pay: true, scans_waiting: 14, subscription_status: null, payments: [], referral_discounts_earned: 0 });
+      expect(status).toMatchObject({ state: "locked", credits_left: 6, can_pay: true, payment_set_up: false, scans_waiting: 14, subscription_status: null, payments: [], referral_discounts_earned: 0 });
       expect(status.outlet_id).toBe(outlet.id);
       expect(status.annual_saving_minor).toBe(amounts.monthly * 12 - amounts.annual);
 
@@ -468,11 +468,12 @@ describe("owner billing (Python test_billing_api.py)", () => {
       const status = async () => (await getBillingStatus(makeRequest("/api/app/billing/status", { session }), undefined as never)).json();
       const cancel = () => postBillingCancel(makeRequest("/api/app/billing/cancel", { session, method: "POST" }), undefined as never);
 
-      expect(await status()).toMatchObject({ can_cancel: true, cancels_at: null });
+      expect(await status()).toMatchObject({ can_cancel: true, cancels_at: null, payment_set_up: true });
       const res = await cancel();
       expect(res.status).toBe(200);
       const after = await res.json();
       expect(after.can_cancel).toBe(false);
+      expect(after.payment_set_up).toBe(false);
       expect(after.cancels_at).toBeTruthy(); // the trial's end
       expect((await tx.select().from(subscriptions).where(eq(subscriptions.id, signupSub.id)))[0]).toMatchObject({ status: "cancelled" });
       const again = await cancel();

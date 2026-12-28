@@ -40,3 +40,11 @@ test("different sessions rotate wording so profiles do not look templated", () =
 test("drafting is deterministic for one session", () => {
   expect(assembleDraft(TAGS, FACTS, "same")).toBe(assembleDraft(TAGS, FACTS, "same"));
 });
+
+test("a new sentence inside a draft starts with a capital letter", () => {
+  const tags = ["friendly staff", "clean place", "fair prices", "quick service"].map((p, i) => ({ id: `t${i}`, phrases: [p] }));
+  for (let i = 0; i < 300; i++) {
+    const draft = assembleDraft(tags, { businessName: "Verma Sweets", vertical: "bakery" }, `session-${i}`);
+    expect(draft, draft).not.toMatch(/\. [a-z]/);
+  }
+});

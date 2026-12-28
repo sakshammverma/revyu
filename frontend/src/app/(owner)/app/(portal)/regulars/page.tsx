@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+
 import { useState } from "react";
 
 import { LANG_OPTIONS } from "@/components/dashboard/WhatsAppAsk";
@@ -40,14 +43,15 @@ export default function RegularsPage() {
       ) : !data.data ? (
         <Skeleton className="h-72" />
       ) : !on ? (
-        <section className="v2-sheet flex flex-col items-start gap-4 p-6 sm:p-10">
-          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-[var(--r-card)] bg-mint text-accent-hover">
-            <Icon name="gift" className="h-7 w-7" />
-          </span>
-          <h2 className="font-display text-2xl text-ink">{t.offTitle}</h2>
-          <p className="max-w-prose text-text-2">{t.offBody}</p>
-          <Button href="/app/hub?tab=rewards">{t.offButton}</Button>
-          <p className="text-sm text-text-2">{t.offRule}</p>
+        <section className="grid overflow-hidden rounded-[var(--r-card)] bg-mirch text-ink md:grid-cols-2 md:items-center">
+          <div className="flex flex-col items-start gap-4 p-6 sm:p-10">
+            <h2 className="font-display text-3xl font-extrabold! leading-[1.02] tracking-[-0.03em]! sm:text-5xl">{t.offTitle}</h2>
+            <p className="max-w-prose text-lg font-semibold leading-snug">{t.offBody}</p>
+            <Link href="/app/hub?tab=rewards" className="inline-flex min-h-[52px] items-center rounded-xl bg-[#07301f] px-6 font-bold text-white hover:bg-night-2">{t.offButton}</Link>
+            <p className="text-sm font-semibold">{t.offRule}</p>
+          </div>
+          {/* The photo's backdrop is exactly --mirch, so it has no edge. */}
+          <Image src="/people/treat.webp" alt="" width={1300} height={1300} sizes="(min-width: 768px) 420px, 100vw" className="h-auto w-full" />
         </section>
       ) : data.data.members.length === 0 ? (
         <section className="v2-sheet p-6 sm:p-10">

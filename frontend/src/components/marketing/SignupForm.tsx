@@ -288,8 +288,8 @@ export function SignupForm({
         <div className="mt-10">
           <p className="font-display text-[2.6rem] leading-[1.02] text-white">Start your 15-day free trial</p>
           <p className="mt-3 text-[15px] text-white/90 leading-relaxed">
-            Four short steps. We verify your business before your QR code goes live, so it can never point to the wrong
-            listing.
+            Four short steps to help more people find your shop, trust it and come back. We check your business before your
+            QR goes live, so it always opens the right listing.
           </p>
         </div>
 

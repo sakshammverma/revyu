@@ -38,14 +38,21 @@ export interface PricingView {
 
 const PricingContext = createContext<PricingView | null>(null);
 
-export function PricingProvider({ children }: { children: React.ReactNode }) {
+/**
+ * `initial` is the launch market's price, rendered on the server so the number is there at first paint.
+ * It stands only until the visitor's own market has loaded, and is dropped if that fails: a visitor
+ * abroad must never be left looking at another country's price.
+ */
+export function PricingProvider({ children, initial = null }: { children: React.ReactNode; initial?: PublicPricing | null }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const { data, loading, reload } = useAsync<PublicPricing | null>(async () => {
+  const { data: loaded, loading, reload } = useAsync<PublicPricing | null>(async () => {
     // Runs in the browser only. A ?country=XX in the page URL previews that market.
     const country = picked ?? new URLSearchParams(window.location.search).get("country");
     const res = await fetch(`${API_BASE}/api/pricing${country ? `?country=${encodeURIComponent(country)}` : ""}`);
     return res.ok ? ((await res.json()) as PublicPricing) : null;
   }, [picked]);
+
+  const data = loaded ?? (loading && !picked ? initial : null);
 
   const setCountry = useCallback((code: string | null) => setPicked(code), []);
 

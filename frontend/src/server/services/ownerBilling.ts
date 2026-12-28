@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { schema, type DbLike } from "@/server/db";
 import { HttpError } from "@/server/http";
-import { DAY_MS, founderSuspended, latestSubscription, periodDays, recordPayment, supersedeOtherSubscriptions, type Subscription } from "./billing";
+import { hasAuthorisedMandate, DAY_MS, founderSuspended, latestSubscription, periodDays, recordPayment, supersedeOtherSubscriptions, type Subscription } from "./billing";
 import { getProvider, getProviderByName, PaymentProviderUnavailableError } from "./payments";
 import { countryPricingFor, plansFor } from "./pricing";
 import { pyIso } from "./pyDate";
@@ -114,6 +114,8 @@ export async function billingStatus(db: DbLike, owner: Pick<Account, "id">) {
     credits_left: creditsLeft,
     scans_waiting: outlet.trialFlowCount,
     can_pay: PAYABLE_STATES.includes(outlet.state) && !hasRunningPlan(sub) && !(await founderSuspended(db, outlet)),
+    // Authorised at signup (first charge at the end of the trial) or already paid: never say "choose a plan".
+    payment_set_up: hasRunningPlan(sub) || (await hasAuthorisedMandate(db, owner.id)),
     can_cancel: cancellable(sub),
     cancels_at: cancelsAt(sub, outlet),
     plans: planRows.map((p) => ({ code: p.code, amount_minor: p.amountMinor, currency_code: p.currencyCode })),
