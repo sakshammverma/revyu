@@ -81,6 +81,19 @@ describe("country pricing", () => {
     });
   });
 
+  it("the launch offer shows a regular price in India only, and never changes what is charged", async () => {
+    await inRolledBackTx(async (tx) => {
+      const india = await publicPricing(tx, "IN");
+      const monthly = india.plans.find((p) => p.code === "monthly")!;
+      expect(monthly.regular_minor).toBe(99_900);
+      expect(monthly.regular_minor!).toBeGreaterThan(monthly.amount_minor);
+      expect(india.plans.find((p) => p.code === "annual")).not.toHaveProperty("regular_minor");
+      expect((await publicPricing(tx, "US")).plans.some((p) => "regular_minor" in p)).toBe(false);
+      const charged = (await plansFor(tx, "IN")).plans.find((p) => p.code === "monthly")!;
+      expect(charged.amountMinor).toBe(monthly.amount_minor);
+    });
+  });
+
   it("visitor country: header, then ?country for display; header only for charging", () => {
     const req = (url: string, h: Record<string, string> = {}) => new Request(`http://localhost:3000${url}`, { headers: h });
     expect(visitorCountry(req("/api/pricing", { "x-vercel-ip-country": "de" }))).toBe("DE");

@@ -288,8 +288,8 @@ export function SignupForm({
         <div className="mt-10">
           <p className="font-display text-[2.6rem] leading-[1.02] text-white">Start your 15-day free trial</p>
           <p className="mt-3 text-[15px] text-white/90 leading-relaxed">
-            Four short steps to help more people find your shop, trust it and come back. We check your business before your
-            QR goes live, so it always opens the right listing.
+            Four short steps to get more customers, increase your sales and keep people coming back. We check your business
+            before your QR goes live, so it always opens the right listing.
           </p>
         </div>
 
@@ -558,6 +558,8 @@ export function SignupForm({
                         onSelect={() => setPlan("monthly")}
                         title="Monthly"
                         price={pricing.monthly ?? "…"}
+                        was={pricing.offer?.regular}
+                        badge={pricing.offer ? `${pricing.offer.percent}% off` : undefined}
                         period="/month"
                         note="Pay as you go"
                       />
@@ -694,6 +696,7 @@ function PlanOption({
   onSelect,
   title,
   price,
+  was,
   period,
   badge,
   note,
@@ -702,6 +705,8 @@ function PlanOption({
   onSelect: () => void;
   title: string;
   price: string;
+  /** The regular price while the launch offer runs. */
+  was?: string;
   period: string;
   badge?: string;
   note?: string;
@@ -721,6 +726,7 @@ function PlanOption({
       )}
       <p className="text-sm font-bold text-ink">{title}</p>
       <div className="mt-1.5 flex items-baseline gap-1">
+        {was && <s className="mr-1 text-lg font-semibold text-text-2"><span className="sr-only">Regular price </span>{was}</s>}
         <span className="font-display text-3xl text-ink">{price}</span>
         <span className="text-xs text-text-2 font-medium">{period}</span>
       </div>

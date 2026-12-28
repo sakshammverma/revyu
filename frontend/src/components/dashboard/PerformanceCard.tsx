@@ -33,15 +33,15 @@ function rateChange(t: PerfText, now: number, before: number | undefined, compar
 }
 
 const TONE = {
-  up: "text-[#8fe08f] bg-white/10",
-  down: "text-[#ff9aa8] bg-white/10",
-  flat: "text-text-on-dark bg-white/10",
+  up: "bg-white text-leaf",
+  down: "bg-white text-alert",
+  flat: "bg-white text-ink",
 };
 
 function ChangeChip({ change }: { change: Change }) {
   if (!change) return null;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${TONE[change.direction]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums ${TONE[change.direction]}`}>
       {change.direction !== "flat" && (
         <svg aria-hidden viewBox="0 0 12 12" className={`w-2.5 h-2.5 ${change.direction === "down" ? "rotate-180" : ""}`} fill="currentColor">
           <path d="M6 2l4.5 7h-9L6 2z" />
@@ -57,14 +57,14 @@ function ChangeChip({ change }: { change: Change }) {
 function Kpi({ label, lineKey, value, change, note, lead = false, className }: { label: string; lineKey?: string; value: ReactNode; change: Change; note: string; lead?: boolean; className: string }) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <p className="flex items-start gap-1.5 text-sm font-semibold text-text-on-dark leading-tight">
-        {lineKey && <span aria-hidden className="w-2.5 h-2.5 rounded-[2px] shrink-0 mt-[0.5lh] -translate-y-1/2" style={{ background: lineKey }} />}
+      <p className="flex items-start gap-1.5 font-semibold leading-tight text-white">
+        {lineKey && <span aria-hidden className="w-3 h-3 rounded-[3px] shrink-0 mt-[0.5lh] -translate-y-1/2" style={{ background: lineKey }} />}
         <span>{label}</span>
       </p>
-      <p className={`font-display sm:text-6xl leading-none text-white mt-2 ${lead ? "text-[4.5rem]" : "text-[2.75rem]"}`}>{value}</p>
+      <p className={`font-display font-extrabold! tracking-[-0.04em] sm:text-7xl leading-[0.9] text-white mt-2 ${lead ? "text-[5rem]" : "text-[3.2rem]"}`}>{value}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 min-h-[22px]">
         <ChangeChip change={change} />
-        <span className="text-xs text-text-on-dark">{note}</span>
+        <span className="text-sm text-white/90">{note}</span>
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ export function PerformanceCard({ trend, overview, control }: { trend: Trend; ov
   const locale = dateLocale(useOwnerLang());
   const busiest = trend.days.reduce<(typeof trend.days)[number] | null>((best, d) => (d.scans > (best?.scans ?? 0) ? d : best), null);
   return (
-    <section className="night-surface rounded-[var(--r-card)] p-4 sm:p-6 flex flex-col">
+    <section className="relative flex flex-col rounded-[var(--r-card)] bg-jamun p-4 text-white sm:p-7">
       <div className="grid grid-cols-2 sm:grid-cols-3">
         <Kpi
           lead
@@ -97,7 +97,7 @@ export function PerformanceCard({ trend, overview, control }: { trend: Trend; ov
           note={t.openedYourPage}
         />
         <Kpi
-          className="border-t border-white/15 pr-3 pt-4 sm:border-l sm:border-t-0 sm:px-5 sm:pt-0"
+          className="border-t border-white/25 pr-3 pt-4 sm:border-l sm:border-t-0 sm:px-5 sm:pt-0"
           label={t[TREND_SERIES[1].labelKey]}
           lineKey={TREND_SERIES[1].color}
           value={completed.toLocaleString("en-IN")}
@@ -105,7 +105,7 @@ export function PerformanceCard({ trend, overview, control }: { trend: Trend; ov
           note={t.readyToPost}
         />
         <Kpi
-          className="border-l border-t border-white/15 pl-4 pt-4 sm:border-t-0 sm:pl-5 sm:pt-0"
+          className="border-l border-t border-white/25 pl-4 pt-4 sm:border-t-0 sm:pl-5 sm:pt-0"
           label={t.conversion}
           value={`${(totals.conversion_rate * 100).toFixed(totals.conversion_rate > 0 && totals.conversion_rate < 0.1 ? 1 : 0)}%`}
           change={rateChange(t, totals.conversion_rate, previous?.conversion_rate, (previous?.scans ?? 0) > 0)}
@@ -116,7 +116,7 @@ export function PerformanceCard({ trend, overview, control }: { trend: Trend; ov
       <div className="mt-auto pt-5 sm:pt-7">
         <div className="mb-2 flex items-center justify-between gap-4">
         {busiest && (
-          <p className="text-sm text-text-on-dark">
+          <p className="text-white/90">
             {t.busiest}{" "}
             <span className="font-semibold text-white">
               {t.busiestDay(
@@ -132,7 +132,7 @@ export function PerformanceCard({ trend, overview, control }: { trend: Trend; ov
         <TrendChart days={trend.days} />
       </div>
 
-      <p className="mt-3 pt-3 border-t border-white/15 text-xs text-text-on-dark flex flex-wrap gap-x-4 gap-y-1 justify-between">
+      <p className="mt-3 pt-3 border-t border-white/25 text-sm text-white/90 flex flex-wrap gap-x-4 gap-y-1 justify-between">
         <span>{previous ? t.compareWith(days) : t.comparisonsStart(days * 2)}</span>
         <span className="tabular-nums">
           {t.allTime(overview.scans.toLocaleString("en-IN"), overview.completed_flows.toLocaleString("en-IN"))}

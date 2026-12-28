@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { LangSwitch, ShopFront } from "@/components/flow/Frame";
 import { Icon } from "@/components/hub/Icons";
 import { hubStrings, moduleBlurb, moduleLabel } from "@/lib/flow/hubStrings";
 import { flowStrings, LANG_NAMES, rememberFlowLanguage, type FlowLang } from "@/lib/flow/strings";
@@ -40,55 +41,33 @@ export function HubView({
   }, [outlet.id, modules, quiet]);
 
   return (
-    <main lang={lang} className="flex flex-col gap-4">
-      {otherLangs.length > 0 && (
-        <div className="flex justify-end -mb-2">
-          {otherLangs.map((l) => (
-            <button
-              key={l}
-              type="button"
-              lang={l}
-              onClick={() => setLang(l)}
-              aria-label={flowStrings(l).switchTo(LANG_NAMES[l])}
-              className="min-h-[44px] flex items-center cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none group"
-            >
-              <span className="rounded-full border border-line-strong bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors group-hover:border-accent/60 group-active:bg-accent-50 group-focus-visible:ring-2 group-focus-visible:ring-accent">
-                {LANG_NAMES[l]}
-              </span>
-            </button>
-          ))}
-        </div>
+    <main lang={lang} className="flex flex-1 flex-col">
+      <ShopFront
+        name={outlet.name}
+        logo={outlet.logo_url}
+        right={otherLangs.length > 0 && otherLangs.map((l) => (
+          <LangSwitch key={l} code={l} name={LANG_NAMES[l]} label={flowStrings(l).switchTo(LANG_NAMES[l])} onPick={() => setLang(l)} />
+        ))}
+      />
+      {profile?.cover_image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={profile.cover_image_url} alt="" className="mt-4 h-40 w-full rounded-[20px] object-cover sm:h-52" loading="eager" />
       )}
-      <header className="night-surface overflow-hidden rounded-[var(--r-sheet)]">
-        {profile?.cover_image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.cover_image_url} alt="" className="h-32 w-full object-cover" loading="eager" />
+      <div className="py-6 sm:py-9">
+        <h1 className="poster text-[clamp(2.6rem,14vw,4.6rem)]!">{t.welcome}</h1>
+        {(profile?.tagline || profile?.locality) && (
+          <p className="mt-2 text-lg font-semibold leading-snug line-clamp-2">{profile?.tagline || profile?.locality}</p>
         )}
-        <div className="flex items-center gap-4 px-5 py-5">
-          {outlet.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={outlet.logo_url} alt="" className="h-14 w-14 rounded-xl border border-line bg-bg object-contain" />
-          ) : (
-            <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-mint font-display text-2xl text-accent">
-              {outlet.name.trim().charAt(0).toUpperCase()}
-            </span>
-          )}
-          <div className="min-w-0">
-            <h1 className="font-display text-[1.75rem] leading-tight text-white line-clamp-2">{outlet.name}</h1>
-            {(profile?.tagline || profile?.locality) && (
-              <p className="mt-0.5 text-[15px] text-white/85 line-clamp-2">{profile?.tagline || profile?.locality}</p>
-            )}
-            {open_now && (
-              <p className={`mt-1 text-sm font-semibold ${open_now.open ? "text-gold" : "text-white/85"}`}>
-                {open_now.open ? (open_now.until ? t.openUntil(open_now.until) : t.openNow) : t.closedNow}
-              </p>
-            )}
-          </div>
-        </div>
-      </header>
+        {open_now && (
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 font-semibold">
+            <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${open_now.open ? "bg-leaf" : "bg-text-muted"}`} />
+            {open_now.open ? (open_now.until ? t.openUntil(open_now.until) : t.openNow) : t.closedNow}
+          </p>
+        )}
+      </div>
 
       {/* Equal rows, equal weight: no module is pushed over another (FR-80). */}
-      <ul className="flex flex-col gap-3">
+      <ul className="grid auto-rows-fr gap-3">
         {modules.map((m) => (
           <li key={m.key}>
             <Link
@@ -97,22 +76,22 @@ export function HubView({
                 if (quiet) e.preventDefault();
                 else beacon(outlet.id, "module_selected", { module: m.key });
               }}
-              className="v2-sheet flex min-h-[84px] items-center gap-4 p-4 transition-colors hover:bg-mint-50 active:bg-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex h-full min-h-[92px] items-center gap-4 rounded-[20px] bg-white p-4 transition-colors hover:bg-mint-50 active:bg-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mint text-accent">
-                <Icon name={m.icon} className="h-6 w-6" />
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-night text-white">
+                <Icon name={m.icon} className="h-7 w-7" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg leading-tight text-ink">{moduleLabel(t, m.key, m.label)}</span>
-                <span className="mt-0.5 block text-sm leading-snug text-text-2">{moduleBlurb(t, m.key, m.blurb)}</span>
+                <span className="block font-display text-[1.4rem] font-extrabold! leading-tight text-ink">{moduleLabel(t, m.key, m.label)}</span>
+                <span className="mt-0.5 block text-base leading-snug text-text-2">{moduleBlurb(t, m.key, m.blurb)}</span>
               </span>
-              <span aria-hidden className="text-xl text-text-muted">›</span>
+              <Icon name="arrow" className="h-6 w-6 shrink-0 text-ink" />
             </Link>
           </li>
         ))}
       </ul>
 
-      <p className="mt-2 text-center text-xs text-text-muted">{t.poweredBy}</p>
+      <p className="mt-auto pt-8 text-center text-sm">{t.poweredBy}</p>
     </main>
   );
 }

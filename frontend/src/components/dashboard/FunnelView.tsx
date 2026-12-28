@@ -29,7 +29,7 @@ export function FunnelView({ funnel }: { funnel: Funnel }) {
               </p>
               <div className="relative h-9 shrink-0 w-full sm:w-auto sm:flex-1 bg-paper-subtle rounded-r-[4px] overflow-hidden">
                 <div
-                  className={`absolute inset-y-0 left-0 rounded-r-[4px] transition-all duration-500 ${i === funnel.steps.length - 1 ? "bg-mint" : "bg-night"}`}
+                  className={`absolute inset-y-0 left-0 rounded-r-[4px] transition-all duration-500 ${i === funnel.steps.length - 1 ? "bg-sun" : "bg-jamun"}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

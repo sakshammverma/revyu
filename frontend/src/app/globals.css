@@ -38,7 +38,7 @@
   --success-strong: #14663a; /* success text on light backgrounds (AA) */
   --alert-50: #fdeef0;
 
-  --score-rest: #5f8876; /* chart on green: every scan is the quiet column, the drafts are gold */
+  --score-rest: #d6cbfb; /* chart on jamun: every scan is the pale column, the drafts are marigold */
   --chart-1-soft: #8aa197;
   --star: #f2a20d;
   --gold: #f4b740;
@@ -56,8 +56,8 @@
   --font-heading: var(--font-anek), var(--font-deva), system-ui, sans-serif;
   --font-body: var(--font-mukta), var(--font-deva), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --r-sheet: 16px;
-  --r-card: 16px;
+  --r-sheet: 20px;
+  --r-card: 20px;
   --r-media: 12px;
   --r-nav: 12px;
   --r-quote: 10px;
@@ -317,6 +317,11 @@ body {
   60% { opacity: 1; transform: scale(1.08); }
   100% { transform: scale(1); }
 }
+/* The five stars land one after another. They can be tapped from the first frame. */
+.star-in { animation: flowPop 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+/* The customer's own words, large enough to edit. */
+.voice { position: relative; background: #fff; border-radius: 20px; }
+.voice::after { content: ""; position: absolute; left: 26px; top: calc(100% - 1px); width: 24px; height: 17px; background: #fff; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .flow-pop { animation: flowPop 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) 0.08s both; }
 
 /* Interaction affordances (components/marketing/interact) */
@@ -498,6 +503,9 @@ section.sun-surface, div.sun-surface { position: relative; isolation: isolate; }
 
 /* The QR key in the owner's tab bar: where shopkeepers know it from UPI apps. */
 .tab-key { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; margin-top: -1.6rem; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 0 0 5px var(--sheet), 0 6px 14px rgba(15, 45, 32, 0.28); }
+
+/* The top of the Overview: marigold to both edges of the page column (which clips it), whatever its width. */
+.stage { box-shadow: 0 0 0 100vmax var(--sun); clip-path: inset(0 -100vmax); }
 
 /* A customer's words, as they arrived. */
 .bubble { position: relative; padding: 0.75rem 1rem; border-radius: 14px 14px 14px 0; background: var(--bg); }

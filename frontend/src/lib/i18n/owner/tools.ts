@@ -256,3 +256,29 @@ export const todayText = defineStrings({
     },
   },
 });
+
+/** The "keep your customers" card on the Overview. */
+export const keepText = defineStrings({
+  en: {
+    title: "Keep your customers",
+    members: (n: number) => `${n === 1 ? "customer has" : "customers have"} joined your rewards`,
+    away: "not seen in 30 days",
+    callBack: "Call them back",
+    seeAll: "See your regulars",
+    noRewards: "Give people a reason to come again. A small treat on the fifth visit is enough.",
+    setUp: "Set up rewards",
+    nobodyYet: "Your rewards are ready. Tell people at the counter that they can join.",
+    seeRewards: "See your rewards",
+  },
+  hi: {
+    title: "अपने ग्राहक बनाए रखें",
+    members: () => "ग्राहक आपके रिवॉर्ड्स से जुड़े हैं",
+    away: "30 दिन से नहीं आए",
+    callBack: "उन्हें वापस बुलाएँ",
+    seeAll: "पक्के ग्राहक देखें",
+    noRewards: "लोगों को दोबारा आने की वजह दें। पाँचवीं विज़िट पर एक छोटा तोहफ़ा काफ़ी है।",
+    setUp: "रिवॉर्ड्स शुरू करें",
+    nobodyYet: "आपके रिवॉर्ड्स तैयार हैं। काउंटर पर लोगों को बताएँ कि वे जुड़ सकते हैं।",
+    seeRewards: "अपने रिवॉर्ड्स देखें",
+  },
+});

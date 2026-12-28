@@ -108,6 +108,11 @@ async function open(page: Page, state: State, opts: { empty?: boolean; feedback?
         referral_discounts_earned: 0,
       });
     if (url.pathname.endsWith("/home")) return json(home(state, { ...opts, range: url.searchParams.get("range") ?? "30d" }));
+    if (url.pathname.endsWith("/loyalty") && state === "active") return json({ badges: [{ id: "b1", active: true }], stats: { members: 64 } });
+    if (url.pathname.endsWith("/loyalty/members") && state === "active") {
+      const seen = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
+      return json({ items: [2, 9, 31, 45, 80].map((d, i) => ({ id: `m${i}`, name: "A", visits: 3, last_visit: seen(d), joined_at: seen(120) })) });
+    }
     if (url.pathname.endsWith("/qr")) return route.fulfill({ body: qr, contentType: "image/png" });
     if (url.pathname.includes("/feedback/") && route.request().method() === "PATCH") {
       patched.push(url.pathname.split("/").pop()!);
@@ -138,6 +143,11 @@ test.describe("desktop", () => {
     await expect(page.getByRole("img", { name: "4.5 out of 5 stars" })).toBeVisible();
     await expect(page.getByText("new Google reviews since you joined")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today, in five minutes" })).toBeVisible();
+    // Retention, from the rewards list only: joined, and gone quiet for 30 days or more.
+    const keep = page.locator("section", { has: page.getByRole("heading", { name: "Keep your customers" }) });
+    await expect(keep).toContainText("64customers have joined your rewards");
+    await expect(keep).toContainText("3not seen in 30 days");
+    await expect(keep.getByRole("link", { name: "Call them back" })).toHaveAttribute("href", "/app/regulars");
     await expect(page.getByRole("link", { name: "Download" })).toHaveAttribute("href", /\/qr\?format=png$/);
     // No private feedback waiting: the reply card is not there at all.
     await expect(page.getByText(/need(s)? a reply/)).toHaveCount(0);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Awning } from "@/components/flow/Frame";
 import { Icon } from "@/components/hub/Icons";
 import { MOBILE_PRIMARY, NAV, NAV_GROUPS } from "@/components/portal/nav";
 import { OutletStatePill } from "@/components/ui";
@@ -55,7 +56,7 @@ export function PortalPreview({
                       aria-disabled="true"
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 px-3 min-h-[44px] rounded-[var(--r-control)] text-sm font-semibold ${
-                        active ? "bg-white text-accent-hover" : "text-white/90"
+                        active ? "bg-sun text-ink" : "text-white/90"
                       }`}
                     >
                       <Icon name={n.icon} className="w-5 h-5 shrink-0" />
@@ -68,15 +69,15 @@ export function PortalPreview({
           </nav>
         </aside>
 
-        <div className="flex-1 min-w-0 flex flex-col">
-          <header className="bg-night lg:bg-sheet">
+        <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
+          <header className="bg-night">
             <div className="px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="lg:hidden text-white shrink-0">
                   <Logo className="text-lg" markClassName="w-6 h-6" />
                 </span>
                 <span aria-hidden className="lg:hidden text-white/50">/</span>
-                <span className="font-display text-lg text-white truncate leading-none lg:text-ink">{name}</span>
+                <span className="font-display text-lg font-extrabold! text-white truncate leading-tight lg:text-2xl">{name}</span>
               </div>
               {showStatus && (
                 <div className="flex items-center gap-3 shrink-0">
@@ -85,6 +86,7 @@ export function PortalPreview({
               )}
             </div>
           </header>
+          <Awning />
 
           <div className="flex-1 w-full px-3 sm:px-6 pt-3 pb-5 sm:pb-6 flex flex-col gap-4 sm:gap-5">{children}</div>
         </div>

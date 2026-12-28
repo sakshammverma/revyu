@@ -10,7 +10,7 @@ import { Reveal } from "@/components/marketing/Reveal";
 import { HOME, type HomeLang } from "@/lib/i18n/home";
 import { PEOPLE } from "@/lib/marketing/people";
 import { demoQr } from "@/lib/marketing/qr";
-import { Price } from "@/lib/pricing";
+import { OfferTag, Price, RegularPrice } from "@/lib/pricing";
 import { siteUrl } from "@/lib/seo";
 
 import { Heard } from "./Heard";
@@ -47,7 +47,7 @@ export function HomePage({ lang }: { lang: HomeLang }) {
             <div className="relative z-10 flex flex-col justify-center pt-4 sm:pt-10 lg:min-h-[inherit] lg:max-w-[58%] lg:pb-10 lg:pt-0">
               <h1 id="hero-title" className="poster">
                 <span className="block whitespace-pre-line">{t.hero.title[0]}</span>
-                <span className="block text-[#b4124f]">{t.hero.title[1]}</span>
+                <span className="block whitespace-pre-line text-[#b4124f]">{t.hero.title[1]}</span>
               </h1>
               <p className="mt-4 max-w-[31rem] text-lg font-semibold leading-snug sm:mt-6 sm:text-2xl sm:leading-snug">{t.hero.sub}</p>
               <div className="mt-5 flex flex-col gap-x-3 gap-y-1 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
@@ -55,7 +55,8 @@ export function HomePage({ lang }: { lang: HomeLang }) {
                 <a href="#check" className={`${CTA} underline decoration-2 underline-offset-[6px] hover:decoration-4`}>{t.hero.second}</a>
               </div>
               <p className="font-semibold sm:mt-3">
-                {t.hero.after} <Price plan="monthly" suffix={t.hero.perMonth} fallback={t.hero.perMonth} />
+                {t.hero.after} <RegularPrice label={t.price.regular} className="opacity-80" /> <Price plan="monthly" suffix={t.hero.perMonth} fallback={t.hero.perMonth} />{" "}
+                <OfferTag text={t.price.off} className="text-lg sm:ml-1" />
               </p>
             </div>
             {/* A container, so the bubbles scale with him and never cover his face. */}

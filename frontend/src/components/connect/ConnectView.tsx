@@ -61,18 +61,18 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => click("google_maps")}
-          className="v2-sheet p-4 flex items-center gap-4 min-h-[72px] active:scale-[0.99] transition-transform"
+          className="rounded-[20px] bg-white p-4 flex items-center gap-4 min-h-[80px] active:scale-[0.99] transition-transform"
         >
-          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
+          <span className="w-12 h-12 rounded-2xl bg-night text-white flex items-center justify-center shrink-0">
             <Icon name="pin" className="w-6 h-6" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-ink">{t.getDirections}</span>
+            <span className="block font-display text-xl font-bold text-ink">{t.getDirections}</span>
             <span className="block text-sm text-text-2 leading-snug">
               {[profile?.address_line, profile?.locality].filter(Boolean).join(", ") || t.openInMaps}
             </span>
           </span>
-          <Icon name="arrow" className="w-5 h-5 text-text-2" />
+          <Icon name="arrow" className="w-6 h-6 text-ink" />
         </a>
       )}
 
@@ -80,12 +80,12 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
         <a
           href={`tel:${phone}`}
           onClick={() => click("phone")}
-          className="v2-sheet p-4 flex items-center gap-4 min-h-[64px]"
+          className="rounded-[20px] bg-white p-4 flex items-center gap-4 min-h-[80px]"
         >
-          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
+          <span className="w-12 h-12 rounded-2xl bg-night text-white flex items-center justify-center shrink-0">
             <Icon name="phone" />
           </span>
-          <span className="font-semibold text-ink flex-1">{t.callUs}</span>
+          <span className="font-display text-xl font-bold text-ink flex-1">{t.callUs}</span>
           <span className="text-sm text-text-2">{phone}</span>
         </a>
       )}
@@ -97,18 +97,18 @@ export function ConnectView({ data, lang = "en" }: { data: ConnectPayload; lang?
           target={l.url.startsWith("http") ? "_blank" : undefined}
           rel="noopener noreferrer"
           onClick={() => click(l.kind)}
-          className="v2-sheet p-4 flex items-center gap-4 min-h-[64px] active:scale-[0.99] transition-transform"
+          className="rounded-[20px] bg-white p-4 flex items-center gap-4 min-h-[80px] active:scale-[0.99] transition-transform"
         >
-          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0">
+          <span className="w-12 h-12 rounded-2xl bg-night text-white flex items-center justify-center shrink-0">
             <Icon name={ICONS[l.kind] ?? "link"} />
           </span>
-          <span className="font-semibold text-ink flex-1 truncate">{l.label || t.linkKinds[l.kind] || t.linkKinds.custom}</span>
-          <Icon name="arrow" className="w-5 h-5 text-text-2" />
+          <span className="font-display text-xl font-bold text-ink flex-1 truncate">{l.label || t.linkKinds[l.kind] || t.linkKinds.custom}</span>
+          <Icon name="arrow" className="w-6 h-6 text-ink" />
         </a>
       ))}
 
       {data.open_now && (
-        <p className="text-sm text-text-2 flex items-center gap-2 px-1">
+        <p className="font-semibold flex items-center gap-2 px-1">
           <Icon name="clock" className="w-4 h-4" />
           {data.open_now.open ? (data.open_now.until ? t.openUntil(data.open_now.until) : t.openNow) : t.closedNow}
         </p>

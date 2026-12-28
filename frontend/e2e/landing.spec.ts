@@ -39,9 +39,9 @@ test("the Hindi page is Hindi, and the switch goes both ways", async ({ page }) 
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("banner").getByRole("link", { name: "हिन्दी" }).click();
   await expect(page).toHaveURL(/\/hi$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("और ग्राहक आने चाहिए।");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("ज़्यादा ग्राहक पाएँ।");
   await page.getByRole("banner").getByRole("link", { name: "English" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("more customers.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Get more customers.");
 });
 
 test("rewards are for visits, and the page says so where it sells them", async ({ page }) => {
@@ -54,7 +54,7 @@ test("the hero says what Revyu does, shows a real price at once and warns that t
   await page.route("**/api/pricing**", () => {});
   await page.goto("/");
   const hero = page.locator("section[aria-labelledby=hero-title]");
-  await expect(hero).toContainText("Help people nearby find you on Google, trust you, and come back again.");
+  await expect(hero).toContainText("Increase your sales and keep customers coming back.");
   await expect(hero).toContainText(/₹\d/);
   await expect(page.getByText(/AI pictures.*not our customers/)).toBeVisible();
 });

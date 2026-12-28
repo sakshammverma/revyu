@@ -85,7 +85,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
       )}
 
       <div className="flex flex-col md:flex-row gap-6">
-        <div className="-mx-4 -mt-4 flex shrink-0 flex-col items-center gap-3 rounded-t-[var(--r-card)] bg-sun px-6 pb-3 pt-7 sm:mx-0 sm:mt-0 sm:rounded-[var(--r-card)] md:w-60">
+        <div className="-mx-4 -mt-4 flex shrink-0 flex-col items-center gap-3 rounded-t-[var(--r-card)] bg-sun px-6 pb-3 pt-7 sm:mx-0 sm:mt-0 sm:rounded-[var(--r-card)] md:w-60 md:self-start">
           <QrSign outletId={outletId} businessName={businessName} />
           <a
             href={qrUrl}
@@ -99,7 +99,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
 
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-2xl text-ink">{t.title}</h2>
+            <h2 className="font-display text-3xl font-extrabold! leading-none tracking-[-0.02em] text-ink sm:text-4xl">{t.title}</h2>
             <span className="text-sm text-text-2 tabular-nums">{t.progress(count, STEPS.length)}</span>
           </div>
           <div
@@ -110,7 +110,7 @@ export function FirstRunCard({ outletId, slug, businessName }: { outletId: strin
             aria-valuemax={100}
             aria-label={t.progressAria}
           >
-            <div className="h-full bg-accent rounded-[4px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-leaf rounded-[4px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
 
           <ol className="mt-4 flex flex-col divide-y divide-line">
@@ -180,8 +180,8 @@ function SetupStep({
   return (
     <li className="py-4 first:pt-0 last:pb-0 flex gap-3">
       <span
-        className={`mt-0.5 w-7 h-7 shrink-0 rounded-[6px] flex items-center justify-center text-xs font-bold border-2 ${
-          done ? "bg-night border-ink text-mint" : "border-line-strong text-text-2"
+        className={`mt-0.5 w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-display text-lg font-extrabold ${
+          done ? "bg-leaf text-white" : "bg-sun text-ink"
         }`}
       >
         {done ? (
@@ -195,8 +195,8 @@ function SetupStep({
 
       </span>
       <div className="flex-1 min-w-0">
-        <p className={`font-semibold ${done ? "text-text-2 line-through decoration-1" : "text-ink"}`}>{title}</p>
-        <p className="text-sm text-text-2 mt-0.5">{body}</p>
+        <p className={`text-lg font-bold leading-tight ${done ? "text-text-2 line-through decoration-1" : "text-ink"}`}>{title}</p>
+        <p className="text-text-2 mt-0.5 leading-snug">{body}</p>
         <div className="mt-3 flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{children}</div>
       </div>
     </li>

@@ -245,16 +245,16 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
   }
 
   if (info.enabled === false)
-    return <p className="v2-sheet p-6 text-sm text-text-2 text-center">{t.rewardsOff}</p>;
+    return <p className="rounded-[20px] bg-white p-6 text-lg font-semibold text-center">{t.rewardsOff}</p>;
 
   const ladder = (
     <ul className="flex flex-col gap-2">
       {(info.badges ?? []).map((b) => (
-        <li key={b.name} className="v2-sheet p-3.5 flex items-center gap-3">
-          <span className="w-11 h-11 rounded-[10px] bg-night text-mint flex items-center justify-center shrink-0"><Icon name={b.icon} /></span>
+        <li key={b.name} className="rounded-[20px] bg-white p-4 flex items-center gap-4">
+          <span className="w-14 h-14 rounded-2xl bg-night text-gold flex items-center justify-center shrink-0"><Icon name={b.icon} /></span>
           <span className="min-w-0">
-            <span className="block font-semibold text-ink">{b.name} <span className="font-normal text-text-2">· {t.visits(b.visits_required)}</span></span>
-            {b.reward_title && <span className="block text-sm text-text-2">{b.reward_title}</span>}
+            <span className="block font-display text-xl font-extrabold! leading-tight text-ink">{b.name} <span className="font-medium text-text-2">· {t.visits(b.visits_required)}</span></span>
+            {b.reward_title && <span className="mt-0.5 block text-[1.0625rem] leading-snug text-ink">{b.reward_title}</span>}
           </span>
         </li>
       ))}
@@ -276,10 +276,10 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
   if (!wallet)
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-text-2 text-sm leading-relaxed">{t.rewardsIntro(info.outlet.name)}</p>
+        <p className="text-lg leading-snug">{t.rewardsIntro(info.outlet.name)}</p>
         {!recovering && ladder}
-        {!recovering && <form onSubmit={submit} className="v2-sheet p-4 flex flex-col gap-3">
-          <h2 className="font-semibold text-ink">{t.startWallet}</h2>
+        {!recovering && <form onSubmit={submit} className="rounded-[20px] bg-white p-5 flex flex-col gap-3">
+          <h2 className="font-display text-2xl font-extrabold! text-ink">{t.startWallet}</h2>
           <label className="text-sm font-medium text-ink">
             {t.yourName}
             <input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="mt-1 w-full rounded-lg border border-line-strong px-3.5 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" />
@@ -324,14 +324,14 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="v2-sheet p-5 flex items-center gap-4">
+      <section className="rounded-[20px] bg-white p-5 flex items-center gap-4">
         <div className="relative shrink-0">
           <Ring value={next ? wallet.visits - prevReq : 1} max={next ? next.visits_required - prevReq : 1} />
           <span className="absolute inset-0 flex items-center justify-center font-bold text-lg text-ink">{wallet.visits}</span>
         </div>
         <div className="min-w-0">
-          <p className="font-semibold text-ink truncate">{t.hello(wallet.member.name)}</p>
-          <p className="text-sm text-text-2">
+          <p className="font-display text-2xl font-extrabold! text-ink truncate">{t.hello(wallet.member.name)}</p>
+          <p className="text-[1.0625rem] leading-snug text-ink">
             {next ? t.toNextBadge(next.remaining, next.name) : t.allBadges}
           </p>
           <p className="text-xs text-text-2 mt-0.5">{t.memberId(wallet.member.public_id)}</p>
@@ -342,7 +342,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
 
       {available.length > 0 && (
         <section>
-          <h2 className="vf-section-label mb-2">{t.yourRewards}</h2>
+          <h2 className="mb-2 font-display text-2xl font-extrabold! text-ink">{t.yourRewards}</h2>
           <ul className="flex flex-col gap-2">
             {available.map((g) => (
               <li key={g.id} className="rounded-2xl border-2 border-dashed border-accent bg-white p-4">
@@ -361,7 +361,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
       )}
 
       <section>
-        <h2 className="vf-section-label mb-2">{t.badges}</h2>
+        <h2 className="mb-2 font-display text-2xl font-extrabold! text-ink">{t.badges}</h2>
         <ul className="grid grid-cols-3 gap-2">
           {wallet.badges.map((b) => (
             <li key={b.id} className={`v2-sheet p-3 text-center ${b.earned ? "" : "opacity-50"}`}>
@@ -377,7 +377,7 @@ export function RewardsView({ slug, info, lang = "en" }: { slug: string; info: R
 
       {past.length > 0 && (
         <section>
-          <h2 className="vf-section-label mb-2">{t.usedAndExpired}</h2>
+          <h2 className="mb-2 font-display text-2xl font-extrabold! text-ink">{t.usedAndExpired}</h2>
           <ul className="flex flex-col gap-2">
             {past.map((g) => (
               <li key={g.id} className="v2-sheet p-3 flex justify-between text-sm opacity-60">

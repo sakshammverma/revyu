@@ -48,9 +48,9 @@ export function DashboardSlide({ prospect, kit, name }: { prospect: Prospect; ki
 
   return (
     <PortalPreview name={name}>
-      <div className="min-w-0">
-        <h2 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{hello}</h2>
-        <p className="text-sm text-text-2 mt-1">
+      <div className="stage sun-surface -mt-3 min-w-0 pb-5 pt-4 sm:pb-7 sm:pt-6">
+        <h2 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{hello}</h2>
+        <p className="mt-2 font-semibold leading-snug">
           This is {name}&rsquo;s dashboard. Activity numbers are an example; the Google numbers are real.
         </p>
       </div>

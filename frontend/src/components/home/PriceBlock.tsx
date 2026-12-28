@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/hub/Icons";
 import { HOME, type HomeLang } from "@/lib/i18n/home";
-import { usePricing } from "@/lib/pricing";
+import { OfferTag, RegularPrice, usePricing } from "@/lib/pricing";
 
 const LAUNCH_MONTHLY_MINOR = 49_900;
 
@@ -31,11 +31,18 @@ export function PriceBlock({ lang }: { lang: HomeLang }) {
         <h2 id="price-title" className="poster lg:text-[clamp(3rem,5.6vw,5.4rem)]!">{t.title}</h2>
         <div className="mt-8 grid overflow-hidden rounded-[28px] border-[5px] border-[#07301f] sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div className="bg-sun p-6 text-ink sm:p-10">
+            {p.offer && (
+              <p className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <RegularPrice label={t.regular} className="font-display text-4xl font-bold sm:text-6xl" />
+                <OfferTag text={t.off} className="-rotate-3 px-4! py-2! text-3xl sm:text-5xl" />
+              </p>
+            )}
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span className="font-display text-[5.6rem] font-extrabold! leading-[0.8] tracking-[-0.05em]! tabular-nums sm:text-[9.5rem]">{p.monthly ?? "…"}</span>
               <span className="text-2xl font-semibold">{t.perMonth}</span>
             </p>
-            <p className="mt-6 text-2xl font-bold">{t.perDay(perDay)}</p>
+            {p.offer && <p className="mt-5 text-lg font-semibold">{t.offerNote(p.offer.regular)}</p>}
+            <p className="mt-4 text-2xl font-bold">{t.perDay(perDay)}</p>
             {p.annual && p.saving && <p className="mt-1 text-lg">{t.yearly(p.annual, p.saving)}</p>}
             <Link href="/signup" className="mt-8 inline-flex min-h-[58px] w-full items-center justify-center rounded-xl bg-[#07301f] px-6 text-lg font-bold text-white transition-colors hover:bg-night-2 sm:w-auto sm:px-9">
               {t.cta}

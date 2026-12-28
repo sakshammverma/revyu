@@ -27,13 +27,13 @@ export function QrStandeeCard({ outletId, slug, businessName }: { outletId: stri
 
   return (
     <section className="v2-sheet overflow-hidden flex flex-col">
-      <div className="flex flex-1 items-center justify-center bg-sun px-6 py-7">
+      <div className="flex flex-1 items-center justify-center bg-sun px-6 py-9">
         <QrSign outletId={outletId} businessName={businessName} />
       </div>
 
       <div className="p-4 sm:p-6 flex flex-col gap-2">
-        <h2 className="font-display text-xl text-ink">{t.title}</h2>
-        <p className="text-sm text-text-2 -mt-1">{t.sub}</p>
+        <h2 className="font-display text-[1.6rem] font-extrabold! leading-[1.05] tracking-[-0.02em] text-ink sm:text-3xl">{t.title}</h2>
+        <p className="text-text-2 -mt-1">{t.sub}</p>
         <div className={`mt-1 grid gap-2 ${canShare ? "grid-cols-3" : "grid-cols-2"}`}>
           {canShare && (
             <Button onClick={share} loading={sharing} className="px-2">

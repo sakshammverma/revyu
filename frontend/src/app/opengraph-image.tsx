@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
-export const alt = "Revyu: a sweet shop owner holding up his QR sign. Your shop deserves more customers.";
+export const alt = "Revyu: a sweet shop owner holding up his QR sign. Grow your business. Get more customers.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,10 +22,10 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, width: 720, height: "100%" }}>
           <div style={{ display: "flex", fontSize: 44 }}>Revyu</div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 88, lineHeight: 0.96, letterSpacing: -3 }}>
-            <div style={{ display: "flex" }}>Your shop deserves</div>
-            <div style={{ display: "flex", marginTop: 10, color: "#b4124f" }}>more customers.</div>
+            <div style={{ display: "flex" }}>Grow your business.</div>
+            <div style={{ display: "flex", marginTop: 10, color: "#b4124f" }}>Get more customers.</div>
           </div>
-          <div style={{ display: "flex", fontSize: 32, color: "#ffffff", background: "#07301f", padding: "14px 24px", borderRadius: 12, alignSelf: "flex-start" }}>Found. Trusted. Visited again.</div>
+          <div style={{ display: "flex", fontSize: 32, color: "#ffffff", background: "#07301f", padding: "14px 24px", borderRadius: 12, alignSelf: "flex-start" }}>15 days free</div>
         </div>
       </div>
     ),

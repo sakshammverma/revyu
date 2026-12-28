@@ -13,6 +13,7 @@ import { FLOW_LANGS, LANG_COOKIE, resolveFlowLanguage, type FlowLang } from "@/l
 type ModuleKey = "review" | "connect" | "menu" | "rewards";
 
 export interface HubStrings {
+  welcome: string;
   openNow: string;
   openUntil: (time: string) => string;
   closedNow: string;
@@ -99,6 +100,7 @@ export interface HubStrings {
 }
 
 const en: HubStrings = {
+  welcome: "Welcome!",
   openNow: "Open now",
   openUntil: (time) => `Open now · until ${time}`,
   closedNow: "Closed right now",
@@ -199,6 +201,7 @@ const en: HubStrings = {
 };
 
 const hi: HubStrings = {
+  welcome: "स्वागत है!",
   openNow: "अभी खुला है",
   openUntil: (time) => `अभी खुला है · ${time} तक`,
   closedNow: "अभी बंद है",

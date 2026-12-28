@@ -7,7 +7,7 @@ import { CountryPicker } from "@/components/marketing/CountryPicker";
 import { PageHero } from "@/components/marketing/PageHero";
 import { PEOPLE } from "@/lib/marketing/people";
 import { HOME } from "@/lib/i18n/home";
-import { IfPriced, PlanPrice, Price } from "@/lib/pricing";
+import { IfPriced, OfferNote, OfferTag, PlanPrice, Price, RegularPrice } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -40,14 +40,21 @@ const BUTTON = "mt-8 inline-flex min-h-[56px] w-full items-center justify-center
 export default function PricingPage() {
   return (
     <MarketingPage>
-      <PageHero title="One price. Everything in it." lead="Everything that helps people find your shop, trust it and come back. Pay by the month, or by the year and save." tone="jamun" person={PEOPLE.mobile} personAlt="A mobile repair shop owner holding up a phone and a small screwdriver" />
+      <PageHero title="One price. Everything in it." lead="Everything to help you get more customers, increase your sales and keep people coming back. Pay by the month, or by the year and save." tone="jamun" person={PEOPLE.mobile} personAlt="A mobile repair shop owner holding up a phone and a small screwdriver" />
       <section aria-label="Plans" className="mx-auto max-w-[1120px] px-5 pb-16 pt-8 sm:px-10 sm:pb-24">
         <div className="flex justify-center"><CountryPicker /></div>
         <div className="mt-6 grid items-stretch gap-5 md:grid-cols-2">
           <div className="v2-sheet flex flex-col justify-between p-6 sm:p-10">
             <div>
-              <h2 className="font-display text-2xl text-ink">Monthly</h2>
-              <p className="mt-4 flex flex-wrap items-baseline gap-2"><PlanPrice plan="monthly" unit="a month" /></p>
+              <div className="flex min-h-9 items-center justify-between gap-3">
+                <h2 className="font-display text-2xl text-ink">Monthly</h2>
+                <OfferTag className="text-2xl" />
+              </div>
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <RegularPrice className="font-display text-3xl font-bold text-text-2 sm:text-4xl" />
+                <PlanPrice plan="monthly" unit="a month" />
+              </p>
+              <OfferNote />
               <Included />
             </div>
             <Link href="/signup?plan=monthly" className={`${BUTTON} border-2 border-accent text-accent-hover hover:bg-mint`}>Start free for 15 days</Link>

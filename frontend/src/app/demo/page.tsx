@@ -37,26 +37,26 @@ const DEMO_CONFIG: FlowConfig = {
 export default function DemoPage() {
   return (
     <FlowFrame>
-      <Link href="/" className="inline-flex items-center gap-1.5 min-h-[44px] mb-1 text-sm font-semibold text-ink hover:underline">
-        <span aria-hidden>←</span> Revyu
-      </Link>
       <CustomerFlow
         slug="demo"
         config={DEMO_CONFIG}
         languages={["en", "hi"]}
         demo
         doneSlot={
-          <div className="mt-1 pt-4 border-t border-line flex flex-col gap-2">
-            <p className="text-sm text-text-2 leading-relaxed">
+          <div className="flex flex-col gap-2">
+            <p className="text-[1.0625rem] leading-snug">
               That&rsquo;s everything your customer does. Yours carries your shop&rsquo;s name, tags and Google listing.
             </p>
             <Button href="/signup" full>
               Get this for my shop
             </Button>
             {/* A plain link: a full page load is what starts the demo over. */}
-            <a href="/demo" className="min-h-[44px] inline-flex items-center justify-center text-sm font-semibold text-text-2 hover:text-ink">
+            <a href="/demo" className="min-h-[44px] inline-flex items-center justify-center font-semibold underline underline-offset-4">
               Run the demo again
             </a>
+            <Link href="/" className="min-h-[44px] inline-flex items-center justify-center font-semibold underline underline-offset-4">
+              Back to Revyu
+            </Link>
           </div>
         }
       />

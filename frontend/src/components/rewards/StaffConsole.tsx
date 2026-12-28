@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { ShopBoard } from "@/components/flow/Frame";
+import { ShopBoard, ShopFront } from "@/components/flow/Frame";
 import {
   HubApiError,
   clearStaffToken,
@@ -91,7 +91,7 @@ function PinPad({ onSubmit, busy, error }: { onSubmit: (pin: string) => void; bu
   const [pin, setPin] = useState("");
   const press = (d: string) => setPin((p) => (p.length < 6 ? p + d : p));
   return (
-    <div className="v2-sheet p-6 flex flex-col items-center gap-4">
+    <div className="v2-sheet mt-8 p-6 flex flex-col items-center gap-4">
       <h1 className="font-display text-xl text-ink">Staff sign in</h1>
       <div className="flex gap-2 h-4" role="img" aria-label={`${pin.length} digits entered`}>
         {Array.from({ length: 6 }).map((_, i) => (
@@ -211,10 +211,10 @@ export function StaffConsole({ slug }: { slug: string }) {
 
   return (
     <ShopBoard
-      title={`Counter${label ? ` · ${label}` : ""}`}
-      bar={
+      title="Record a visit"
+      front={<ShopFront sticky name={`Counter${label ? ` · ${label}` : ""}`} right={
         <button type="button" onClick={() => { clearStaffToken(slug); setAuthed(false); }} className="ml-auto text-sm font-semibold text-mint underline underline-offset-4 min-h-[44px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint">Sign out</button>
-      }
+      } />}
     >
 
       <div className="v2-sheet p-4 flex flex-col gap-3">

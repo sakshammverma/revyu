@@ -60,14 +60,15 @@ export function StarRating({
             // Mouse only: on touch screens a hover state would stick after the tap.
             onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(star)}
             onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(null)}
-            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            style={{ "--i": star } as React.CSSProperties}
+            className="star-in flex min-h-[56px] min-w-[44px] flex-1 items-center justify-center rounded-xl cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <svg
               viewBox="0 0 24 24"
               aria-hidden
-              className={`h-[52px] w-[52px] transition-transform duration-150 sm:h-14 sm:w-14 ${filled ? "scale-105" : ""}`}
-              stroke={filled ? "var(--star)" : "#8b9a92"}
-              strokeWidth={1.4}
+              className={`h-auto w-full max-w-[68px] transition-transform duration-150 ${filled ? "scale-105" : ""}`}
+              stroke={filled ? "var(--star)" : "#5c6b63"}
+              strokeWidth={1.3}
               strokeLinejoin="round"
             >
               <path d={STAR} fill={filled ? "var(--star)" : "#fff"} />

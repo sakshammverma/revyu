@@ -26,7 +26,7 @@ export default function InsightsPage() {
   if (isDashboardLocked(outlet.state)) {
     return (
       <>
-        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
+        <h1 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{t.title}</h1>
         <LockedNotice headline={t.lockedHeadline} body={t.lockedBody} />
       </>
     );
@@ -46,7 +46,7 @@ function UnlockedInsights() {
     <>
       <div className=" flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
+          <h1 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{t.title}</h1>
           <p className="text-sm text-text-2 mt-1">{t.subtitle}</p>
         </div>
         <div role="group" aria-label={t.dateRange} className="inline-flex rounded-[var(--r-control)] bg-band-textured p-1 self-start">

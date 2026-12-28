@@ -43,6 +43,9 @@ export interface FlowStrings {
 
   ratingTitle: string;
   ratingHint: string;
+  /** The two ends of the star scale. */
+  scaleLow: string;
+  scaleHigh: string;
   ratingGroup: string;
   rateStar: (n: number) => string;
 
@@ -63,7 +66,8 @@ export interface FlowStrings {
   notCopiedTitle: string;
   readyToPaste: string;
   pasteAnywhere: string;
-  pasteHelp: string;
+  pasteSteps: [string, string, string];
+  signInNote: string;
   openGoogle: string;
   thanksShort: string;
 
@@ -108,6 +112,8 @@ const en: FlowStrings = {
 
   ratingTitle: "How was your visit?",
   ratingHint: "Tap a star to rate your experience",
+  scaleLow: "Bad",
+  scaleHigh: "Very good",
   ratingGroup: "Rate your visit",
   rateStar: (n) => `Rate ${n} out of 5 stars`,
 
@@ -124,12 +130,12 @@ const en: FlowStrings = {
   continueToGoogle: "Continue to Google",
   copyOnly: "Copy my review",
 
-  copiedTitle: "Copied to your clipboard!",
+  copiedTitle: "Your review is copied",
   notCopiedTitle: "Select and copy your review",
-  readyToPaste: "Ready to paste into Google Maps.",
+  readyToPaste: "Now paste it on Google.",
   pasteAnywhere: "Paste it wherever you like to share it.",
-  pasteHelp:
-    "Next step: on Google, choose your own star rating, then press and hold in the review box and tap Paste. You may need to sign in with your Google account first.",
+  pasteSteps: ["On Google, choose your own stars", "Press and hold in the review box, then tap Paste", "Tap Post"],
+  signInNote: "Google may ask you to sign in first.",
   openGoogle: "Open Google Review Page",
   thanksShort: "Thank you for your feedback!",
 
@@ -140,7 +146,7 @@ const en: FlowStrings = {
   privateMessageLabel: "Your private message",
   privatePlaceholderPositive: "Your message to the owner",
   privatePlaceholderLow: "What went wrong with your visit?",
-  contactLabel: "Phone or email (optional, only if you’d like a reply)",
+  contactLabel: "Phone or email (optional, for a reply)",
   errorLimited: "Many people are using this network right now. Please try again in a few minutes.",
   errorFailed: "We couldn’t send that. Check your connection and try again; we’ll also retry when you’re back online.",
   sending: "Sending…",
@@ -174,6 +180,8 @@ const hi: FlowStrings = {
 
   ratingTitle: "आपका अनुभव कैसा रहा?",
   ratingHint: "रेटिंग देने के लिए स्टार पर टैप करें",
+  scaleLow: "ख़राब",
+  scaleHigh: "बहुत अच्छा",
   ratingGroup: "अपने अनुभव को रेटिंग दें",
   rateStar: (n) => `5 में से ${n} स्टार दें`,
 
@@ -190,12 +198,12 @@ const hi: FlowStrings = {
   continueToGoogle: "Google पर जाएँ",
   copyOnly: "मेरा रिव्यू कॉपी करें",
 
-  copiedTitle: "कॉपी हो गया!",
+  copiedTitle: "आपका रिव्यू कॉपी हो गया",
   notCopiedTitle: "अपना रिव्यू चुनकर कॉपी करें",
-  readyToPaste: "अब इसे Google Maps में पेस्ट करें।",
+  readyToPaste: "अब इसे Google पर पेस्ट करें।",
   pasteAnywhere: "इसे जहाँ चाहें पेस्ट करके शेयर करें।",
-  pasteHelp:
-    "आगे: Google पर अपनी स्टार रेटिंग ख़ुद चुनें, फिर रिव्यू बॉक्स को दबाकर रखें और Paste पर टैप करें। हो सकता है पहले अपने Google अकाउंट से साइन इन करना पड़े।",
+  pasteSteps: ["Google पर अपने स्टार ख़ुद चुनें", "रिव्यू बॉक्स को दबाकर रखें, फिर Paste पर टैप करें", "Post पर टैप करें"],
+  signInNote: "हो सकता है Google पहले साइन इन करने को कहे।",
   openGoogle: "Google रिव्यू पेज खोलें",
   thanksShort: "आपकी राय के लिए धन्यवाद!",
 
@@ -206,7 +214,7 @@ const hi: FlowStrings = {
   privateMessageLabel: "आपका निजी संदेश",
   privatePlaceholderPositive: "मालिक के लिए आपका संदेश",
   privatePlaceholderLow: "क्या ठीक नहीं रहा?",
-  contactLabel: "फ़ोन या ईमेल (वैकल्पिक, अगर आप जवाब चाहते हैं)",
+  contactLabel: "फ़ोन या ईमेल (वैकल्पिक, जवाब के लिए)",
   errorLimited: "इस नेटवर्क से अभी बहुत लोग जुड़े हैं। कुछ मिनट बाद फिर कोशिश करें।",
   errorFailed: "संदेश नहीं भेजा जा सका। इंटरनेट जाँचकर फिर कोशिश करें; ऑनलाइन आते ही हम भी दोबारा भेजेंगे।",
   sending: "भेजा जा रहा है…",

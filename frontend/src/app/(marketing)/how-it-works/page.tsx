@@ -38,7 +38,7 @@ export default function HowItWorksPage() {
       <MarketingPage>
         <PageHero
           title="Ready in a day. No machine, no app."
-          lead="A Google listing, a printer nearby and your phone. That is all you need to help new people find you and bring old customers back."
+          lead="A Google listing, a printer nearby and your phone. That is all you need to start growing your business."
           tone="sun"
           person={PEOPLE.hero}
           personAlt="A sweet shop owner holding up his Revyu sign with a large QR code"

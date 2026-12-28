@@ -11,7 +11,8 @@ export interface PublicPricing {
   country_code: string;
   currency_code: string;
   locale: string;
-  plans: { code: string; amount_minor: number }[];
+  /** `regular_minor` is there only while a launch offer runs in this market. */
+  plans: { code: string; amount_minor: number; regular_minor?: number }[];
   annual_saving_minor: number;
 }
 
@@ -29,6 +30,8 @@ export interface PricingView {
   annual: string | null;
   annualPerMonth: string | null;
   saving: string | null;
+  /** The launch offer on the monthly plan: the regular price and the whole-number discount. Null when there is none. */
+  offer: { regular: string; percent: number } | null;
   money: (amountMinor: number) => string;
   /** The visitor's own display choice. Never decides what is charged. */
   setCountry: (code: string | null) => void;
@@ -58,6 +61,7 @@ export function PricingProvider({ children, initial = null }: { children: React.
 
   const view = useMemo<PricingView>(() => {
     const monthlyMinor = data?.plans.find((p) => p.code === "monthly")?.amount_minor ?? null;
+    const regularMinor = data?.plans.find((p) => p.code === "monthly")?.regular_minor ?? null;
     const annualMinor = data?.plans.find((p) => p.code === "annual")?.amount_minor ?? null;
     const currency = data?.currency_code ?? null;
     const locale = data?.locale ?? null;
@@ -74,6 +78,7 @@ export function PricingProvider({ children, initial = null }: { children: React.
       annual: annualMinor !== null ? money(annualMinor) : null,
       annualPerMonth: annualMinor !== null ? money(wholeUnits(annualMinor / 12, currency)) : null,
       saving: data && data.annual_saving_minor > 0 ? money(data.annual_saving_minor) : null,
+      offer: regularMinor && monthlyMinor ? { regular: money(regularMinor), percent: Math.floor(((regularMinor - monthlyMinor) / regularMinor) * 100 + 0.1) } : null,
       money,
       setCountry,
       retry: reload,
@@ -104,6 +109,7 @@ const EMPTY: PricingView = {
   annual: null,
   annualPerMonth: null,
   saving: null,
+  offer: null,
   money: (n) => String(n),
   setCountry: () => {},
   retry: () => {},
@@ -131,6 +137,25 @@ export function PlanPrice({ plan, unit, dark = false }: { plan: "monthly" | "ann
       <span className={`whitespace-nowrap text-base font-medium ${dark ? "text-text-on-dark" : "text-text-2"}`}>{unit}</span>
     </>
   );
+}
+
+/** The regular price, struck through, while the launch offer runs. Renders nothing in a market without one. */
+export function RegularPrice({ label = "Regular price", className = "" }: { label?: string; className?: string }) {
+  const { offer } = usePricing();
+  if (!offer) return null;
+  return (
+    <s className={`whitespace-nowrap decoration-[0.09em] ${className}`}>
+      <span className="sr-only">{label} </span>
+      {offer.regular}
+    </s>
+  );
+}
+
+/** "50% off", in a loud tag. `text` lets a page put it in its own language ({n} is the number); a string, so server pages can pass it. */
+export function OfferTag({ text = "{n}% off", className = "" }: { text?: string; className?: string }) {
+  const { offer } = usePricing();
+  if (!offer) return null;
+  return <span className={`inline-block whitespace-nowrap rounded-lg bg-rani px-3 py-1 font-display font-extrabold leading-none text-white ${className}`}>{text.replace("{n}", String(offer.percent))}</span>;
 }
 
 /** Outside a provider (e.g. a page rendered without the marketing layout) this stays "loading". */
@@ -169,4 +194,11 @@ export function Price({
   // load failed: no price rather than a guessed one
   if (!p.loading) return <>{fallback !== undefined ? fallback : suffix ? null : DEFAULT_FALLBACK[plan]}</>;
   return <span aria-hidden className="inline-block w-[6ch] animate-pulse rounded bg-line align-middle">&nbsp;</span>;
+}
+
+/** One line under a price that says what the struck-through figure is. */
+export function OfferNote({ className = "mt-2 text-text-2" }: { className?: string }) {
+  const { offer } = usePricing();
+  if (!offer) return null;
+  return <p className={className}>Launch offer. The regular price is {offer.regular} a month.</p>;
 }

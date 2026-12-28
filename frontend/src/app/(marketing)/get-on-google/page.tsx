@@ -49,7 +49,7 @@ export default function GetOnGooglePage() {
           ))}
         </ol>
       </section>
-      <FinalCTA title="Listed? Now help your shop grow." sub="One QR on your counter lets customers tell others about you. Free for 15 days." />
+      <FinalCTA title="Listed? Now get more customers." sub="One QR on your counter lets customers tell others about you. Free for 15 days." />
     </MarketingPage>
   );
 }

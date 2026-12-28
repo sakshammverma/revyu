@@ -6,19 +6,19 @@ const siteUrl =
   process.env.FRONTEND_BASE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const description =
-  "For local shops in India. Help people nearby find you on Google, trust you and come back again, with one QR on your counter. One flat price, 15 days free.";
+  "For local shops in India. Get more customers, increase your sales and keep customers coming back, starting with one QR on your counter. One flat price, 15 days free.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   // Pages set full titles ("Pricing — Revyu"), so there is no template.
-  title: "Revyu: help more customers find your shop and come back",
+  title: "Revyu: grow your business and get more customers",
   description,
   applicationName: "Revyu",
   openGraph: {
     type: "website",
     siteName: "Revyu",
     locale: "en_IN",
-    title: "Revyu: help more customers find your shop and come back",
+    title: "Revyu: grow your business and get more customers",
     description,
   },
   twitter: { card: "summary_large_image", title: "Revyu", description },

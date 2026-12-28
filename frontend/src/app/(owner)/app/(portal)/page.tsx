@@ -6,6 +6,7 @@ import { FeedbackPeek } from "@/components/dashboard/FeedbackPeek";
 import { FirstRunCard } from "@/components/dashboard/FirstRunCard";
 import { PerformanceCard } from "@/components/dashboard/PerformanceCard";
 import { QrStandeeCard } from "@/components/dashboard/QrStandeeCard";
+import { RegularsCard } from "@/components/dashboard/RegularsCard";
 import { RatingCard } from "@/components/dashboard/RatingCard";
 import { TodayCard } from "@/components/dashboard/TodayCard";
 import { WeeklyCard } from "@/components/dashboard/WeeklyCard";
@@ -51,7 +52,7 @@ export default function OverviewPage() {
     if (locked) return null;
     const api = ownerHubApi(outlet.outlet_id);
     const [loyalty, members] = await Promise.all([api.loyalty(), api.members()]);
-    return { hasRewards: loyalty.badges.some((b) => b.active), away: awayMembers(members.items, Date.now()).length };
+    return { hasRewards: loyalty.badges.some((b) => b.active), members: loyalty.stats.members, away: awayMembers(members.items, Date.now()).length };
   }, [outlet.outlet_id, locked]);
   const overview = data?.overview ?? null;
   const firstRun = !locked && overview?.scans === 0;
@@ -59,7 +60,7 @@ export default function OverviewPage() {
   const price = monthly ? formatMoney(monthly.amount_minor, monthly.currency_code) : null;
 
   const periodSwitch = (
-    <div role="group" aria-label={t.period} className="inline-flex rounded-[var(--r-control)] bg-white/10 p-1">
+    <div role="group" aria-label={t.period} className="inline-flex rounded-[var(--r-control)] bg-white/20 p-1">
       {RANGES.map((r) => (
         <button
           key={r.value}
@@ -67,7 +68,7 @@ export default function OverviewPage() {
           aria-pressed={range === r.value}
           onClick={() => setRange(r.value)}
           className={`px-3 min-h-[40px] rounded-md text-sm font-semibold cursor-pointer ${
-            range === r.value ? "bg-mint text-ink" : "text-white/85 hover:text-white"
+            range === r.value ? "bg-white text-ink" : "text-white hover:bg-white/10"
           }`}
         >
           {r.label(t)}
@@ -87,10 +88,11 @@ export default function OverviewPage() {
           await refresh(); // trial days, lock state and the unread badge
         }}
       />
-      <div>
+      {/* The shop's own stage: the greeting and the result they pay for, on the same marigold their customers see. */}
+      <div className="stage sun-surface -mt-5 flex flex-col gap-4 pb-6 pt-5 sm:-mt-7 sm:gap-6 sm:pb-9 sm:pt-8">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl leading-tight text-ink">{t[hello]}</h1>
-          <p className="text-sm text-text-2 mt-1">
+          <h1 className="poster text-[clamp(2.6rem,13vw,4.6rem)]!">{t[hello]}</h1>
+          <p className="mt-2 text-lg font-semibold leading-snug sm:text-xl">
             {locked
               ? t.lockedSub
               : firstRun
@@ -100,11 +102,9 @@ export default function OverviewPage() {
                   : t.doingSub(outlet.business_name)}
           </p>
         </div>
-        <div>
-          <StateBanner overview={overview} price={price} />
-        </div>
-      </div>
-
+        {outlet.state !== "trial" && <StateBanner overview={overview} price={price} />}
+        {!locked && !firstRun && (data?.rating ? <RatingCard data={data.rating} /> : !data && !home.error ? <Skeleton className="h-56" /> : null)}
+        {outlet.state === "trial" && <StateBanner overview={overview} price={price} />}
       {/* Shown even if billing failed to load: a locked owner always gets a way to pay. */}
       {locked && (
         <UnlockCard
@@ -116,6 +116,7 @@ export default function OverviewPage() {
           price={price}
         />
       )}
+      </div>
 
       {home.error && !data ? (
         <ErrorState message={t.loadError} onRetry={home.reload} />
@@ -159,10 +160,9 @@ export default function OverviewPage() {
             </>
           ) : (
             <>
-              {/* The result they pay for, then someone waiting for an answer, then today's three jobs. */}
-              {data.rating && <RatingCard data={data.rating} />}
+              {/* Someone waiting for an answer comes first, then today's three jobs and the regulars. */}
               {waiting && <FeedbackPeek items={data.open_feedback!} openCount={overview.unresolved_count} />}
-              <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 lg:items-start">
+              <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${regulars.data ? "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
                 <TodayCard
                   outletId={outlet.outlet_id}
                   slug={outlet.slug}
@@ -171,7 +171,7 @@ export default function OverviewPage() {
                   away={regulars.data?.away ?? 0}
                   hasRewards={regulars.data?.hasRewards ?? true}
                 />
-                {weekly.data && <WeeklyCard view={weekly.data} days={data.trend.days} />}
+                {regulars.data && <RegularsCard data={regulars.data} />}
               </div>
               <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-3">
                 <div className="grid min-w-0 xl:col-span-2">
@@ -179,6 +179,7 @@ export default function OverviewPage() {
                 </div>
                 <QrStandeeCard outletId={outlet.outlet_id} slug={outlet.slug} businessName={outlet.business_name} />
               </div>
+              {weekly.data && <WeeklyCard view={weekly.data} days={data.trend.days} />}
             </>
           )}
         </div>
@@ -197,7 +198,7 @@ function TrialRing({ left, total }: { left: number; total: number }) {
   return (
     <span aria-hidden className="relative w-12 h-12 shrink-0">
       <svg viewBox="0 0 60 60" className="w-12 h-12 -rotate-90">
-        <circle cx="30" cy="30" r={r} fill="none" stroke="var(--sheet)" strokeWidth="7" />
+        <circle cx="30" cy="30" r={r} fill="none" stroke="var(--line)" strokeWidth="7" />
         <circle
           cx="30"
           cy="30"
@@ -221,7 +222,7 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
   if (outlet.state === "deactivated") {
     // Cancelled and the paid period is over: the QR on the counter collects nothing.
     return (
-      <div role="alert" className="mt-4 rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+      <div role="alert" className="rounded-[var(--r-card)] border-[3px] border-alert bg-white p-4 sm:p-6 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
         <div>
           <p className="font-semibold text-alert">{t.deactivatedTitle}</p>
           <p className="text-sm text-text-2">{t.deactivatedBody}</p>
@@ -237,11 +238,11 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
   if (outlet.state === "trial" && billing.trial_days_left !== null) {
     const left = billing.trial_days_left;
     return (
-      <section className="mt-4 rounded-[var(--r-card)] bg-mint-50 px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+      <section className="rounded-[var(--r-card)] bg-white px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <TrialRing left={left} total={billing.trial_days_total} />
           <div className="min-w-0">
-            <p className="font-semibold text-ink">
+            <p className="text-lg font-bold leading-tight text-ink">
               {t.trialDaysLeft(left)}
             </p>
             <p className="text-sm text-text-2 mt-0.5 leading-snug">
@@ -269,7 +270,7 @@ function StateBanner({ overview, price }: { overview: Overview | null; price: st
 
   if (outlet.state === "past_due") {
     return (
-      <div role="alert" className="mt-4 rounded-xl border border-alert/25 bg-alert-50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+      <div role="alert" className="rounded-[var(--r-card)] border-[3px] border-alert bg-white p-4 sm:p-6 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
         <div>
           <p className="font-semibold text-alert">{t.pastDueTitle}</p>
           <p className="text-sm text-text-2">{t.pastDueBody}</p>
@@ -300,11 +301,11 @@ function UnlockCard({
 }) {
   const t = useStrings(overviewText);
   return (
-    <section className="sun-surface rounded-[var(--r-card)] p-6 sm:p-10">
-      <p className="font-semibold text-on-mint">
+    <section className="night-surface rounded-[var(--r-card)] p-6 sm:p-10">
+      <p className="text-lg font-bold text-gold">
         {suspended ? t.collectionPaused : t.dashboardLocked}
       </p>
-      <h2 className="font-display text-3xl sm:text-5xl leading-[1.02] text-ink mt-2 max-w-[18ch]">
+      <h2 className="poster mt-3 max-w-[18ch] text-[2.3rem]! text-white sm:text-6xl!">
         {completed === null
           ? t.unlockTitle
           : scans === null
@@ -312,11 +313,11 @@ function UnlockCard({
             : t.scansAndReviewsWaiting(scans, completed)}
       </h2>
       {feedbackCount > 0 && (
-        <p className="mt-1 font-semibold text-ink">
+        <p className="mt-3 text-lg font-semibold text-white">
           {t.plusMessages(feedbackCount)}
         </p>
       )}
-      <p className="text-ink mt-3 max-w-lg">
+      <p className="mt-3 max-w-lg text-lg leading-snug text-white">
         {suspended
           ? t.suspendedBody
           : creditsLeft !== null
@@ -324,10 +325,10 @@ function UnlockCard({
             : t.keepsCollecting}
       </p>
       <div className="mt-6 flex flex-col items-start gap-2">
-        <Button href="/app/billing" className="w-full sm:w-auto sm:min-w-[260px]">
+        <Button href="/app/billing" className="w-full bg-gold! text-lg! text-ink! hover:bg-[#ffcb5c]! sm:w-auto sm:min-w-[260px]">
           {price ? t.unlockFor(price) : t.unlock}
         </Button>
-        <p className="text-xs text-on-mint">{t.unlockFine}</p>
+        <p className="text-sm text-white/85">{t.unlockFine}</p>
       </div>
     </section>
   );

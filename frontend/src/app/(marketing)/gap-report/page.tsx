@@ -17,7 +17,7 @@ export default function GapReportPage() {
     <MarketingPage>
       <PageHero
         title="How does your shop look on Google?"
-        lead="See your shop the way a new customer does, and what you can fix today to look better. Free, no login."
+        lead="See your shop the way a new customer does, and what you can fix today to get more of them. Free, no login."
         tone="sun"
         person={PEOPLE.shrug}
         personAlt="A fruit seller shrugging, a mango in each hand"

@@ -96,7 +96,7 @@ export default function RequestPage() {
     <>
       <div>
         <Link href="/app/grow" className="mb-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-ink">{t.allServices}</Link>
-        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{req.service_name}</h1>
+        <h1 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{req.service_name}</h1>
         <p className="text-sm text-text-2 mt-1">{t.requestedOn(formatDay(req.created_at, lang))}</p>
       </div>
 

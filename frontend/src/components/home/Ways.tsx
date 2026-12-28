@@ -20,9 +20,8 @@ export function Ways({ lang }: { lang: HomeLang }) {
           {t.items.map((x, i) => (
             <li key={x.word}>
               <a href={CARDS[i].href} className={`group flex h-full flex-col rounded-[28px] p-6 sm:p-8 ${CARDS[i].cls}`}>
-                <span className="font-display text-5xl font-extrabold! leading-none tracking-[-0.03em]! text-white lg:text-[clamp(2.6rem,4.2vw,4.2rem)]">{x.word}</span>
-                <span className="mt-6 font-display text-2xl leading-tight">{x.title}</span>
-                <span className="mt-2 text-lg leading-snug">{x.body}</span>
+                <span className="font-display text-[2.6rem] font-extrabold! leading-[0.98] tracking-[-0.03em]! text-white md:text-[clamp(2rem,3.6vw,3.6rem)]">{x.word}</span>
+                <span className="mt-5 text-xl leading-snug">{x.body}</span>
                 <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-5 text-lg font-bold underline decoration-2 underline-offset-[6px]">
                   {x.more} <Icon name="chevron" className="h-5 w-5 rotate-90" />
                 </span>

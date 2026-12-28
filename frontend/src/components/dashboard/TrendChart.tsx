@@ -7,13 +7,13 @@ import { dateLocale, useOwnerLang, useStrings } from "@/lib/i18n/owner/core";
 import { performanceText } from "@/lib/i18n/owner/dashboard";
 
 /**
- * The two series, in a fixed order. A day is one column: its full height is the scans (neutral), and
- * the part of it that became a copied draft is marigold. Drawn for the ink scoreboard card.
+ * The two series, in a fixed order. A day is one column: its full height is the scans (pale), and
+ * the part of it that became a copied draft is marigold. Drawn for the jamun PerformanceCard.
  * `labelKey` names the series in `performanceText`.
  */
 export const TREND_SERIES = [
   { key: "scans", labelKey: "qrScans", color: "var(--score-rest)" },
-  { key: "completed", labelKey: "draftsCopied", color: "var(--gold)" },
+  { key: "completed", labelKey: "draftsCopied", color: "var(--sun)" },
 ] as const;
 
 const PAD = { left: 34, right: 14, top: 22, bottom: 26 };
@@ -137,11 +137,11 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
                   x2={width - PAD.right}
                   y1={geo.y(tick)}
                   y2={geo.y(tick)}
-                  stroke={tick === 0 ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.1)"}
+                  stroke={tick === 0 ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.18)"}
                   strokeWidth="1"
                   shapeRendering="crispEdges"
                 />
-                <text x={PAD.left - 8} y={geo.y(tick)} dy="0.32em" textAnchor="end" className="fill-text-on-dark text-[12px] tabular-nums">
+                <text x={PAD.left - 8} y={geo.y(tick)} dy="0.32em" textAnchor="end" className="fill-white text-[13px] tabular-nums">
                   {tick}
                 </text>
               </g>
@@ -153,14 +153,14 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
                 x={geo.x(i)}
                 y={height - 6}
                 textAnchor={i === n - 1 && n > 8 ? "end" : "middle"}
-                className="fill-text-on-dark text-[12px]"
+                className="fill-white text-[13px]"
               >
                 {n <= 8 ? fmt(locale, days[i].date, { weekday: "short" }) : shortDate(days[i].date)}
               </text>
             ))}
 
             {current && (
-              <rect x={cx - geo.slot / 2} y={PAD.top} width={geo.slot} height={geo.y(0) - PAD.top} rx="4" fill="rgba(255,255,255,0.1)" />
+              <rect x={cx - geo.slot / 2} y={PAD.top} width={geo.slot} height={geo.y(0) - PAD.top} rx="4" fill="rgba(255,255,255,0.16)" />
             )}
 
             {days.map((d, i) => {
@@ -168,17 +168,17 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
               const total = Math.max(d.scans, d.completed);
               return (
                 <g key={d.date} className="score-cols" style={{ animationDelay: `${i * 12}ms` }}>
-                  {total > 0 && <path d={column(left, geo.y(total), geo.barW, geo.y(0))} fill={i === peak ? "#a89f8c" : "var(--score-rest)"} />}
+                  {total > 0 && <path d={column(left, geo.y(total), geo.barW, geo.y(0))} fill={i === peak ? "#fff" : "var(--score-rest)"} />}
                   {/* A 2px gap in the surface colour keeps the two parts apart without an outline. */}
                   {d.completed > 0 && total > d.completed && (
-                    <rect x={left} y={geo.y(d.completed) - 2} width={geo.barW} height="4" fill="var(--night)" />
+                    <rect x={left} y={geo.y(d.completed) - 2} width={geo.barW} height="4" fill="var(--jamun)" />
                   )}
-                  {d.completed > 0 && <path d={column(left, geo.y(d.completed), geo.barW, geo.y(0))} fill="var(--gold)" />}
+                  {d.completed > 0 && <path d={column(left, geo.y(d.completed), geo.barW, geo.y(0))} fill="var(--sun)" />}
                 </g>
               );
             })}
             {peak >= 0 && !current && (
-              <text x={geo.x(peak)} y={geo.y(days[peak].scans) - 7} textAnchor="middle" fontSize="13" fontWeight="700" className="fill-white tabular-nums">
+              <text x={geo.x(peak)} y={geo.y(days[peak].scans) - 7} textAnchor="middle" fontSize="16" fontWeight="800" className="fill-white tabular-nums">
                 {days[peak].scans}
               </text>
             )}
@@ -186,7 +186,7 @@ export function TrendChart({ days, height = 220 }: { days: TrendDay[]; height?: 
         )}
 
         {empty && width > 0 && (
-          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-text-on-dark pointer-events-none">
+          <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-white pointer-events-none">
             {t.chartEmpty}
           </p>
         )}

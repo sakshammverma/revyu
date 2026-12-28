@@ -30,7 +30,7 @@ export function JourneyCard({
     <section className="v2-sheet p-4 sm:p-6 flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-xl text-ink">{t.journeyTitle}</h2>
+          <h2 className="font-display text-2xl font-extrabold! text-ink">{t.journeyTitle}</h2>
           <p className="text-sm text-text-2 mt-0.5">{t.journeySub(days)}</p>
         </div>
         {linkHref && (
@@ -52,7 +52,7 @@ export function JourneyCard({
               {/* The number's own height comes off first, so the shares stay true to each other. */}
               <span
                 aria-hidden
-                className={`block w-full rounded-t-[4px] ${i === stages.length - 1 ? "bg-mint" : "bg-night"}`}
+                className={`block w-full rounded-t-[4px] ${i === stages.length - 1 ? "bg-sun" : "bg-jamun"}`}
                 style={{ height: `calc((100% - 3.5rem) * ${Math.max(0.02, shares[i])})` }}
               />
             </div>

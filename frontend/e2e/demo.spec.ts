@@ -74,6 +74,17 @@ test("the draft is kept on return and can be copied again", async ({ page, conte
   expect(clip).toContain("Sharma Sweets");
 });
 
+test("at 360x640 the button to go on is in view while things are tapped", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Rate 5 out of 5 stars" }).click();
+  await page.getByRole("button", { name: "friendly staff" }).click();
+  const box = (await page.getByRole("button", { name: /write my draft/i }).boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(640);
+  await assertGoogleOption(page, "tags step");
+  await expect(await privateOption(page)).toBeVisible();
+});
+
 test("language switch: Hindi text, the approved English labels kept, and it survives the steps", async ({ page }) => {
   await page.goto("/demo");
   await page.getByRole("button", { name: /हिन्दी/ }).click();

@@ -1,8 +1,8 @@
 /**
  * Every word on the home page, in English and Hindi (/ and /hi).
  *
- * The message, in this order: your shop deserves more customers; people find you, trust you, come back.
- * Sell the owner's hope (a fuller shop), in words they use themselves. Rivals sell "5 stars on autopilot"; we do not.
+ * The message, in this order: grow your business; get more customers, increase your sales, keep customers coming back.
+ * Say the benefit directly, in words owners use themselves (the owner asked for this, 2026-12-28). Rivals sell "5 stars on autopilot"; we do not.
  *
  * Rules (03-COMPLIANCE.md): say what Revyu is for, never promise a number of reviews, a rating or a
  * position on Google. Rewards are for visits and are never mentioned as a reason to review.
@@ -11,12 +11,12 @@
 export type HomeLang = "en" | "hi";
 
 const en = {
-  metaTitle: "Revyu: help more customers find your shop and come back",
+  metaTitle: "Revyu: grow your business and get more customers",
   metaDescription:
-    "For local shops in India. Help people nearby find you on Google, trust you and come back again, with one QR on your counter. Free check of your Google listing. 15 days free.",
+    "For local shops in India. Get more customers, increase your sales and keep customers coming back, starting with one QR on your counter. Free check of your Google listing. 15 days free.",
   hero: {
-    title: ["Your shop\ndeserves", "more customers."],
-    sub: "Help people nearby find you on Google, trust you, and come back again. It starts with one QR on your counter.",
+    title: ["Grow your\nbusiness.", "Get more\ncustomers."],
+    sub: "Increase your sales and keep customers coming back. It starts with one QR on your counter.",
     cta: "Start free for 15 days",
     second: "Check my Google listing",
     after: "Then",
@@ -27,12 +27,12 @@ const en = {
     say: ["Bhaiya, laddoo ek number!", "Kal phir aaunga!", "Mast hai!"],
   },
   ways: {
-    title: "Three ways your shop can grow",
-    sub: "Revyu works on all three. You look after your customers.",
+    title: "Three ways to grow your business",
+    sub: "Revyu helps you with all three.",
     items: [
-      { word: "Found", title: "New people find you", body: "See what to fix on Google, so that people searching nearby can see your shop, your timings and what you sell.", more: "How people find you" },
-      { word: "Trusted", title: "They feel sure about you", body: "Your customers scan the QR and share their experience on Google. New people read it before they choose.", more: "How customers write" },
-      { word: "Visited again", title: "They come back", body: "Give a small treat for repeat visits. See who has stopped coming, and send them a hello on WhatsApp.", more: "How you bring them back" },
+      { word: "Get more customers", body: "People nearby search on Google for what you sell. See what to fix, so that they can find your shop.", more: "How people find you" },
+      { word: "Increase your sales", body: "Your customers scan the QR and share their experience on Google. New people read it, trust you, and buy with confidence.", more: "How your customers help" },
+      { word: "Keep your customers", body: "Reward people for visiting again. See who has stopped coming, and call them back on WhatsApp.", more: "How you bring them back" },
     ],
   },
   heard: {
@@ -66,8 +66,8 @@ const en = {
     ownNote: "Free, no login. In a few seconds you see what is good and what you can fix today.",
   },
   found: {
-    title: "Someone nearby needs what you sell.",
-    sub: "Help them find you. Revyu tells you in simple words what to fix on Google, and gives your shop a page of its own.",
+    title: "Get more customers from Google.",
+    sub: "Someone nearby needs what you sell. Help them find you. Revyu tells you in simple words what to fix on Google, and gives your shop a page of its own.",
     points: ["Know what to fix first on Google", "Your own shop page, no website needed", "Customers can mention what you are known for"],
     quotesTitle: "Google says it plainly",
     quotes: [
@@ -81,8 +81,8 @@ const en = {
     alt: "A grocery shop owner hugging a giant yellow map pin.",
   },
   flow: {
-    title: "One customer talks.\nThe whole area can hear.",
-    sub: "It takes them a minute, on their own phone. Try it: this is the real screen.",
+    title: "Increase your sales.\nLet your customers help.",
+    sub: "What they say on Google helps the next person choose you. It takes them a minute. Try it: this is the real screen.",
     tap: "Tap a star or a tag on the phone",
     step: (n: number, all: number) => `Step ${n} of ${all}`,
     back: "Back",
@@ -98,8 +98,8 @@ const en = {
     ],
   },
   back: {
-    title: "Fifth visit? A box of laddoos.",
-    sub: "The customers you already have can help your shop grow too. Give them one more reason to come back. You choose the treat and the number of visits, and the same QR keeps count.",
+    title: "Keep customers coming back.",
+    sub: "Fifth visit? A box of laddoos. A small reward gives them one more reason to return. You choose the treat and the number of visits, and the same QR keeps count.",
     points: [
       { title: "No paper cards", body: "Visits are counted on the customer’s phone and confirmed with your staff PIN." },
       { title: "See who stopped coming", body: "Regulars you have not seen for 30 days are on one list." },
@@ -129,6 +129,10 @@ const en = {
   price: {
     title: "One price. Everything in it.",
     perMonth: "a month",
+    /** The launch offer (LAUNCH_OFFER in server/services/pricing.ts). */
+    regular: "Regular price",
+    off: "{n}% off",
+    offerNote: (p: string) => `Launch offer. The regular price is ${p} a month.`,
     perDay: (p: string) => `Less than ${p} a day`,
     yearly: (p: string, s: string) => `Or ${p} a year, and save ${s}`,
     list: [
@@ -148,7 +152,7 @@ const en = {
   faq: {
     title: "What shop owners ask us",
     items: [
-      { q: "Will I get more customers?", a: "Revyu is built to help with that, but nobody can honestly promise you a number, and we will not. A shop grows when more people find it, trust it and come back. Revyu works on all three, and shows you every week what changed. Try it free for 15 days and judge for yourself." },
+      { q: "Will I get more customers and sales?", a: "Revyu is built to help with that, but nobody can honestly promise you a number, and we will not. A shop grows when more people find it, trust it and come back. Revyu works on all three, and shows you every week what changed. Try it free for 15 days and judge for yourself." },
       { q: "Google gives a QR for free. Why pay for Revyu?", a: "Google’s QR opens an empty box, and the customer has to think of what to write. Revyu helps them start from a few taps. It also counts regulars’ visits, brings private messages to you, and tells you what to do next." },
       { q: "My shop is not on Google. Can I still start?", a: "Yes. Listing a shop on Google is free and we show you how, step by step. You need the listing before customers can review you there.", link: { href: "/get-on-google", label: "How to get on Google" } },
       { q: "What if someone writes a bad review?", a: "They can, with or without Revyu. Every customer gets the same choices, and everyone can write to you privately too. A calm reply helps, and we have one ready for you." },
@@ -159,8 +163,8 @@ const en = {
     more: "Ask us anything",
   },
   close: {
-    title: "Be the shop your whole area knows.",
-    sub: "Start today. Pay nothing for 15 days.",
+    title: "Grow your business. Start today.",
+    sub: "Pay nothing for 15 days. Cancel anytime.",
     cta: "Start free for 15 days",
     try: "See it as a customer first",
   },
@@ -169,12 +173,12 @@ const en = {
 export type HomeText = typeof en;
 
 const hi: HomeText = {
-  metaTitle: "Revyu: ज़्यादा लोग आपकी दुकान ढूँढ पाएँ और लौटकर आएँ",
+  metaTitle: "Revyu: अपना बिज़नेस बढ़ाएँ, ज़्यादा ग्राहक पाएँ",
   metaDescription:
-    "भारत की दुकानों के लिए। आस-पास के लोग आपको Google पर ढूँढ पाएँ, भरोसा करें और फिर आएँ, काउंटर पर रखे एक QR की मदद से। Google लिस्टिंग की फ़्री जाँच। 15 दिन फ़्री।",
+    "भारत की दुकानों के लिए। ज़्यादा ग्राहक पाएँ, बिक्री बढ़ाएँ और ग्राहकों को बार-बार बुलाएँ। शुरुआत काउंटर पर रखे एक QR से। Google लिस्टिंग की फ़्री जाँच। 15 दिन फ़्री।",
   hero: {
-    title: ["आपकी दुकान में", "और ग्राहक आने चाहिए।"],
-    sub: "आस-पास के लोग आपको Google पर ढूँढ पाएँ, भरोसा करें और फिर लौटें। शुरुआत काउंटर पर रखे एक QR से।",
+    title: ["अपना बिज़नेस\nबढ़ाएँ।", "ज़्यादा ग्राहक\nपाएँ।"],
+    sub: "बिक्री बढ़ाएँ और ग्राहकों को बार-बार बुलाएँ। शुरुआत काउंटर पर रखे एक QR से।",
     cta: "15 दिन फ़्री शुरू करें",
     second: "मेरी Google लिस्टिंग जाँचें",
     after: "उसके बाद",
@@ -184,12 +188,12 @@ const hi: HomeText = {
     say: ["भैया, लड्डू एक नंबर!", "कल फिर आऊँगा!", "मस्त है!"],
   },
   ways: {
-    title: "दुकान बढ़ाने के तीन रास्ते",
-    sub: "Revyu तीनों पर काम करता है। आप अपने ग्राहक सँभालिए।",
+    title: "बिज़नेस बढ़ाने के तीन रास्ते",
+    sub: "Revyu तीनों में आपकी मदद करता है।",
     items: [
-      { word: "दिखें", title: "नए लोग आपको ढूँढ पाएँ", body: "जानें कि Google पर क्या ठीक करना है, ताकि पास में ढूँढने वालों को आपकी दुकान, समय और सामान दिखे।", more: "लोग आपको कैसे ढूँढते हैं" },
-      { word: "भरोसा", title: "उन्हें आप पर भरोसा हो", body: "आपके ग्राहक QR स्कैन करके Google पर अपना अनुभव लिखते हैं। नए लोग चुनने से पहले उसे पढ़ते हैं।", more: "ग्राहक कैसे लिखते हैं" },
-      { word: "फिर आएँ", title: "वे लौटकर आएँ", body: "बार-बार आने पर छोटा सा तोहफ़ा दें। देखें किसने आना छोड़ दिया, और WhatsApp पर नमस्ते भेजें।", more: "ग्राहक कैसे लौटते हैं" },
+      { word: "ज़्यादा ग्राहक पाएँ", body: "पास के लोग Google पर वही ढूँढते हैं जो आप बेचते हैं। जानें क्या ठीक करना है, ताकि वे आप तक पहुँचें।", more: "लोग आपको कैसे ढूँढते हैं" },
+      { word: "बिक्री बढ़ाएँ", body: "आपके ग्राहक QR स्कैन करके Google पर अपना अनुभव लिखते हैं। नए लोग पढ़ते हैं, भरोसा करते हैं और बेफ़िक्र होकर ख़रीदते हैं।", more: "ग्राहक कैसे मदद करते हैं" },
+      { word: "ग्राहक बनाए रखें", body: "दोबारा आने पर तोहफ़ा दें। देखें किसने आना छोड़ दिया, और WhatsApp पर उन्हें फिर बुलाएँ।", more: "ग्राहक कैसे लौटते हैं" },
     ],
   },
   heard: {
@@ -223,8 +227,8 @@ const hi: HomeText = {
     ownNote: "फ़्री, बिना लॉगिन। कुछ सेकंड में दिखेगा कि क्या अच्छा है और आज क्या ठीक कर सकते हैं।",
   },
   found: {
-    title: "जो आप बेचते हैं, वह पास में किसी को चाहिए।",
-    sub: "उन्हें आप तक पहुँचने में मदद करें। Revyu आसान शब्दों में बताता है कि Google पर क्या ठीक करना है, और आपकी दुकान को अपना पेज देता है।",
+    title: "Google से ज़्यादा ग्राहक पाएँ।",
+    sub: "जो आप बेचते हैं, वह पास में किसी को चाहिए। उन्हें आप तक पहुँचने में मदद करें। Revyu आसान शब्दों में बताता है कि Google पर क्या ठीक करना है, और आपकी दुकान को अपना पेज देता है।",
     points: ["Google पर सबसे पहले क्या ठीक करें", "आपका अपना दुकान पेज, वेबसाइट की ज़रूरत नहीं", "ग्राहक लिख सकते हैं कि आप किसलिए जाने जाते हैं"],
     quotesTitle: "Google ख़ुद कहता है",
     quotes: en.found.quotes,
@@ -234,8 +238,8 @@ const hi: HomeText = {
     alt: "एक बड़े पीले मैप पिन को गले लगाए किराना दुकानदार।",
   },
   flow: {
-    title: "एक ग्राहक बोले।\nपूरा इलाका सुन सके।",
-    sub: "उनके अपने फ़ोन पर, एक मिनट का काम। ख़ुद चलाकर देखें: असली स्क्रीन यही है।",
+    title: "बिक्री बढ़ाएँ।\nअपने ग्राहकों की मदद से।",
+    sub: "Google पर उनकी बात पढ़कर अगले ग्राहक को चुनने में मदद मिलती है। बस एक मिनट लगता है। ख़ुद चलाकर देखें: असली स्क्रीन यही है।",
     tap: "फ़ोन पर स्टार या टैग दबाएँ",
     step: (n, all) => `${all} में से कदम ${n}`,
     back: "पीछे",
@@ -251,8 +255,8 @@ const hi: HomeText = {
     ],
   },
   back: {
-    title: "पाँचवीं विज़िट? लड्डू का डिब्बा।",
-    sub: "जो ग्राहक आपके पास हैं, वे भी दुकान बढ़ाने में मदद कर सकते हैं। उन्हें लौटने की एक और वजह दें। तोहफ़ा और विज़िट की गिनती आप तय करें। गिनता वही QR है।",
+    title: "ग्राहक बार-बार आएँ।",
+    sub: "पाँचवीं विज़िट? लड्डू का डिब्बा। छोटा सा तोहफ़ा उन्हें लौटने की एक और वजह देता है। तोहफ़ा और विज़िट की गिनती आप तय करें। गिनता वही QR है।",
     points: [
       { title: "काग़ज़ के कार्ड नहीं", body: "विज़िट ग्राहक के फ़ोन पर गिनी जाती है और आपके स्टाफ़ PIN से पक्की होती है।" },
       { title: "देखें किसने आना छोड़ दिया", body: "जो पक्के ग्राहक 30 दिन से नहीं आए, वे एक सूची में दिखते हैं।" },
@@ -282,6 +286,9 @@ const hi: HomeText = {
   price: {
     title: "एक ही दाम। सब कुछ शामिल।",
     perMonth: "महीना",
+    regular: "असली दाम",
+    off: "{n}% छूट",
+    offerNote: (p) => `लॉन्च ऑफ़र। असली दाम ${p} महीना है।`,
     perDay: (p) => `दिन के ${p} से भी कम`,
     yearly: (p, s) => `या ${p} साल का, ${s} की बचत`,
     list: [
@@ -301,7 +308,7 @@ const hi: HomeText = {
   faq: {
     title: "दुकान मालिक हमसे क्या पूछते हैं",
     items: [
-      { q: "क्या मेरे ग्राहक बढ़ेंगे?", a: "Revyu इसी में मदद के लिए बना है, पर ईमानदारी से कोई गिनती का वादा नहीं कर सकता, और हम भी नहीं करेंगे। दुकान तब बढ़ती है जब ज़्यादा लोग उसे ढूँढें, भरोसा करें और लौटें। Revyu तीनों पर काम करता है और हर हफ़्ते दिखाता है कि क्या बदला। 15 दिन फ़्री चलाकर ख़ुद देखें।" },
+      { q: "क्या मेरे ग्राहक और बिक्री बढ़ेंगे?", a: "Revyu इसी में मदद के लिए बना है, पर ईमानदारी से कोई गिनती का वादा नहीं कर सकता, और हम भी नहीं करेंगे। दुकान तब बढ़ती है जब ज़्यादा लोग उसे ढूँढें, भरोसा करें और लौटें। Revyu तीनों पर काम करता है और हर हफ़्ते दिखाता है कि क्या बदला। 15 दिन फ़्री चलाकर ख़ुद देखें।" },
       { q: "Google का QR तो फ़्री है। Revyu के पैसे क्यों दूँ?", a: "Google का QR एक ख़ाली बॉक्स खोलता है, और ग्राहक को सोचना पड़ता है कि क्या लिखे। Revyu में वे कुछ टैप से शुरू कर लेते हैं। साथ में यह पक्के ग्राहकों की विज़िट गिनता है, निजी मैसेज आप तक लाता है और बताता है कि आगे क्या करें।" },
       { q: "मेरी दुकान Google पर नहीं है। क्या मैं शुरू कर सकता हूँ?", a: "हाँ। Google पर दुकान जोड़ना फ़्री है और हम एक-एक कदम बताते हैं। ग्राहक वहाँ रिव्यू तभी लिख पाएँगे जब लिस्टिंग बन जाए।", link: { href: "/get-on-google", label: "Google पर कैसे आएँ" } },
       { q: "किसी ने ख़राब रिव्यू लिख दिया तो?", a: "वे Revyu के बिना भी लिख सकते हैं। हर ग्राहक को एक जैसे विकल्प मिलते हैं, और हर कोई आपको निजी मैसेज भी लिख सकता है। शांति से दिया जवाब काम आता है, और वह हमने तैयार रखा है।" },
@@ -312,8 +319,8 @@ const hi: HomeText = {
     more: "कुछ भी पूछें",
   },
   close: {
-    title: "वह दुकान बनिए जिसे पूरा इलाका जाने।",
-    sub: "आज ही शुरू करें। 15 दिन कुछ नहीं देना।",
+    title: "अपना बिज़नेस बढ़ाएँ। आज ही शुरू करें।",
+    sub: "15 दिन कुछ नहीं देना। जब चाहें बंद करें।",
     cta: "15 दिन फ़्री शुरू करें",
     try: "पहले ग्राहक बनकर देखें",
   },

@@ -13,7 +13,7 @@ function Stars({ className }: { className: string }) {
   return (
     <span className={`flex gap-0.5 ${className}`}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="0 0 20 20" className="w-7 h-7 shrink-0" fill="currentColor">
+        <svg key={i} viewBox="0 0 20 20" className="h-6 w-6 shrink-0 @sm:h-7 @sm:w-7 @2xl:h-9 @2xl:w-9" fill="currentColor">
           <path d={STAR} />
         </svg>
       ))}
@@ -43,54 +43,53 @@ export function RatingCard({ data, deltaNote }: { data: RatingInfo; deltaNote?: 
   const shownReviews = useCountUp(reviews ?? 0, 900, 0);
   const shownGained = useCountUp(gained ?? 0, 1100, 0);
 
-
   return (
-    // One layout for a narrow column, another when the card has the whole row (container query, not viewport).
-    <section className="@container night-surface overflow-hidden rounded-[var(--r-card)]">
-      <div className="flex h-full flex-col justify-between gap-6 p-5 @2xl:flex-row @2xl:items-center @2xl:p-7">
-        <div>
-          <h2 className="font-semibold text-white/85">{t.yourRating}</h2>
-          <div className="mt-2 flex items-center gap-4">
-            <span className="font-display text-7xl leading-none text-white tabular-nums @2xl:text-8xl">{rating !== null ? rating.toFixed(1) : "–"}</span>
+    // The shop's own signboard. One layout for a narrow column, another when it has the whole row (container query, not viewport).
+    <section className="@container overflow-hidden rounded-[22px] border-[5px] border-[#07301f] bg-white">
+      <div className="flex h-full flex-col @2xl:flex-row">
+        <div className="flex-1 p-5 @2xl:p-8">
+          <h2 className="text-lg font-bold text-ink">{t.yourRating}</h2>
+          <div className="mt-3 flex items-center gap-3 @sm:gap-4 @2xl:gap-6">
+            <span className="font-display text-[4.9rem] font-extrabold! @sm:text-[5.6rem] leading-[0.8] tracking-[-0.05em] text-ink tabular-nums @2xl:text-[8.5rem]">{rating !== null ? rating.toFixed(1) : "–"}</span>
             <div className="min-w-0">
               {rating !== null && (
                 <span className="relative inline-block" role="img" aria-label={t.outOf5(rating.toFixed(1))}>
-                  <Stars className="text-white/25" />
+                  <Stars className="text-line" />
                   <span className="absolute inset-0 overflow-hidden" style={{ width: `${(rating / 5) * 100}%` }}>
-                    <Stars className="text-gold" />
+                    <Stars className="text-star" />
                   </span>
                 </span>
               )}
-              <p className="text-base leading-snug text-white/85">
+              <p className="mt-1 text-lg leading-snug text-ink @2xl:text-xl">
                 {reviews !== null ? (
                   <>
-                    <span className="font-bold text-white tabular-nums">{shownReviews.toLocaleString("en-IN")}</span>
+                    <span className="font-bold tabular-nums">{shownReviews.toLocaleString("en-IN")}</span>
                     {t.reviewsOnGoogle}
                   </>
                 ) : (
                   t.notChecked
                 )}
               </p>
+              {moved > 0 && <p className="mt-0.5 font-bold text-accent">{t.upFrom(data.baseline_rating!.toFixed(1))}</p>}
             </div>
           </div>
-          {moved > 0 && <p className="mt-3 text-sm font-semibold text-gold">{t.upFrom(data.baseline_rating!.toFixed(1))}</p>}
         </div>
 
-        <div className="rounded-xl bg-white/10 px-5 py-4 @2xl:min-w-[17rem]">
+        <div className={`flex flex-col justify-center p-5 @2xl:w-[42%] @2xl:p-8 ${!deltaNote && gained ? "bg-rani text-white" : "bg-mint text-ink"}`}>
           {deltaNote ? (
-            <p className="text-white">{deltaNote}</p>
+            <p className="text-lg font-semibold leading-snug">{deltaNote}</p>
           ) : gained !== null && gained > 0 ? (
-            <p className="flex items-center gap-3">
-              <span className="font-display text-5xl leading-none text-gold tabular-nums">+{shownGained.toLocaleString("en-IN")}</span>
-              <span className="text-base leading-snug text-white">{t.gainedSince(gained)}</span>
+            <p className="flex items-center gap-4 @2xl:flex-col @2xl:items-start @2xl:gap-3">
+              <span className="font-display text-[4rem] font-extrabold! leading-[0.8] tracking-[-0.04em] tabular-nums @2xl:text-[6.4rem]">+{shownGained.toLocaleString("en-IN")}</span>
+              <span className="text-xl font-bold leading-tight">{t.gainedSince(gained)}</span>
             </p>
           ) : (
             <>
-              <p className="font-semibold text-white">{data.polled_at ? t.noNewYet : t.firstCheck}</p>
-              <p className="mt-0.5 text-sm text-white/85">{t.weeklyNote}</p>
+              <p className="font-display text-2xl font-extrabold! leading-tight">{data.polled_at ? t.noNewYet : t.firstCheck}</p>
+              <p className="mt-1">{t.weeklyNote}</p>
             </>
           )}
-          <p className="mt-2 text-sm text-white/85">{data.polled_at ? t.checkedWeekly(formatDay(data.polled_at, lang)) : t.checkedOnce}</p>
+          <p className="mt-3 text-sm">{data.polled_at ? t.checkedWeekly(formatDay(data.polled_at, lang)) : t.checkedOnce}</p>
         </div>
       </div>
     </section>

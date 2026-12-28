@@ -76,18 +76,21 @@ export function TodayCard({ outletId, slug, businessName, scans, away, hasReward
   return (
     <section className="v2-sheet p-4 sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-xl text-ink">{t.title}</h2>
-        <p role="status" className="text-sm text-text-2 tabular-nums">{count === tasks.length ? t.allDone : t.progress(count, tasks.length)}</p>
+        <h2 className="font-display text-[1.6rem] font-extrabold! leading-[1.05] tracking-[-0.02em] text-ink sm:text-3xl">{t.title}</h2>
+        <p role="status" className="shrink-0 font-semibold text-text-2 tabular-nums">{count === tasks.length ? t.allDone : t.progress(count, tasks.length)}</p>
       </div>
-      <ul className="mt-3 divide-y divide-line">
+      <div aria-hidden className="mt-3 flex gap-1.5">
+        {tasks.map((key, i) => <span key={key} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i < count ? "bg-leaf" : "bg-line"}`} />)}
+      </div>
+      <ul className="mt-2 divide-y divide-line">
         {tasks.map((key) => {
           const task = t.tasks[key];
           const ticked = done.includes(key);
           const href = LINKS[key];
           const action =
-            "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--r-control)] border border-line-strong bg-sheet px-4 text-sm font-semibold text-ink hover:bg-paper-subtle cursor-pointer";
+            "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--r-control)] bg-night px-4 font-semibold text-white hover:bg-night-2 cursor-pointer";
           return (
-            <li key={key} className="flex items-center gap-3 py-3 last:pb-0">
+            <li key={key} className="flex items-center gap-3 py-3.5 last:pb-0">
               <button
                 type="button"
                 role="checkbox"
@@ -96,13 +99,13 @@ export function TodayCard({ outletId, slug, businessName, scans, away, hasReward
                 onClick={() => mark(key, !ticked)}
                 className="-m-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center"
               >
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${ticked ? "border-accent bg-accent text-white" : "border-line-strong bg-sheet"}`}>
+                <span className={`flex h-8 w-8 items-center justify-center rounded-full border-[2.5px] ${ticked ? "border-leaf bg-leaf text-white" : "border-line-strong bg-sheet"}`}>
                   {ticked && <Icon name="check" className="h-4 w-4" />}
                 </span>
               </button>
               <div className="min-w-0 flex-1">
-                <p className={`font-semibold leading-snug ${ticked ? "text-text-2" : "text-ink"}`}>{task.title}</p>
-                <p className="mt-0.5 text-sm leading-snug text-text-2">{task.body}</p>
+                <p className={`text-lg font-bold leading-tight ${ticked ? "text-text-2" : "text-ink"}`}>{task.title}</p>
+                <p className="mt-0.5 leading-snug text-text-2">{task.body}</p>
               </div>
               {ticked ? null : !href ? (
                 <button type="button" className={action} onClick={() => setAsking(true)}>{task.action}</button>

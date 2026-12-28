@@ -7,7 +7,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/signup",
   title: "Start your free trial — Revyu",
   description:
-    "Help more people find your shop and come back. Sign up in about 3 minutes. 15 days free, and the first payment comes after that.",
+    "Grow your business and get more customers. Sign up in about 3 minutes. 15 days free, and the first payment comes after that.",
 });
 
 // A focused, full-screen flow: no marketing header, hero or footer competing with the form.

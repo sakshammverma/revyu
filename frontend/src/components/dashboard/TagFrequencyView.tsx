@@ -29,7 +29,7 @@ export function TagFrequencyView({ data }: { data: TagFrequency }) {
                   </p>
                   <div className="relative h-7 flex-1 bg-paper-subtle rounded-r-[4px] overflow-hidden">
                     <div
-                      className={`absolute inset-y-0 left-0 rounded-r-[4px] transition-all duration-500 ${i === 0 ? "bg-mint" : "bg-night"}`}
+                      className={`absolute inset-y-0 left-0 rounded-r-[4px] transition-all duration-500 ${i === 0 ? "bg-rani" : "bg-jamun"}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

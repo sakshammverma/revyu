@@ -54,7 +54,7 @@ export default function ServiceDetailPage() {
     <>
       <div>
         <Link href="/app/grow" className="mb-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-ink">{t.allServices}</Link>
-        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{service.name}</h1>
+        <h1 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{service.name}</h1>
         <p className="text-text-2 mt-1">{service.tagline}</p>
       </div>
 

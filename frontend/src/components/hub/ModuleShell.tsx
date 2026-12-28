@@ -1,7 +1,4 @@
-import Link from "next/link";
-
-import { ShopBoard } from "@/components/flow/Frame";
-import { Icon } from "@/components/hub/Icons";
+import { ShopBoard, ShopFront } from "@/components/flow/Frame";
 import { hubStrings } from "@/lib/flow/hubStrings";
 import type { FlowLang } from "@/lib/flow/strings";
 import type { OutletHead } from "@/lib/hub/api";
@@ -25,18 +22,8 @@ export function ModuleShell({
     <ShopBoard
       lang={lang}
       title={title}
-      bar={
-        <nav>
-          <Link
-            // ?from=hub: going back to the hub is not a new scan (app/r/[slug]/page.tsx).
-            href={`/r/${slug}?from=hub`}
-            className="inline-flex items-center gap-2 min-h-[44px] pr-3 font-display text-lg text-white rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            <Icon name="back" className="w-5 h-5" />
-            <span className="truncate max-w-[16rem]">{outlet.name}</span>
-          </Link>
-        </nav>
-      }
+      // ?from=hub: going back to the hub is not a new scan (app/r/[slug]/page.tsx).
+      front={<ShopFront sticky name={outlet.name} href={`/r/${slug}?from=hub`} />}
     >
       {children}
     </ShopBoard>
@@ -45,9 +32,10 @@ export function ModuleShell({
 
 export function NeutralNotice({ name, lang = "en" }: { name: string; lang?: FlowLang }) {
   return (
-    <div lang={lang} className="v2-sheet p-8 text-center">
-      <h1 className="font-display text-xl text-ink">{name}</h1>
-      <p className="mt-2 text-sm text-text-2">{hubStrings(lang).unavailable}</p>
+    <div lang={lang} className="flex flex-1 flex-col">
+      <ShopFront name={name} />
+      <h1 className="sr-only">{name}</h1>
+      <p className="m-auto max-w-sm py-10 text-center font-display text-3xl leading-tight">{hubStrings(lang).unavailable}</p>
     </div>
   );
 }

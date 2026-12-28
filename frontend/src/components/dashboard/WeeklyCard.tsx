@@ -39,7 +39,7 @@ export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendD
     <section className="@container v2-sheet p-4 sm:p-6">
       <div className="grid h-full content-between gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] @3xl:gap-10">
       <div className="min-w-0 flex flex-col">
-        <h2 className="font-display text-xl text-ink">{t.thisWeek}</h2>
+        <h2 className="font-display text-[1.6rem] font-extrabold! leading-[1.05] tracking-[-0.02em] text-ink sm:text-3xl">{t.thisWeek}</h2>
         <div className="mt-3 grid grid-cols-3 gap-4">
           <Stat
             value={rank ? `#${rank.rank}` : "–"}
@@ -48,7 +48,7 @@ export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendD
           <Stat value={gained === null ? "–" : `${gained > 0 ? "+" : ""}${gained}`} label={t.googleReviews} />
           <Stat value={scans.toLocaleString("en-IN")} label={t.qrScans} />
         </div>
-        <p className="mt-4 text-sm text-text-2 leading-snug">{competitorHeadline(view, lang)}</p>
+        <p className="mt-4 text-text-2 leading-snug">{competitorHeadline(view, lang)}</p>
         <Link
           href="/app/competitors"
           className="mt-auto inline-flex items-center gap-1 self-start min-h-[44px] -mb-2 text-sm font-semibold text-ink underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
@@ -62,10 +62,10 @@ export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendD
         <ol className="min-w-0 flex flex-col justify-center gap-2.5">
           {rows.map((r) => (
             <li key={r.id ?? "me"} className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] items-center gap-3 @3xl:grid-cols-[minmax(0,10rem)_1fr_3rem]">
-              <span className={`truncate text-sm ${r.you ? "font-bold text-ink" : "text-text-2"}`}>{r.name}</span>
-                              <span aria-hidden className="h-3 rounded-full bg-paper-subtle">
+              <span className={`truncate ${r.you ? "font-bold text-ink" : "text-text-2"}`}>{r.name}</span>
+                              <span aria-hidden className="h-5 rounded-full bg-paper-subtle">
                   <span
-                    className={`block h-full rounded-full ${r.you ? "bg-accent" : "bg-line-strong"}`}
+                    className={`block h-full rounded-full ${r.you ? "bg-rani" : "bg-line-strong"}`}
                     style={{ width: `${Math.max(1.5, (Math.max(0, r.delta ?? 0) / max) * 100)}%` }}
                   />
                 </span>
@@ -85,8 +85,8 @@ export function WeeklyCard({ view, days }: { view: CompetitorsView; days: TrendD
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="min-w-0">
-      <p className="font-display text-3xl sm:text-4xl leading-none tabular-nums text-ink">{value}</p>
-      <p className="mt-1.5 text-xs text-text-2 font-medium leading-tight">{label}</p>
+      <p className="font-display text-4xl font-extrabold! leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-5xl">{value}</p>
+      <p className="mt-1.5 text-sm text-text-2 font-medium leading-tight">{label}</p>
     </div>
   );
 }

@@ -78,6 +78,14 @@ export function visitorCountry(request: Request): string {
   return normalizeCountry(new URL(request.url).searchParams.get("country")) ?? headerCountry(request);
 }
 
+/**
+ * The launch offer: the regular price each plan goes back to, shown struck through beside today's price.
+ * Display only; a charge always comes from `plans`. The regular price must be one new shops will really pay
+ * once the offer ends (a made-up "was" price is a misleading one), so there is no countdown and no yearly
+ * figure. To end the offer, empty this object and raise the plan in /admin/pricing.
+ */
+export const LAUNCH_OFFER: Record<string, Record<string, number>> = { IN: { monthly: 99_900 } };
+
 /** Body of GET /api/pricing. */
 export async function publicPricing(db: DbLike, countryCode: string) {
   const { price, plans: rows } = await plansFor(db, countryCode);
@@ -87,7 +95,10 @@ export async function publicPricing(db: DbLike, countryCode: string) {
     country_code: price.country_code,
     currency_code: price.currency_code,
     locale: price.locale,
-    plans: rows.map((p) => ({ code: p.code, amount_minor: p.amountMinor })),
+    plans: rows.map((p) => {
+      const regular = LAUNCH_OFFER[price.country_code]?.[p.code];
+      return { code: p.code, amount_minor: p.amountMinor, ...(regular && regular > p.amountMinor ? { regular_minor: regular } : {}) };
+    }),
     annual_saving_minor: monthly && annual ? Math.max(0, monthly.amountMinor * 12 - annual.amountMinor) : 0,
   };
 }

@@ -67,17 +67,17 @@ export default async function TryPage({
         languages={["en", "hi"]}
         demo
         doneSlot={
-          <div className="mt-1 pt-4 border-t border-line flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {fromDeck ? (
               // A plain link: a full page load is what restores the deck from sessionStorage.
               <a
                 href="/marketing?resume=dashboard"
-                className="min-h-[44px] inline-flex items-center justify-center text-sm font-semibold text-text-2 hover:text-ink"
+                className="min-h-[44px] inline-flex items-center justify-center font-semibold underline underline-offset-4"
               >
                 <span aria-hidden>←</span>&nbsp;Back to the demo
               </a>
             ) : (
-              <p className="text-sm text-text-2 leading-relaxed">
+              <p className="text-[1.0625rem] leading-snug">
                 That&rsquo;s everything your customer does. Your QR will open this with your shop&rsquo;s name.
               </p>
             )}

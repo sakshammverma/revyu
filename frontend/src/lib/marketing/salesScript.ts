@@ -17,9 +17,9 @@ export type CueVars = Partial<Record<"name" | "m" | "rival" | "n" | "price" | "p
 
 export const SAY: Record<DeckStep | "open", string[]> = {
   open: [
-    "Namaste, main Revyu se hoon. Naye customers tak pahunchne ka tareeka dikhaun? 2 minute.",
+    "Namaste, main Revyu se hoon. Business badhane ka ek aasaan tareeka dikhaun? 2 minute.",
     "Aapke {m} reviews hain, paas mein {rival} ke {n}.",
-    "Teen kaam: log aapko dhoondhein, bharosa karein, wapas aayein.",
+    "Teen kaam: zyada customers, zyada sales, aur customer wapas aayein.",
   ],
   gap: [
     "Naya customer Google pe dekhkar chunta hai. Wo aapko bhi chun sakta hai.",
@@ -38,7 +38,7 @@ export const SAY: Record<DeckStep | "open", string[]> = {
     "Ye activity numbers example hain; asli pehle scan se.",
   ],
   start: [
-    "Aapki dukaan mein aur customers aane chahiye. 15 din free dekhiye, aaj kuch charge nahi; trial mein cancel kiya toh ek rupaya nahi.",
+    "Apna business badhaiye. 15 din free dekhiye, aaj kuch charge nahi; trial mein cancel kiya toh ek rupaya nahi.",
     "Phir {price} mahina — din ka lagbhag {perDay}.",
     "Abhi aapke saath set kar deta hoon — ye QR scan kijiye, shop pehle se bhari hai.",
   ],

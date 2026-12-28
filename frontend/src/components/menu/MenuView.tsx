@@ -17,7 +17,7 @@ export function PriceText({ item, lang = "en" }: { item: MenuItemData; lang?: Fl
   if (item.price_on_request || item.amount_minor === null)
     return <span className="text-sm text-text-2">{hubStrings(lang).priceOnRequest}</span>;
   return (
-    <span className="text-sm font-semibold text-ink whitespace-nowrap">
+    <span className="text-[1.0625rem] font-bold text-ink whitespace-nowrap">
       {item.price_prefix ? `${item.price_prefix} ` : ""}
       {formatMoney(item.amount_minor, item.currency_code)}
     </span>
@@ -64,7 +64,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
 
   if (!cats.length)
     return (
-      <p className="v2-sheet p-6 text-sm text-text-2 text-center">{t.nothingListed}</p>
+      <p className="rounded-[20px] bg-white p-6 text-lg font-semibold text-center">{t.nothingListed}</p>
     );
 
   return (
@@ -80,17 +80,17 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
         />
       )}
       {!q && cats.length > 1 && (
-        <div className="sticky top-[52px] z-10 -mx-3 -mt-3 px-3 py-2.5 bg-sun overflow-x-auto flex gap-2 no-scrollbar">
+        <div className="sticky top-[92px] z-10 -mx-4 -mt-1 px-4 py-2.5 sm:top-[106px] bg-sun overflow-x-auto flex gap-2 no-scrollbar">
           {cats.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => refs.current[c.id]?.scrollIntoView({ behavior: "smooth", block: "start" })}
               aria-current={active === c.id}
-              className={`shrink-0 min-h-[40px] px-4 rounded-full text-sm font-semibold border transition-colors ${
+              className={`shrink-0 min-h-[44px] px-4 rounded-full text-base font-semibold border-2 transition-colors ${
                 active === c.id
-                  ? "bg-ink-dark text-white border-ink-dark"
-                  : "bg-white text-ink border-line-strong"
+                  ? "bg-night text-white border-night"
+                  : "bg-white text-ink border-white"
               }`}
             >
               {c.name}
@@ -106,10 +106,10 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
           ref={(el) => {
             refs.current[c.id] = el;
           }}
-          className="scroll-mt-28"
+          className="scroll-mt-40"
         >
-          <h2 className="vf-section-label mb-2">{c.name}</h2>
-          <ul className="v2-sheet divide-y divide-line">
+          <h2 className="mb-2 font-display text-2xl font-extrabold! text-ink">{c.name}</h2>
+          <ul className="overflow-hidden rounded-[20px] bg-white divide-y divide-line">
             {c.items.map((i) => (
               <li key={i.id}>
                 <button
@@ -119,7 +119,7 @@ export function MenuView({ data, lang = "en" }: { data: MenuPayload; lang?: Flow
                 >
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-ink">{i.name}</span>
+                      <span className="text-lg font-semibold leading-tight text-ink">{i.name}</span>
                       {i.dietary.map((d) => (
                         <span
                           key={d}

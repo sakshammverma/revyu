@@ -1,6 +1,7 @@
 "use client";
 
 import { FlowButton } from "@/components/flow/Button";
+import { Awning } from "@/components/flow/Frame";
 import { GOOGLE_LABEL, PRIVATE_LABEL } from "@/lib/flow/strings";
 import { StarRating } from "@/components/flow/StarRating";
 import { TagChips } from "@/components/flow/TagChips";
@@ -19,30 +20,29 @@ import type { QrShape } from "@/lib/marketing/qr";
 export const DEMO = getDemoVertical("general");
 export const DEMO_TAGS = DEMO.tags.slice(0, 6).map((t, i) => ({ ...t, sort_order: i }));
 
-function BrandHeader({ step }: { step?: number }) {
+function BrandHeader({ step }: { step: number }) {
   return (
     <>
-      <div className="-mx-5 -mt-5 mb-5 flex items-center justify-between gap-3 bg-night px-5 py-3.5 text-white">
-        <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint font-display text-sm text-accent-hover">{DEMO.exampleBusiness.charAt(0)}</span>
-          <span className="truncate font-display text-lg text-white">{DEMO.exampleBusiness}</span>
-        </div>
-        {step && <span className="text-xs text-white/85">Step {step} of 3</span>}
+      <div className="-mx-4">
+        <p className="truncate bg-night px-4 py-4 font-display text-[1.6rem] font-extrabold! leading-none text-white">{DEMO.exampleBusiness}</p>
+        <Awning />
       </div>
-      {step && (
-        <div aria-hidden className="-mt-1 mb-4 flex gap-1.5">
+      <div aria-hidden className="mb-4 mt-3 flex items-center gap-3">
+        <div className="flex flex-1 gap-1.5">
           {[1, 2, 3].map((i) => (
-            <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-accent" : "bg-line"}`} />
+            <span key={i} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-night" : "bg-white/70"}`} />
           ))}
         </div>
-      )}
+        <span className="text-sm font-semibold text-ink">{step}/3</span>
+      </div>
     </>
   );
 }
 
-function StickyBar() {
+function StickyBar({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 border-t border-line bg-sheet/95 px-3 pb-2 pt-3">
+    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 rounded-t-[22px] bg-white px-4 pb-2 pt-3.5">
+      {children}
       <FlowButton variant="outline" tabIndex={-1}>
         {GOOGLE_LABEL}
       </FlowButton>
@@ -56,8 +56,8 @@ function StickyBar() {
 function Heading({ title, sub }: { title: string; sub?: string }) {
   return (
     <div>
-      <p className="font-display text-[26px] leading-tight tracking-tight text-ink">{title}</p>
-      {sub && <p className="mt-1.5 text-sm text-text-2">{sub}</p>}
+      <p className="font-display text-[2.4rem] font-extrabold! leading-[0.95] tracking-[-0.04em] text-ink">{title}</p>
+      {sub && <p className="mt-2 text-[1.0625rem] leading-snug text-ink">{sub}</p>}
     </div>
   );
 }
@@ -90,15 +90,16 @@ export function ScanScreen({ qr }: { qr: QrShape }) {
 export function RateScreen({ rating, onRate }: { rating: number | null; onRate: (v: number) => void }) {
   const low = rating !== null && rating <= 3;
   return (
-    <div className="h-full overflow-hidden bg-sheet p-5 pb-36">
+    <div className="sun-surface h-full overflow-hidden px-4 pb-36">
       <BrandHeader step={1} />
       <div className="flex flex-col gap-5 text-center">
-        <Heading title="How was your visit?" sub="Tap a star to rate your experience" />
-        <div className="rounded-[var(--r-control)] bg-mint-50 px-2 py-3">
+        <p className="mt-2 font-display text-[3.5rem] font-extrabold! leading-[0.9] tracking-[-0.045em] text-ink">How was your visit?</p>
+        <div className="rounded-[22px] border-[5px] border-[#07301f] bg-white px-1.5 pb-3 pt-2">
           <StarRating value={rating} onChange={onRate} />
+          <p aria-hidden className="flex justify-between px-2.5 text-[0.9375rem] font-semibold text-ink"><span>Bad</span><span>Very good</span></p>
         </div>
         {low && (
-          <p className="rounded-xl border border-line bg-white p-3 text-left text-sm leading-snug text-text-2">
+          <p className="rounded-xl bg-white p-3 text-left text-sm leading-snug text-ink">
             At 1 to 3 stars, a private note to the owner is offered first. The Google button stays right below it.
           </p>
         )}
@@ -118,28 +119,26 @@ export function TagsScreen({
   onNext?: () => void;
 }) {
   return (
-    <div className="h-full overflow-hidden bg-sheet p-5 pb-36">
+    <div className="sun-surface h-full overflow-hidden px-4 pb-36">
       <BrandHeader step={2} />
       <div className="flex flex-col gap-4">
         <Heading title="What stood out?" sub="Tap whatever applies, or skip to continue." />
         <TagChips tags={DEMO_TAGS} selected={selected} onToggle={onToggle} />
-        <FlowButton onClick={onNext}>Write my draft →</FlowButton>
       </div>
-      <StickyBar />
+      <StickyBar>
+        <FlowButton onClick={onNext} className="mb-1.5">Write my draft →</FlowButton>
+      </StickyBar>
     </div>
   );
 }
 
 export function DraftScreen({ draft, onCopy }: { draft: string; onCopy?: () => void }) {
   return (
-    <div className="h-full overflow-hidden bg-sheet p-5 pb-36">
+    <div className="sun-surface h-full overflow-hidden px-4 pb-36">
       <BrandHeader step={3} />
       <div className="flex flex-col gap-3">
-        <Heading title="Your review draft" />
-        <div className="rounded-xl border border-accent/25 bg-accent-50 px-3.5 py-2.5 text-sm font-medium leading-snug text-ink">
-          We’ve written this from what you selected. Edit anything. It’s your review.
-        </div>
-        <div className="min-h-[130px] rounded-xl border border-line-strong bg-white p-4 text-base leading-relaxed text-ink">
+        <Heading title="Your review draft" sub="We’ve written this from what you selected. Edit anything. It’s your review." />
+        <div className="voice mb-3 min-h-[130px] p-4 text-lg leading-snug text-ink">
           {draft || <span className="text-text-muted">Empty. The customer can write their own.</span>}
         </div>
         <FlowButton onClick={onCopy}>Copy &amp; Continue to Google →</FlowButton>

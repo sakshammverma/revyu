@@ -39,7 +39,7 @@ export default function ReferralsPage() {
   return (
     <>
       <div>
-        <h1 className="font-display text-[2rem] sm:text-[2.75rem] leading-none text-ink">{t.title}</h1>
+        <h1 className="poster text-[2.5rem]! sm:text-[3.4rem]! text-ink">{t.title}</h1>
       </div>
 
       {error ? (

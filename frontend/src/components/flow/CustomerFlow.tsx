@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FlowButton } from "@/components/flow/Button";
+import { LangSwitch, ShopFront } from "@/components/flow/Frame";
 import { StarRating } from "@/components/flow/StarRating";
 import { TagChips } from "@/components/flow/TagChips";
 import { copyToClipboard } from "@/lib/flow/clipboard";
@@ -57,13 +58,15 @@ interface Props {
   demo?: boolean;
   /** Extra content under the final thank-you (the demo's "get this for your shop"). */
   doneSlot?: ReactNode;
+  /** Where the shop's name leads (its hub page), when the customer came from there. */
+  homeHref?: string;
 }
 
 // CR-3 / SRS-17.1g: one neutral label, used at every rating (lib/flow/strings.ts).
 export { GOOGLE_LABEL, PRIVATE_LABEL };
 const PROGRESS_STEPS: Step[] = ["rating", "tags", "draft"];
 
-export function CustomerFlow({ slug, config, initialLang = "en", languages, demo = false, doneSlot }: Props) {
+export function CustomerFlow({ slug, config, initialLang = "en", languages, demo = false, doneSlot, homeHref }: Props) {
   const sessionId = useMemo(() => getOrCreateSessionId(slug), [slug]);
   const deviceHash = useMemo(() => getDeviceHash(), []);
   const ctx = useMemo(() => ({ outletId: config.outlet.id, sessionId }), [config.outlet.id, sessionId]);
@@ -387,7 +390,7 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
 
   if (!config.collecting && !preview) {
     return (
-      <div lang={lang}>
+      <div lang={lang} className="flex flex-1 flex-col">
         <NeutralScreen businessName={config.outlet.business_name} t={t} />
       </div>
     );
@@ -405,92 +408,60 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
     step === "private" ||
     step === "returned" ||
     step === "done";
-  // Devanagari sits taller than Latin: give its headings room so matras aren't clipped.
-  const titleClass = `font-display tracking-tight text-ink ${lang === "hi" ? "leading-snug" : "leading-tight"}`;
-  const h1Class = `${titleClass} text-[30px] sm:text-[34px]`;
+  // Short screens sit in the middle of whatever height the phone has; the rest start under the board.
+  const middle = step === "rating" || step === "done" || step === "private_sent";
 
   return (
     <>
-      <div
-        ref={sheetRef}
-        lang={lang}
-        className={`v2-sheet p-5 sm:p-8 ${showStickyOptions ? "mb-36" : ""}`}
-      >
-        {/* The shop's name on green, as on the printed sign they just scanned: they are in the right place. */}
-        <div className="-mx-5 -mt-5 mb-6 flex min-h-[64px] items-center justify-between gap-3 rounded-t-[var(--r-sheet)] bg-night px-5 py-3 text-white sm:-mx-8 sm:-mt-8 sm:px-8">
-          <div className="flex items-center gap-2 min-w-0">
-            {config.outlet.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={config.outlet.logo_url} alt="" width={28} height={28} decoding="async" className="w-7 h-7 rounded-md object-cover shrink-0" />
-            ) : (
-              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint font-display text-base text-accent">{config.outlet.business_name.trim().charAt(0).toUpperCase()}</span>
-            )}
-            <span className="font-display text-lg leading-tight line-clamp-2 sm:text-xl">{config.outlet.business_name}</span>
-          </div>
-          {otherLangs.length > 0 ? (
-            <div className="flex items-center gap-1 shrink-0">
-              {otherLangs.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  lang={l}
-                  onClick={() => setLang(l)}
-                  aria-label={flowStrings(l).switchTo(LANG_NAMES[l])}
-                  className="-my-2 min-h-[44px] flex items-center cursor-pointer [-webkit-tap-highlight-color:transparent] focus-visible:outline-none group"
-                >
-                  <span className="flex items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors group-hover:border-accent/60 group-active:bg-accent-50 group-focus-visible:ring-2 group-focus-visible:ring-accent">
-                    <GlobeIcon />
-                    {LANG_NAMES[l]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            progressIndex >= 0 && <span className="text-xs text-white/85 shrink-0">{t.stepOf(progressIndex + 1, 3)}</span>
-          )}
-        </div>
+      <div ref={sheetRef} lang={lang} className={`flex flex-1 flex-col ${step === "tags" ? "pb-52" : showStickyOptions ? "pb-36" : ""}`}>
+        <ShopFront
+          name={config.outlet.business_name}
+          logo={config.outlet.logo_url}
+          href={homeHref}
+          right={otherLangs.length > 0 && otherLangs.map((l) => (
+            <LangSwitch key={l} code={l} name={LANG_NAMES[l]} label={flowStrings(l).switchTo(LANG_NAMES[l])} onPick={() => setLang(l)} />
+          ))}
+        />
 
         {progressIndex >= 0 && (
-          <div aria-hidden className="flex items-center gap-3 mb-6">
+          <div aria-hidden className="mt-3 flex items-center gap-3 sm:mt-6">
             <div className="flex flex-1 gap-1.5">
               {PROGRESS_STEPS.map((s, i) => (
-                <span key={s} className={`h-1.5 flex-1 rounded-[2px] transition-colors duration-300 ${i <= progressIndex ? "bg-accent" : "bg-line"}`} />
+                <span key={s} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= progressIndex ? "bg-night" : "bg-white/70"}`} />
               ))}
             </div>
-            {/* The header's right side holds the language switch, so the count moves here. */}
-            {otherLangs.length > 0 && (
-              <span className="text-xs text-text-2 tabular-nums shrink-0">{progressIndex + 1}/3</span>
-            )}
+            <span className="shrink-0 text-sm font-semibold tabular-nums">{progressIndex + 1}/3</span>
           </div>
         )}
 
         {preview && !(demo && step !== "rating") && (
           // SRS-11.17: a demo must never be mistaken for a live install. The public
           // try-it page says so once, on its first screen, and is framed as a demo throughout.
-          <p className="mb-5 px-3 py-2 rounded-lg bg-paper-subtle/60 border border-dashed border-line-strong text-xs text-text-2 text-center">
+          <p className="mt-3 rounded-lg border border-dashed border-ink/50 bg-white/60 px-3 py-1.5 text-center text-xs text-ink">
             {demo ? t.demoBanner : t.previewBanner}
           </p>
         )}
 
-        <div key={step} className="flow-step">
+        <div key={step} className={`flow-step flex flex-1 flex-col pt-4 sm:pt-8 ${middle ? "justify-center" : ""}`}>
         {step === "rating" && (
-          <div className="flex flex-col gap-5 text-center">
-            <div>
-              <h1 className={h1Class}>
-                <span className="sr-only">{t.stepOf(1, 3)}. </span>{t.ratingTitle}
-              </h1>
-              <p className="text-sm text-text-2 mt-1.5">{t.ratingHint}</p>
-            </div>
-            <div className="-mx-1 pb-2 pt-3">
+          <div className="flex flex-col gap-5 pb-4 text-center sm:gap-7">
+            <h1 className="poster text-[clamp(2.6rem,15.5vw,5.2rem)]!">
+              <span className="sr-only">{t.stepOf(1, 3)}. </span>{t.ratingTitle}
+            </h1>
+            <div className="rounded-[22px] border-[5px] border-[#07301f] bg-white px-1.5 pb-3 pt-2 sm:px-4 sm:pb-5 sm:pt-4">
               <StarRating value={rating} onChange={handleRate} groupLabel={t.ratingGroup} starLabel={t.rateStar} />
+              {/* The scale is named at both ends, the same way for everyone. */}
+              <p aria-hidden className="flex justify-between px-2.5 text-[0.9375rem] font-semibold text-ink">
+                <span>{t.scaleLow}</span><span>{t.scaleHigh}</span>
+              </p>
             </div>
+            <p className="text-lg font-semibold">{t.ratingHint}</p>
           </div>
         )}
 
         {step === "private" && (
           <PrivateScreen
             t={t}
-            titleClass={titleClass}
             positive={positive}
             busy={feedbackBusy}
             error={feedbackError}
@@ -504,17 +475,17 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
           />
         )}
 
-        {step === "private_sent" && <PrivateSent t={t} titleClass={titleClass} onGoogle={googleUrl ? goToGoogle : undefined} />}
+        {step === "private_sent" && <PrivateSent t={t} onGoogle={googleUrl ? goToGoogle : undefined} />}
 
         {step === "tags" && (
           <div className="flex flex-col gap-5">
             <div>
-              <h1 className={h1Class}>
+              <h1 className={TITLE}>
                 <span className="sr-only">{t.stepOf(2, 3)}. </span>{t.tagsTitle}
               </h1>
-              <p className="text-sm text-text-2 mt-1.5">{t.tagsHint}</p>
+              <p className="mt-2 text-lg leading-snug">{t.tagsHint}</p>
             </div>
-            <div className="py-1">
+            <div>
               <TagChips
                 tags={config.tags}
                 selected={selectedTagIds}
@@ -527,9 +498,6 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
                 }}
               />
             </div>
-            <FlowButton variant="primary" onClick={handleTagsNext}>
-              {selectedTagIds.size > 0 ? t.tagsNext : t.tagsSkip} →
-            </FlowButton>
             <BackLink label={t.back} onClick={() => setStep("rating")} />
           </div>
         )}
@@ -537,24 +505,25 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
         {step === "draft" && (
           <div className="flex flex-col gap-4">
             <div>
-              <h1 className={h1Class}>
+              <h1 className={TITLE}>
                 <span className="sr-only">{t.stepOf(3, 3)}. </span>{t.draftTitle}
               </h1>
-              <div className="mt-3 px-3.5 py-2.5 rounded-xl bg-accent-50 border border-accent/25 text-sm font-medium leading-snug text-ink">
-                {t.draftNote}
-              </div>
+              <p className="mt-2 text-[1.0625rem] leading-snug">{t.draftNote}</p>
             </div>
             <label htmlFor="draft-text" className="sr-only">
               {t.draftTitle}
             </label>
-            <textarea
-              id="draft-text"
-              className="w-full min-h-[140px] rounded-xl border border-line-strong bg-white p-4 text-base leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors"
-              value={draft}
-              enterKeyHint="done"
-              placeholder={t.draftPlaceholder}
-              onChange={(e) => handleDraftChange(e.target.value)}
-            />
+            {/* Their words, in the bubble the whole brand uses for what customers say. */}
+            <div className="voice mb-3 focus-within:ring-[3px] focus-within:ring-night">
+              <textarea
+                id="draft-text"
+                className="block min-h-[136px] w-full resize-none rounded-[20px] bg-transparent p-4 text-lg leading-snug text-ink outline-none placeholder:text-text-muted sm:min-h-[170px] sm:p-5"
+                value={draft}
+                enterKeyHint="done"
+                placeholder={t.draftPlaceholder}
+                onChange={(e) => handleDraftChange(e.target.value)}
+              />
+            </div>
             <FlowButton variant="primary" onClick={hasDraft ? handleCopyAndHandoff : goToGoogle} disabled={!googleUrl && !hasDraft}>
               {googleUrl ? <>{hasDraft ? t.copyAndContinue : t.continueToGoogle} →</> : t.copyOnly}
             </FlowButton>
@@ -573,10 +542,10 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
         )}
 
         {step === "returned" && (
-          <ReturnedScreen t={t} titleClass={titleClass} draft={hasDraft ? draft : ""} onPosted={handlePosted} />
+          <ReturnedScreen t={t} draft={hasDraft ? draft : ""} onPosted={handlePosted} />
         )}
 
-        {step === "done" && <DoneScreen t={t} titleClass={titleClass} slot={doneSlot} />}
+        {step === "done" && <DoneScreen t={t} slot={doneSlot} />}
         </div>
       </div>
 
@@ -587,8 +556,14 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
         phone no matter how long the page content is.
       */}
       {showStickyOptions && (
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-sheet border-t border-line px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="max-w-md mx-auto flex flex-col gap-1">
+        <div className="fixed inset-x-0 bottom-0 z-30 rounded-t-[22px] bg-white px-4 pt-3.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
+          <div className="mx-auto flex max-w-[29rem] flex-col gap-1">
+            {/* The list of things to tap can be longer than the phone, so its button waits here, in reach of the thumb. */}
+            {step === "tags" && (
+              <FlowButton variant="primary" onClick={handleTagsNext} lang={lang} className="mb-1.5">
+                {selectedTagIds.size > 0 ? t.tagsNext : t.tagsSkip} →
+              </FlowButton>
+            )}
             {googleUrl && (
               <FlowButton variant="outline" onClick={stickyGoogle} lang="en">
                 {t.googleLabel}
@@ -611,18 +586,12 @@ export function CustomerFlow({ slug, config, initialLang = "en", languages, demo
   );
 }
 
-function GlobeIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="w-3.5 h-3.5 text-text-2" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.500-3.900 9c-2.600-2.500-3.900-5.500-3.900-9S9.400 5.500 12 3z" />
-    </svg>
-  );
-}
+/** Every step after the first opens with a poster line. */
+const TITLE = "poster text-[clamp(2.1rem,11vw,3.6rem)]!";
 
 function BackLink({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button type="button" onClick={onClick} className="min-h-[44px] text-sm font-semibold text-text-2 cursor-pointer self-center">
+    <button type="button" onClick={onClick} className="min-h-[44px] px-3 text-base font-semibold text-ink cursor-pointer self-center">
       ← {label}
     </button>
   );
@@ -659,16 +628,13 @@ function HandoffScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`p-3.5 rounded-xl border flex items-center gap-3 ${copied ? "bg-success-50 border-success/25" : "bg-paper-subtle/60 border-line"}`}>
-        <span
-          aria-hidden
-          className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-base font-bold ${copied ? "bg-success text-white" : "bg-line text-ink"}`}
-        >
-          {copied ? "✓" : "✎"}
+      <div role="status" className="flex items-center gap-3.5">
+        <span aria-hidden className={`flow-pop flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${copied ? "bg-leaf text-white" : "bg-white text-ink"}`}>
+          {copied ? <CheckIcon className="h-8 w-8" /> : <CopyIcon className="h-7 w-7" />}
         </span>
-        <div role="status">
-          <h2 className="text-base font-semibold text-ink">{copied ? t.copiedTitle : t.notCopiedTitle}</h2>
-          <p className="text-sm text-text-2">{onContinue ? t.readyToPaste : t.pasteAnywhere}</p>
+        <div className="min-w-0">
+          <h2 className="font-display text-[1.7rem] font-extrabold! leading-[1.05] tracking-[-0.02em] text-ink sm:text-4xl">{copied ? t.copiedTitle : t.notCopiedTitle}</h2>
+          <p className="mt-0.5 text-[1.0625rem] leading-snug">{onContinue ? t.readyToPaste : t.pasteAnywhere}</p>
         </div>
       </div>
 
@@ -686,12 +652,12 @@ function HandoffScreen({
             value={draft}
             rows={4}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full min-h-[104px] resize-none rounded-xl border border-line bg-paper-subtle/50 p-3.5 text-sm leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+            className="w-full min-h-[104px] resize-none rounded-xl bg-white p-3.5 text-base leading-snug text-ink outline-none focus:ring-[3px] focus:ring-night"
           />
           <button
             type="button"
             onClick={copyAgain}
-            className="self-start min-h-[44px] px-3 -ml-1 flex items-center gap-1.5 text-sm font-semibold text-accent-hover cursor-pointer rounded-lg hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="self-start min-h-[44px] px-3 -ml-1 flex items-center gap-1.5 text-base font-semibold text-ink underline underline-offset-4 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <CopyIcon />
             {t.copyAgain}
@@ -699,14 +665,26 @@ function HandoffScreen({
         </div>
       )}
 
-      {onContinue && <p className="text-sm text-text-2 leading-relaxed">{t.pasteHelp}</p>}
+      {onContinue && (
+        <div className="rounded-[20px] bg-white p-4">
+          <ol className="flex flex-col gap-3">
+            {t.pasteSteps.map((line, i) => (
+              <li key={line} className="flex items-start gap-3 text-[1.0625rem] font-semibold leading-snug text-ink">
+                <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-night font-display text-base text-white">{i + 1}</span>
+                <span className="pt-0.5">{line}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[0.9375rem] leading-snug text-text-2">{t.signInNote}</p>
+        </div>
+      )}
 
       {onContinue ? (
         <FlowButton variant="primary" onClick={onContinue}>
           {t.openGoogle} →
         </FlowButton>
       ) : (
-        <p className="text-sm text-text-2">{t.thanksShort}</p>
+        <p className="text-lg font-semibold">{t.thanksShort}</p>
       )}
     </div>
   );
@@ -719,12 +697,10 @@ function HandoffScreen({
  */
 function ReturnedScreen({
   t,
-  titleClass,
   draft,
   onPosted,
 }: {
   t: FlowStrings;
-  titleClass: string;
   draft: string;
   onPosted: () => void;
 }) {
@@ -745,8 +721,8 @@ function ReturnedScreen({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className={`${titleClass} text-2xl sm:text-[26px]`}>{t.returnedTitle}</h1>
-        <p className="text-sm text-text-2 mt-1.5 leading-relaxed">{t.returnedHint}</p>
+        <h1 className={TITLE}>{t.returnedTitle}</h1>
+        <p className="mt-2 text-[1.0625rem] leading-snug">{t.returnedHint}</p>
       </div>
 
       <FlowButton variant="primary" onClick={onPosted}>
@@ -755,13 +731,13 @@ function ReturnedScreen({
       </FlowButton>
 
       {draft && (
-        <div className="rounded-xl border border-line bg-paper-subtle/40 overflow-hidden">
-          <div className="flex items-center justify-between gap-3 pl-3.5 pr-1.5 py-1 border-b border-line bg-white/70">
-            <span className="text-xs font-semibold text-text-2">{t.draftKept}</span>
+        <div className="voice mb-3">
+          <div className="flex items-center justify-between gap-3 pl-3.5 pr-1.5 py-1 border-b border-line">
+            <span className="text-sm font-semibold text-text-2">{t.draftKept}</span>
             <button
               type="button"
               onClick={copyAgain}
-              className="min-h-[40px] px-2.5 flex items-center gap-1.5 text-xs font-semibold text-accent-hover cursor-pointer rounded-lg hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-[40px] px-2.5 flex items-center gap-1.5 text-sm font-semibold text-accent-hover cursor-pointer rounded-lg hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {recopied ? <CheckIcon className="w-4 h-4 text-success-strong" /> : <CopyIcon />}
               <span className={recopied ? "text-success-strong" : ""}>{recopied ? t.copiedAgain : t.copyAgain}</span>
@@ -771,26 +747,32 @@ function ReturnedScreen({
               {recopied ? t.copiedAgain : ""}
             </span>
           </div>
-          <p className="px-3.5 py-3 text-sm text-ink leading-relaxed select-all line-clamp-4">{draft}</p>
+          <p className="px-4 py-3 text-[1.0625rem] leading-snug text-ink select-all line-clamp-4">{draft}</p>
         </div>
       )}
 
-      <p className="text-sm text-text-2 leading-relaxed">{draft ? t.notYetWithDraft : t.notYetNoDraft}</p>
+      <p className="text-[1.0625rem] leading-snug">{draft ? t.notYetWithDraft : t.notYetNoDraft}</p>
     </div>
   );
 }
 
-function DoneScreen({ t, titleClass, slot }: { t: FlowStrings; titleClass: string; slot?: ReactNode }) {
+function DoneScreen({ t, slot }: { t: FlowStrings; slot?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 text-center py-2">
-      <div aria-hidden className="flow-pop w-14 h-14 rounded-full bg-success text-white flex items-center justify-center mx-auto shadow-v2-rest">
-        <CheckIcon className="w-7 h-7" />
-      </div>
+    <div className="flex flex-col items-center gap-4 pb-4 text-center">
+      <BigTick />
       <div role="status">
-        <h1 className={`${titleClass} text-[28px] sm:text-3xl`}>{t.doneTitle}</h1>
-        <p className="text-sm text-text-2 leading-relaxed mt-2 max-w-xs mx-auto">{t.doneBody}</p>
+        <h1 className="poster text-[clamp(3rem,17vw,6rem)]!">{t.doneTitle}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-lg font-semibold leading-snug">{t.doneBody}</p>
       </div>
-      {slot ?? <p className="text-xs text-text-muted">{t.doneClose}</p>}
+      {slot ? <div className="w-full">{slot}</div> : <p>{t.doneClose}</p>}
+    </div>
+  );
+}
+
+function BigTick() {
+  return (
+    <div aria-hidden className="flow-pop flex h-24 w-24 items-center justify-center rounded-full bg-leaf text-white">
+      <CheckIcon className="h-14 w-14" />
     </div>
   );
 }
@@ -803,24 +785,22 @@ function CheckIcon({ className = "" }: { className?: string }) {
   );
 }
 
-function CopyIcon() {
+function CopyIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
       <rect x="9" y="9" width="11" height="11" rx="2.5" />
       <path d="M5 15V6.500A2.500 2.500 0 0 1 7.500 4H15" />
     </svg>
   );
 }
 
-function PrivateSent({ t, titleClass, onGoogle }: { t: FlowStrings; titleClass: string; onGoogle?: () => void }) {
+function PrivateSent({ t, onGoogle }: { t: FlowStrings; onGoogle?: () => void }) {
   return (
-    <div className="flex flex-col gap-4 text-center py-2">
-      <div aria-hidden className="w-11 h-11 rounded-full bg-success text-white flex items-center justify-center mx-auto text-lg font-bold">
-        ✓
-      </div>
+    <div className="flex flex-col items-center gap-4 text-center">
+      <BigTick />
       <div role="status">
-        <h1 className={`${titleClass} text-2xl sm:text-[26px]`}>{t.sentTitle}</h1>
-        <p className="text-sm text-text-2 leading-relaxed mt-2">{t.sentBody}</p>
+        <h1 className={TITLE}>{t.sentTitle}</h1>
+        <p className="mt-3 text-lg leading-snug">{t.sentBody}</p>
       </div>
       {onGoogle && (
         <FlowButton variant="outline" onClick={onGoogle} className="mt-1" lang="en">
@@ -833,7 +813,6 @@ function PrivateSent({ t, titleClass, onGoogle }: { t: FlowStrings; titleClass: 
 
 function PrivateScreen({
   t,
-  titleClass,
   positive,
   busy,
   error,
@@ -846,7 +825,6 @@ function PrivateScreen({
   onBack,
 }: {
   t: FlowStrings;
-  titleClass: string;
   positive: boolean;
   busy: boolean;
   error: "failed" | "limited" | null;
@@ -859,28 +837,28 @@ function PrivateScreen({
   onBack: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 sm:gap-4">
       <div>
-        <h1 className={`${titleClass} text-2xl sm:text-[26px]`}>
+        <h1 className={TITLE}>
           {positive ? t.privateTitlePositive : t.privateTitleLow}
         </h1>
-        <p className="text-sm text-text-2 mt-1.5">{positive ? t.privateHintPositive : t.privateHintLow}</p>
+        <p className="mt-2 text-[1.0625rem] leading-snug">{positive ? t.privateHintPositive : t.privateHintLow}</p>
       </div>
-      <label htmlFor="private-message" className="text-sm font-semibold text-ink -mb-2">
+      <label htmlFor="private-message" className="-mb-2 font-semibold">
         {t.privateMessageLabel}
       </label>
       <textarea
         id="private-message"
         ref={feedbackRef}
         maxLength={2000}
-        className="w-full min-h-[104px] rounded-xl border border-line-strong bg-white p-4 text-base leading-relaxed text-ink placeholder:text-text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors"
+        className="block w-full min-h-[88px] resize-none rounded-xl bg-white p-3.5 sm:min-h-[130px] text-lg leading-snug text-ink placeholder:text-text-muted outline-none focus:ring-[3px] focus:ring-night"
         placeholder={positive ? t.privatePlaceholderPositive : t.privatePlaceholderLow}
         value={feedbackText}
         enterKeyHint="done"
         onChange={(e) => onFeedbackChange(e.target.value)}
       />
       <div>
-        <label htmlFor="private-contact" className="text-sm font-semibold text-text-2">
+        <label htmlFor="private-contact" className="text-[0.9375rem] font-semibold leading-snug">
           {t.contactLabel}
         </label>
         <input
@@ -897,11 +875,11 @@ function PrivateScreen({
             }
           }}
           onChange={(e) => onContactChange(e.target.value)}
-          className="mt-1 w-full min-h-[44px] rounded-xl border border-line-strong bg-white px-3.5 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+          className="mt-1 w-full min-h-[48px] rounded-xl bg-white px-4 text-base text-ink outline-none focus:ring-[3px] focus:ring-night"
         />
       </div>
       {error && (
-        <p role="alert" className="text-sm text-alert">
+        <p role="alert" className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-alert">
           {error === "limited" ? t.errorLimited : t.errorFailed}
         </p>
       )}
@@ -918,9 +896,10 @@ function PrivateScreen({
 
 function NeutralScreen({ businessName, t }: { businessName: string; t: FlowStrings }) {
   return (
-    <div className="v2-sheet px-6 py-10 sm:px-8 text-center flex flex-col items-center gap-3 before:block before:w-10 before:h-1 before:rounded-full before:bg-accent before:mb-3">
-      <h1 className="font-display text-2xl leading-tight text-ink">{businessName}</h1>
-      <p className="text-sm text-text-2 leading-relaxed max-w-xs">{t.neutral}</p>
-    </div>
+    <>
+      <ShopFront name={businessName} />
+      <h1 className="sr-only">{businessName}</h1>
+      <p className="m-auto max-w-sm py-10 text-center font-display text-3xl leading-tight">{t.neutral}</p>
+    </>
   );
 }

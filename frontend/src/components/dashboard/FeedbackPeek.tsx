@@ -54,18 +54,18 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
   const elsewhere = waiting - shown.length;
 
   return (
-    <section className="@container v2-sheet overflow-hidden">
+    <section className="@container overflow-hidden rounded-[var(--r-card)] bg-sky text-ink">
       <header className="flex items-center gap-3 px-4 sm:px-6 pt-4 sm:pt-6 pb-1">
-        <span aria-hidden className="w-9 h-9 shrink-0 rounded-[8px] bg-alert text-white flex items-center justify-center">
-          <Icon name="mail" className="w-4 h-4" />
+        <span aria-hidden className="h-11 w-11 shrink-0 rounded-xl bg-night text-white flex items-center justify-center">
+          <Icon name="mail" className="h-6 w-6" />
         </span>
-        <h2 className="flex-1 min-w-0 font-display text-xl leading-tight text-ink">
+        <h2 className="flex-1 min-w-0 font-display text-[1.6rem] font-extrabold! leading-[1.05] tracking-[-0.02em] text-ink sm:text-3xl">
           <span className="tabular-nums">{waiting}</span>
           {t.peekNeedsReply(waiting)}
         </h2>
         <Link
           href="/app/feedback"
-          className="shrink-0 inline-flex items-center min-h-[44px] -my-2 text-sm font-semibold text-accent-hover hover:underline underline-offset-2"
+          className="shrink-0 inline-flex items-center min-h-[44px] -my-2 font-bold text-ink underline underline-offset-4"
         >
           <span className="hidden sm:inline">{t.openInbox}</span>
           <span className="sm:hidden">{t.inbox}</span>
@@ -80,10 +80,10 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
           return (
             <li key={item.id} className={`px-4 sm:px-6 py-4 flex-col @3xl:flex-row @3xl:items-center gap-3 @3xl:gap-4 ${i > 0 ? "hidden sm:flex" : "flex"}`}>
               <div className="min-w-0 flex-1">
-                <div className="bubble">
-                  <p className="text-base leading-snug font-medium text-ink line-clamp-3 @3xl:line-clamp-1 break-words">{item.message}</p>
+                <div className="voice px-4 py-3">
+                  <p className="text-lg leading-snug font-semibold text-ink line-clamp-3 @3xl:line-clamp-1 break-words">{item.message}</p>
                 </div>
-                <p className="text-xs text-text-2 mt-2.5 pl-1 tabular-nums truncate">
+                <p className="mt-6 pl-1 text-sm font-semibold text-ink tabular-nums truncate">
                   {item.rating ? `${item.rating}★ · ` : ""}
                   {ageLabel(item.created_at, now, lang)}
                   {item.contact ? ` · ${item.contact}` : ""}
@@ -105,7 +105,7 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
                 <button
                   type="button"
                   onClick={() => setResolved(item.id, true)}
-                  className={`${ACTION} ${resolveSpan(actions.length)} border border-line-strong bg-sheet text-ink hover:bg-paper-subtle cursor-pointer`}
+                  className={`${ACTION} ${resolveSpan(actions.length)} bg-white text-ink hover:bg-mint-50 cursor-pointer`}
                 >
                   <Icon name="check" className="w-4 h-4" />
                   {t.markResolved}
@@ -117,7 +117,7 @@ export function FeedbackPeek({ items, openCount }: { items: FeedbackItem[]; open
       </ul>
 
       {elsewhere > 0 && shown.length === 0 && (
-        <p className="px-4 sm:px-5 py-2.5 text-xs text-text-2">{t.waitingInInbox(elsewhere)}</p>
+        <p className="px-4 sm:px-5 py-2.5 text-sm text-ink">{t.waitingInInbox(elsewhere)}</p>
 
       )}
     </section>

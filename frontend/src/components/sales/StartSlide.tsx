@@ -3,15 +3,15 @@
 import { useState } from "react";
 
 import { Segmented } from "@/components/ui/kit";
-import { IfPriced, Price, usePricing } from "@/lib/pricing";
+import { IfPriced, OfferTag, Price, RegularPrice, usePricing } from "@/lib/pricing";
 import type { QrShape, SalesKit } from "@/lib/marketing/salesTypes";
 
 type Plan = "monthly" | "annual";
 
 const INCLUDED = [
-  "Help new people find you on Google",
-  "Your own QR, so customers can speak up for you",
-  "Rewards that give regulars a reason to return",
+  "Get more customers from Google",
+  "Increase sales with your customers' own words",
+  "Keep customers coming back with rewards",
   "Private messages from customers, straight to you",
   "Set up with you today",
 ];
@@ -71,7 +71,7 @@ function Qr({ qr, label }: { qr: QrShape; label: string }) {
 /**
  * Step 4: the trial and the price, then a code the owner scans to sign up on their own phone
  * with the shop already filled in. Prices come from the API for the shop's market; nothing is
- * hardcoded and nothing is shown if they fail to load. No promo, no deadline.
+ * hardcoded and nothing is shown if they fail to load. The launch offer is the only promo, and it has no deadline.
  */
 export function StartSlide({ kit, name, onEnd }: { kit: SalesKit; name: string; onEnd: () => void }) {
   const pricing = usePricing();
@@ -88,9 +88,9 @@ export function StartSlide({ kit, name, onEnd }: { kit: SalesKit; name: string; 
           <div>
             <p className="font-display text-[1.6rem] leading-[1.1] tracking-tight text-accent sm:text-5xl">15 days free</p>
             <p className="mt-1 text-sm text-ink sm:text-lg">
-              then <span className="font-semibold"><Price plan="monthly" /></span> per month
+              then <RegularPrice className="text-text-2" /> <span className="font-semibold"><Price plan="monthly" /></span> per month <OfferTag className="text-sm sm:text-lg" />
             </p>
-            {perDay && <p className="text-xs text-text-2 sm:text-sm">about {perDay} a day</p>}
+            {perDay && <p className="hidden text-sm text-text-2 sm:block">about {perDay} a day</p>}
             <IfPriced plan="annual">
               <p className="mt-1 text-xs text-text-2 sm:text-sm">
                 or <Price plan="annual" /> a year

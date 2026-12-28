@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // Stands in for the shop's Google review page in the /demo walkthrough.
 export default function DemoGooglePage() {
   return (
-    <FlowFrame>
+    <FlowFrame centered>
       <DemoGoogle businessName={getDemoVertical("general").exampleBusiness} />
     </FlowFrame>
   );

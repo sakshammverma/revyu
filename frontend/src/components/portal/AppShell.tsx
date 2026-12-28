@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Awning } from "@/components/flow/Frame";
 import { Icon } from "@/components/hub/Icons";
 import { OutletStatePill } from "@/components/ui";
 import { Logo, LogoMark } from "@/components/ui/Logo";
@@ -62,8 +63,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={n.href}
                     href={n.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 px-3 min-h-[44px] rounded-[var(--r-control)] text-sm font-semibold transition-colors ${
-                      active ? "bg-white text-accent-hover" : "text-white/90 hover:bg-white/10 hover:text-white"
+                    className={`flex items-center gap-3 px-3 min-h-[44px] rounded-[var(--r-control)] text-base font-semibold transition-colors ${
+                      active ? "bg-sun text-ink" : "text-white/90 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <Icon name={n.icon} className="w-5 h-5 shrink-0" />
@@ -106,15 +107,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-night lg:border-b lg:border-line lg:bg-sheet">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-3">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
+        <header className="sticky top-0 z-30 bg-night">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {/* Just the mark on a phone: the shop's name and the language switch need the room. */}
               <Link href="/app" aria-label={nt.homeLink} className="lg:hidden text-white shrink-0 w-9 h-9 -ml-1.5 flex items-center justify-center">
                 <LogoMark className="w-6 h-6" />
               </Link>
-              <span className="font-display text-lg text-white truncate leading-none lg:text-ink">{outlet.business_name}</span>
+              <span className="font-display text-[1.45rem] font-extrabold! tracking-[-0.02em] text-white truncate leading-tight lg:text-3xl">{outlet.business_name}</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {/* On a phone the plan state is in the Overview banner and on the More page. */}
@@ -125,6 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+        {pathname === "/app" && <Awning />}
 
         <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-[1240px] mx-auto px-3 sm:px-6 pt-5 pb-28 sm:pt-7 lg:pb-12 flex flex-col gap-4 sm:gap-5 outline-none">
           {children}

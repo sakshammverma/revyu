@@ -26,7 +26,7 @@ export default async function TryGooglePage({
   const shop = readTryToken(token);
   if (!shop || "expired" in shop) return <DemoEnded />;
   return (
-    <FlowFrame>
+    <FlowFrame centered>
       <DemoGoogle
         businessName={shop.name}
         backHref={`/marketing/try/${token}${via === VIA_DECK ? `?via=${VIA_DECK}` : ""}`}
