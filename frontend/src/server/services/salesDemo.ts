@@ -256,8 +256,8 @@ export function requestOrigin(request: Request): string {
 
 /* ------------------------------------------------------------ responses */
 
-export async function buildProspect(placeId: string): Promise<Prospect> {
-  const { report, shop } = await buildReportDetailed(placeId);
+export async function buildProspect(placeId: string, sells?: string | null): Promise<Prospect> {
+  const { report, shop } = await buildReportDetailed(placeId, sells);
   return {
     place_id: placeId,
     report,

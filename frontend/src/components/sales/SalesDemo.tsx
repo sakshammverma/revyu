@@ -51,6 +51,7 @@ function remember(shop: ShopPick, name: string): void {
 
 function buildError(e: unknown): string {
   if (e instanceof SalesApiError) {
+    if (e.code === "PLACES_QUOTA") return "Today's Google search limit is used up, so the demo couldn't be built. Raise the limit in Google Cloud.";
     if (e.status === 503) return "Google is unavailable right now, so the demo couldn't be built. Try again in a minute.";
     if (e.status === 429) return "The demo limit is reached for now. Try again later.";
     if (e.status === 404) return "Google couldn't find that listing. Search again.";
@@ -157,6 +158,25 @@ function Deck({ role, signOut }: { role: SalesRole; signOut: () => void }) {
 
   const setStep = useCallback((step: DeckStep) => setDeck((d) => (d ? { ...d, step } : d)), []);
 
+  /** Compare again with shops selling what the presenter typed. Returns an error to show, or null. */
+  const compareWith = useCallback(
+    async (sells: string): Promise<string | null> => {
+      const id = deck?.prospect.place_id;
+      if (!id) return null;
+      try {
+        const prospect = await getProspect(id, sells);
+        setDeck((d) => (d && d.prospect.place_id === id ? { ...d, prospect } : d));
+        return null;
+      } catch (e) {
+        if (e instanceof SalesApiError && e.status === 401) signOut();
+        return e instanceof SalesApiError && e.code === "PLACES_QUOTA"
+          ? "Today's Google search limit is used up."
+          : "Couldn't compare again. Try once more.";
+      }
+    },
+    [deck?.prospect.place_id, signOut],
+  );
+
   const changeVertical = useCallback(
     async (v: string) => {
       if (!deck || v === deck.kit.vertical) return;
@@ -215,7 +235,7 @@ function Deck({ role, signOut }: { role: SalesRole; signOut: () => void }) {
         onEnd={end}
         vars={vars}
       >
-        {deck.step === "gap" && <GapSlide prospect={deck.prospect} name={deck.name} />}
+        {deck.step === "gap" && <GapSlide prospect={deck.prospect} name={deck.name} onCompare={compareWith} />}
         {deck.step === "try" && <TrySlide kit={deck.kit} name={deck.name} />}
         {deck.step === "dashboard" && <DashboardSlide prospect={deck.prospect} kit={deck.kit} name={deck.name} />}
         {deck.step === "start" && <StartSlide kit={deck.kit} name={deck.name} onEnd={end} />}

@@ -7,6 +7,7 @@
 import { getEnv } from "@/server/env";
 
 const PLACES_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
+const PLACES_AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete";
 const PLACES_DETAILS_URL = "https://places.googleapis.com/v1/places/";
 
 export interface PlaceResult {
@@ -15,10 +16,72 @@ export interface PlaceResult {
   address: string;
   rating: number | null;
   review_count: number | null;
+  /** Metres from the searcher; only when their exact position is known. */
+  distance_m?: number;
+  /** True when only the name and address are known (rating not looked up), so null isn't "no rating". */
+  partial?: boolean;
+}
+
+interface LatLng {
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Where the search is made from. Without it Google assumes the caller's own IP, which is our
+ * server in Singapore: "sharma sweets" then finds a shop in Canada and "momos" finds nothing.
+ */
+export interface SearchFrom {
+  /** ISO country, uppercase. */
+  country: string;
+  at?: LatLng;
+  /** True for the device's own position, false for a rough one read from the IP address. */
+  exact?: boolean;
+}
+
+const INDIA = { low: { latitude: 6.5, longitude: 68.1 }, high: { latitude: 35.7, longitude: 97.4 } };
+const EXACT_RADIUS_M = 3_000;
+const ROUGH_RADIUS_M = 50_000; // the largest circle Google accepts
+
+/** A preference, not a limit: an area typed in the query still wins. */
+function locationBias(from: SearchFrom): Record<string, unknown> {
+  if (from.at) {
+    return { locationBias: { circle: { center: from.at, radius: from.exact ? EXACT_RADIUS_M : ROUGH_RADIUS_M } } };
+  }
+  return from.country === "IN" ? { locationBias: { rectangle: INDIA } } : {};
+}
+
+export function metresBetween(a: LatLng, b: LatLng): number {
+  const rad = Math.PI / 180;
+  const x = (b.longitude - a.longitude) * rad * Math.cos(((a.latitude + b.latitude) / 2) * rad);
+  const y = (b.latitude - a.latitude) * rad;
+  return Math.round(6_371_000 * Math.hypot(x, y));
+}
+
+function latLng(lat: string | null, lng: string | null): LatLng | null {
+  if (!lat || !lng) return null;
+  const at = { latitude: Number(lat), longitude: Number(lng) };
+  return Math.abs(at.latitude) <= 90 && Math.abs(at.longitude) <= 180 ? at : null;
+}
+
+/** The device's position when the page sent one (?lat=&lng=), else the rough one Vercel reads from the IP. */
+export function searchFrom(request: Request): SearchFrom {
+  const params = new URL(request.url).searchParams;
+  const header = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "";
+  const country = /^[A-Z]{2}$/.test(header) ? header : "IN"; // launch market
+  const device = latLng(params.get("lat"), params.get("lng"));
+  if (device) return { country, at: device, exact: true };
+  const rough = latLng(request.headers.get("x-vercel-ip-latitude"), request.headers.get("x-vercel-ip-longitude"));
+  return rough ? { country, at: rough } : { country };
 }
 
 /** Raised when the Places API key is not configured or the call fails. */
-export class PlacesUnavailableError extends Error {}
+export class PlacesUnavailableError extends Error {
+  /** Google answered 429: the Cloud project's own daily or per-minute limit is used up. */
+  get quota(): boolean {
+    return this.message.endsWith("HTTP 429");
+  }
+}
 
 /**
  * SRS-11.12: ambiguous matches are queued for manual resolution, never
@@ -38,7 +101,11 @@ function fakeHash(text: string): number {
   return h % 100000;
 }
 
-export async function searchPlaces(query: string, near?: string | null): Promise<PlaceResult[]> {
+export async function searchPlaces(
+  query: string,
+  near?: string | null,
+  from: SearchFrom = { country: "IN" },
+): Promise<PlaceResult[]> {
   const env = getEnv();
   if (!env.googlePlacesApiKey) {
     if (env.isLocal) {
@@ -71,9 +138,14 @@ export async function searchPlaces(query: string, near?: string | null): Promise
         "Content-Type": "application/json",
         "X-Goog-Api-Key": env.googlePlacesApiKey,
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount",
+          "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.location",
       },
-      body: JSON.stringify({ textQuery: near ? `${query} near ${near}` : query }),
+      body: JSON.stringify({
+        textQuery: near ? `${query} near ${near}` : query,
+        languageCode: "en",
+        regionCode: from.country,
+        ...locationBias(from),
+      }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -84,6 +156,7 @@ export async function searchPlaces(query: string, near?: string | null): Promise
         formattedAddress?: string;
         rating?: number;
         userRatingCount?: number;
+        location?: LatLng;
       }[];
     };
     return (data.places ?? []).map((p) => ({
@@ -92,10 +165,94 @@ export async function searchPlaces(query: string, near?: string | null): Promise
       address: p.formattedAddress ?? "",
       rating: p.rating ?? null,
       review_count: p.userRatingCount ?? null,
+      ...(from.exact && from.at && p.location ? { distance_m: metresBetween(from.at, p.location) } : {}),
     }));
   } catch (err) {
     throw new PlacesUnavailableError(`Places search failed: ${err instanceof Error ? err.message : err}`);
   }
+}
+
+/** Google's type-ahead: finds "Nirmal Momos Point" from "nirmal mom", which the text search can't. */
+async function autocompletePlaces(query: string, from: SearchFrom): Promise<PlaceResult[]> {
+  const resp = await fetch(PLACES_AUTOCOMPLETE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": getEnv().googlePlacesApiKey },
+    body: JSON.stringify({
+      input: query,
+      languageCode: "en",
+      includedRegionCodes: [from.country.toLowerCase()],
+      ...locationBias(from),
+      ...(from.exact && from.at ? { origin: from.at } : {}),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const data = (await resp.json()) as {
+    suggestions?: {
+      placePrediction?: {
+        placeId?: string;
+        structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } };
+        types?: string[];
+        distanceMeters?: number;
+      };
+    }[];
+  };
+  return (data.suggestions ?? []).flatMap(({ placePrediction: p }) =>
+    // Streets and localities come back too; only businesses can be picked.
+    p?.placeId && p.types?.some((t) => t === "establishment" || t === "point_of_interest")
+      ? [
+          {
+            place_id: p.placeId,
+            name: p.structuredFormat?.mainText?.text ?? "",
+            address: p.structuredFormat?.secondaryText?.text ?? "",
+            rating: null,
+            review_count: null,
+            partial: true,
+            ...(p.distanceMeters !== undefined ? { distance_m: p.distanceMeters } : {}),
+          },
+        ]
+      : [],
+  );
+}
+
+const words = (text: string) => text.toLowerCase().replace(/['’]/g, "").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+
+/** Share of the typed words that start a word of the name or address, 0 to 1. */
+function matchShare(query: string[], r: PlaceResult): number {
+  const text = words(`${r.name} ${r.address}`);
+  return query.length ? query.filter((q) => text.some((t) => t.startsWith(q))).length / query.length : 0;
+}
+
+const MAX_RESULTS = 12;
+
+/**
+ * Find a shop the way a person types it: a name, half a name, a name with an area, or a pasted
+ * Google Maps link. The text search and the type-ahead each miss shops the other finds, so both
+ * run and the results holding most of the typed words come first. For lists a person picks from;
+ * `resolvePlaceId` keeps the plain search because it must not see more candidates than needed.
+ */
+export async function findShops(query: string, from: SearchFrom, near?: string | null): Promise<PlaceResult[]> {
+  if (!getEnv().googlePlacesApiKey) return searchPlaces(query, near, from); // local fakes, or "unavailable"
+
+  const link = mapsLinkIn(query);
+  if (link) {
+    const target = await readMapsLink(link);
+    if (!target) return [];
+    return searchPlaces(target.name, null, target.at ? { country: from.country, at: target.at, exact: true } : from);
+  }
+
+  const [text, typed] = await Promise.allSettled([searchPlaces(query, near, from), autocompletePlaces(query, from)]);
+  if (text.status === "rejected" && (typed.status === "rejected" || !typed.value.length)) throw text.reason;
+  const merged = new Map<string, PlaceResult>();
+  for (const result of [text, typed]) {
+    if (result.status === "fulfilled") for (const r of result.value) if (!merged.has(r.place_id)) merged.set(r.place_id, r);
+  }
+  const typedWords = words(query);
+  return [...merged.values()]
+    .map((r) => ({ r, share: matchShare(typedWords, r) }))
+    .sort((a, b) => b.share - a.share)
+    .slice(0, MAX_RESULTS)
+    .map(({ r }) => r);
 }
 
 /**
@@ -179,6 +336,28 @@ export function extractPlaceIdFromUrl(url: string): string | null {
 export function extractNameFromUrl(url: string): string | null {
   const match = /\/place\/([^/@]+)/.exec(url);
   return match ? match[1].replaceAll("+", " ") : null;
+}
+
+/** A Google Maps link inside pasted text (the app shares "Shop name https://maps.app.goo.gl/..."). */
+export function mapsLinkIn(text: string): string | null {
+  const url = /https:\/\/\S+/.exec(text)?.[0] ?? null;
+  return url && isAllowedMapsUrl(url) ? url : null;
+}
+
+/** The shop's name and position from a Maps link, following short links. Null when it names no shop. */
+export async function readMapsLink(link: string): Promise<{ name: string; at: LatLng | null } | null> {
+  const url = await expandShortLink(link);
+  // Phones share ?q=Name,+Address; computers share /place/Name/@lat,lng with the pin in !3d..!4d..
+  let name: string | null;
+  try {
+    name = extractNameFromUrl(url);
+    name = name ? decodeURIComponent(name) : new URL(url).searchParams.get("q");
+  } catch {
+    return null;
+  }
+  if (!name?.trim()) return null;
+  const pin = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(url) ?? /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(url);
+  return { name: name.trim().slice(0, 200), at: pin ? latLng(pin[1], pin[2]) : null };
 }
 
 /**

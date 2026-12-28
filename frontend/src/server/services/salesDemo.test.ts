@@ -241,9 +241,15 @@ describe("/api/marketing routes", () => {
       const p = (await res.json()) as Prospect;
       expect(p.place_id).toBe("ChIJ_me");
       expect(p.report.competitors).toHaveLength(3);
+      expect(p.report.compared_with).toBe("general store");
       expect(p.shop).toEqual({ type_label: "Store", address: "Indiranagar, Bengaluru", country_code: "IN" });
       expect(p.vertical).toBe("retail");
       expect(Number.isNaN(Date.parse(p.fetched_at))).toBe(false);
+
+      const again = await getProspect(req("/api/marketing/prospect?place_id=ChIJ_me&sells=momos", "246810"));
+      expect(((await again.json()) as Prospect).report.compared_with).toBe("momos");
+      const long = `/api/marketing/prospect?place_id=ChIJ_me&sells=${"a".repeat(41)}`;
+      expect((await getProspect(req(long, "246810"))).status).toBe(422);
     }));
 
   it("kit builds try and sign-up links with QR codes", () =>
@@ -281,7 +287,7 @@ describe("gap report details", () => {
     const plain = await buildReport("ChIJ_me");
     const { report, shop } = await buildReportDetailed("ChIJ_me");
     expect(report).toEqual(plain);
-    expect(Object.keys(plain).sort()).toEqual(["business", "checks", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"]);
+    expect(Object.keys(plain).sort()).toEqual(["business", "checks", "compared_with", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"]);
     expect(shop).toEqual({
       primary_type: "store",
       types: ["store", "point_of_interest", "establishment"],

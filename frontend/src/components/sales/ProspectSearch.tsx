@@ -4,8 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
+import { formatDistance } from "@/lib/distance";
 import { SalesApiError, searchShops } from "@/lib/marketing/salesApi";
 import { RECENT_KEY, type PlaceSearchResult, type RecentShop } from "@/lib/marketing/salesTypes";
+import { useDevicePosition } from "@/lib/marketing/useDevicePosition";
 
 /** What a pick needs: a search result, or a recent shop re-opened from this device. */
 export type ShopPick = Pick<PlaceSearchResult, "place_id" | "name" | "address">;
@@ -24,6 +26,7 @@ export function readRecent(): RecentShop[] {
 
 function searchError(e: unknown): string {
   if (e instanceof SalesApiError) {
+    if (e.code === "PLACES_QUOTA") return "Today's Google search limit is used up. Open a recent shop, or raise the limit in Google Cloud.";
     if (e.status === 503) return "Google search is unavailable right now. Try again in a minute.";
     if (e.status === 429) return "Search limit reached for now. Try again later, or open a recent shop.";
     if (e.status === 0) return "No connection. Check the internet and try again.";
@@ -55,6 +58,7 @@ export function ProspectSearch({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<PlaceSearchResult[] | null>(null);
+  const position = useDevicePosition();
   const [recent, setRecent] = useState<RecentShop[]>([]);
 
   useEffect(() => {
@@ -66,13 +70,13 @@ export function ProspectSearch({
     e.preventDefault();
     const query = q.trim();
     if (query.length < 2) {
-      setError("Type the shop's name and area.");
+      setError("Type the shop's name.");
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      setResults(await searchShops(query));
+      setResults(await searchShops(query, position.at));
     } catch (err) {
       setResults(null);
       setError(searchError(err));
@@ -117,13 +121,19 @@ export function ProspectSearch({
             onChange={(e) => setQ(e.target.value)}
             placeholder="Sharma Sweets, Lajpat Nagar"
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "prospect-err" : undefined}
+            aria-describedby={error ? "prospect-err prospect-hint" : "prospect-hint"}
             className="flex-1 min-h-[52px] rounded-[var(--r-control)] border border-line-strong bg-sheet px-4 text-base text-ink placeholder:text-text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           <Button type="submit" loading={busy} className="min-h-[52px] px-6">
             Search
           </Button>
         </form>
+        <p id="prospect-hint" className="mt-2 text-sm text-text-2">
+          {position.state === "on"
+            ? "Shops near you come first. You can also paste a Google Maps link."
+            : "Add the area for a better match, or paste a Google Maps link."}
+          {position.state === "off" && " Turn on location to see shops near you first."}
+        </p>
         {error && (
           <p id="prospect-err" role="alert" className="mt-3 text-sm text-alert">
             {error}
@@ -133,7 +143,7 @@ export function ProspectSearch({
         {results && (
           <section aria-label="Search results" className="mt-6">
             {results.length === 0 ? (
-              <p className="text-sm text-text-2">No shops found. Try adding the area or the market name.</p>
+              <p className="text-sm text-text-2">No shops found. Check the spelling, add the area, or open the shop in Google Maps, tap Share and paste the link here.</p>
             ) : (
               <ul className="flex flex-col gap-2.5">
                 {results.map((r) => (
@@ -145,17 +155,25 @@ export function ProspectSearch({
                     >
                       <span className="block font-semibold text-ink">{r.name}</span>
                       {r.address && <span className="block text-sm text-text-2 mt-0.5 line-clamp-2">{r.address}</span>}
-                      <span className="block text-sm text-text-2 mt-1">
-                        {r.rating !== null ? (
-                          <>
-                            <span aria-hidden className="text-star">★</span> {r.rating.toFixed(1)}
-                          </>
-                        ) : (
-                          "No rating"
-                        )}
-                        {" · "}
-                        {r.review_count !== null ? `${r.review_count.toLocaleString()} reviews` : "no reviews yet"}
-                      </span>
+                      {(!r.partial || r.distance_m !== undefined) && (
+                        <span className="block text-sm text-text-2 mt-1">
+                          {r.distance_m !== undefined && `${formatDistance(r.distance_m)} away`}
+                          {!r.partial && (
+                            <>
+                              {r.distance_m !== undefined && " · "}
+                              {r.rating !== null ? (
+                                <>
+                                  <span aria-hidden className="text-star">★</span> {r.rating.toFixed(1)}
+                                </>
+                              ) : (
+                                "No rating"
+                              )}
+                              {" · "}
+                              {r.review_count !== null ? `${r.review_count.toLocaleString()} reviews` : "no reviews yet"}
+                            </>
+                          )}
+                        </span>
+                      )}
                     </button>
                   </li>
                 ))}

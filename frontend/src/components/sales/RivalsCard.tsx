@@ -9,7 +9,7 @@ interface Row {
 }
 
 /**
- * "You vs nearby": the shop and up to three same-category shops within 3 km, by
+ * "You vs nearby": the shop and up to three shops selling the same thing within 3 km, by
  * Google review count. Real public numbers only; no forecast and no claim about
  * any named shop beyond what Google shows.
  */

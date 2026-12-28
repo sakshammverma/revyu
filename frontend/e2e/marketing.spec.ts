@@ -48,6 +48,7 @@ const PROSPECT = {
     rank_by_reviews: 4,
     group_size: 4,
     headline: "",
+    compared_with: "sweet shop",
   },
   shop: { type_label: "Sweet shop", address: "Lajpat Nagar, New Delhi", country_code: "IN" },
   vertical: "bakery",
@@ -127,6 +128,54 @@ test.describe("sales deck", () => {
     await page.goto("/marketing");
     await expect(page.getByRole("button", { name: "Unlock" })).toBeVisible();
     await axe(page);
+  });
+
+  test("searches from the presenter's position and shows how far each shop is", async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 28.65191, longitude: 77.19092 });
+    await unlocked(page);
+    await page.route("**/api/marketing/search**", (route) =>
+      route.fulfill({
+        json: {
+          results: [
+            { place_id: "e2e_half", name: "Nirmal Momos Point", address: "Karol Bagh", rating: null, review_count: null, partial: true, distance_m: 168 },
+            { ...SEARCH.results[0], distance_m: 1400 },
+          ],
+        },
+      }),
+    );
+    await page.goto("/marketing");
+    await expect(page.getByText("Shops near you come first.")).toBeVisible();
+    await page.getByLabel("Shop name and area").fill("nirmal mom");
+    const sent = page.waitForRequest("**/api/marketing/search**");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const params = new URL((await sent).url()).searchParams;
+    expect([params.get("q"), params.get("lat"), params.get("lng")]).toEqual(["nirmal mom", "28.6519", "77.1909"]);
+    const half = page.getByRole("button", { name: /Nirmal Momos Point/ });
+    await expect(half).toContainText("170 m away");
+    await expect(half).not.toContainText("No rating"); // not looked up is not the same as none
+    await expect(page.getByRole("button", { name: new RegExp(SHOP) }).first()).toContainText("1.4 km away");
+  });
+
+  test("the presenter can correct what the shop sells and compare again", async ({ page }) => {
+    await openDeck(page);
+    await expect(page.getByText("#4 of 4 by reviews · “sweet shop” within 3 km")).toBeVisible();
+    await page.route("**/api/marketing/prospect**", (route) => {
+      expect(new URL(route.request().url()).searchParams.get("sells")).toBe("momos");
+      return route.fulfill({
+        json: {
+          ...PROSPECT,
+          fetched_at: new Date().toISOString(),
+          report: { ...PROSPECT.report, compared_with: "momos", competitors: [{ ...business("e2e_momo", "Pookie Momos", 4.2, 210), distance_m: 389 }] },
+        },
+      });
+    });
+    await page.getByRole("button", { name: "Change", exact: true }).click();
+    await page.getByLabel("What does this shop sell?").fill("momos");
+    await page.getByRole("button", { name: "Compare", exact: true }).click();
+    await expect(page.getByText("by reviews · “momos” within 3 km")).toBeVisible();
+    await expect(page.getByText("390 m away")).toBeVisible();
+    await expect(page.getByText("Mithaas Corner")).toHaveCount(0);
   });
 
   test("walks the four steps on real-vs-example data and hands off to a pre-filled signup", async ({ page }) => {
@@ -269,6 +318,7 @@ test.describe("screenshots", () => {
       await openDeck(page);
       await page.waitForTimeout(800);
       await shot("1-gap");
+      await expect(page.getByText("You can change this.", { exact: false })).toBeInViewport({ ratio: 1 });
       await next(page);
       await page.waitForTimeout(800);
       await shot("2-try");

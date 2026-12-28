@@ -44,7 +44,7 @@ describe("gap report endpoints", () => {
       const ok = await getReport(makeRequest("/api/gap-report?place_id=ChIJabc"));
       expect(ok.status).toBe(200);
       expect(Object.keys(await ok.json()).sort()).toEqual(
-        ["business", "checks", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"],
+        ["business", "checks", "compared_with", "competitors", "group_size", "headline", "rank_by_reviews", "review_gap"],
       );
       expect((await getReport(makeRequest("/api/gap-report?place_id=ab"))).status).toBe(422);
       expect((await getReport(makeRequest("/api/gap-report"))).status).toBe(422);

@@ -114,7 +114,7 @@ export function GapReportTool() {
                         <span className="block font-semibold text-ink">{r.name}</span>
                         <span className="block text-sm text-text-2">
                           {r.address}
-                          {r.review_count != null && ` · ${r.rating ?? "–"}★ (${r.review_count} reviews)`}
+                          {!r.partial && r.review_count != null && ` · ${r.rating ?? "–"}★ (${r.review_count} reviews)`}
                         </span>
                       </button>
                     </li>
@@ -195,7 +195,8 @@ function ReportView({ report, placeId }: { report: GapReport; placeId: string })
           })}
         </ul>
         <p className="text-xs text-text-2 mt-5">
-          Public Google data, same type of business, within 3 km. Reviews come from customers who choose to write them, so nobody
+          Public Google data
+          {report.compared_with ? <>: shops Google shows for &ldquo;{report.compared_with}&rdquo; within 3 km</> : ""}. Reviews come from customers who choose to write them, so nobody
           can promise you a number or a position.
         </p>
       </Card>

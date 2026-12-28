@@ -12,7 +12,7 @@ import { notifyOnce } from "@/server/notifications";
 import { listVerticals, verticalTags } from "@/server/verticals";
 import { latestSubscription, markCheckoutComplete, recordPayment } from "./billing";
 import { getProvider, getProviderByName, PaymentProviderUnavailableError } from "./payments";
-import { buildReviewUrl, placeCountry, PlacesUnavailableError, searchPlaces } from "./places";
+import { buildReviewUrl, findShops, placeCountry, PlacesUnavailableError, type SearchFrom } from "./places";
 import { defaultTimezone, FALLBACK_COUNTRY, normalizeCountry, planFor } from "./pricing";
 import { pyIso } from "./pyDate";
 import { attachReferral } from "./referrals";
@@ -111,9 +111,9 @@ export const paymentUnavailable = (err: PaymentProviderUnavailableError) =>
   new HttpError(503, "PAYMENT_UNAVAILABLE", err.message);
 
 /** SRS-18.3: search-and-pick against Google Places, never free text. */
-export async function placesSearch(q: string, near: string | null) {
+export async function placesSearch(q: string, near: string | null, from: SearchFrom) {
   try {
-    const results = await searchPlaces(q, near);
+    const results = await findShops(q, from, near);
     return { results: results.map((r) => ({ ...r })) };
   } catch (err) {
     if (err instanceof PlacesUnavailableError) throw new HttpError(503, "PLACES_UNAVAILABLE", err.message);

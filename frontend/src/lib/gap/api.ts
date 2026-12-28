@@ -5,6 +5,8 @@ export interface GapBusiness {
   name: string;
   rating: number | null;
   review_count: number | null;
+  /** Metres from the shop, for a competitor. */
+  distance_m?: number;
 }
 
 export interface ProfileCheck {
@@ -20,6 +22,8 @@ export interface GapReport {
   rank_by_reviews: number;
   group_size: number;
   headline: string;
+  /** What the competitors were searched by, e.g. "momos"; null when nothing says what the shop sells. */
+  compared_with: string | null;
   checks: ProfileCheck[];
 }
 

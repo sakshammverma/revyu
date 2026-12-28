@@ -91,13 +91,17 @@ export function getSession(pin?: string): Promise<SalesSession> {
   return get<SalesSession>("/api/marketing/session", pin);
 }
 
-export async function searchShops(q: string): Promise<PlaceSearchResult[]> {
-  const data = await get<SalesSearchResponse>(`/api/marketing/search?q=${encodeURIComponent(q)}`);
+/** `at` is this device's position, so the shop you are standing in comes first. */
+export async function searchShops(q: string, at?: { lat: number; lng: number } | null): Promise<PlaceSearchResult[]> {
+  const qs = new URLSearchParams({ q, ...(at ? { lat: at.lat.toFixed(4), lng: at.lng.toFixed(4) } : {}) });
+  const data = await get<SalesSearchResponse>(`/api/marketing/search?${qs.toString()}`);
   return data.results;
 }
 
-export function getProspect(placeId: string): Promise<Prospect> {
-  return get<Prospect>(`/api/marketing/prospect?place_id=${encodeURIComponent(placeId)}`);
+/** `sells`: the presenter's own word for what the shop sells, to compare it with the right shops. */
+export function getProspect(placeId: string, sells?: string): Promise<Prospect> {
+  const qs = new URLSearchParams({ place_id: placeId, ...(sells ? { sells } : {}) });
+  return get<Prospect>(`/api/marketing/prospect?${qs.toString()}`);
 }
 
 export function getKit({ placeId, name, vertical }: { placeId: string; name: string; vertical: string }): Promise<SalesKit> {

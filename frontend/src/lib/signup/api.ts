@@ -6,6 +6,10 @@ export interface PlaceSearchResult {
   address: string;
   rating: number | null;
   review_count: number | null;
+  /** Metres away; only when the device shared its position. */
+  distance_m?: number;
+  /** Only the name and address are known: null rating does not mean "no rating". */
+  partial?: boolean;
 }
 
 export interface SignupPayload {

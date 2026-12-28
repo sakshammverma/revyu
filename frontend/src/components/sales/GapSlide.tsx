@@ -1,7 +1,11 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
+
+import { Button } from "@/components/ui/Button";
+import { formatDistance } from "@/lib/distance";
 import type { GapBusiness } from "@/lib/gap/api";
-import type { Prospect } from "@/lib/marketing/salesTypes";
+import { SELLS_MAX, type Prospect } from "@/lib/marketing/salesTypes";
 
 /** "Live from Google": these numbers are the listing's real public numbers, read just now. */
 export function LiveBadge() {
@@ -26,11 +30,94 @@ function count(b: GapBusiness): number {
   return b.review_count ?? 0;
 }
 
+/** What the shops above were compared by, and a way to correct it: a name like "Guru Ji Corner" can't say what it sells. */
+function CompareWith({
+  current,
+  rank,
+  onCompare,
+}: {
+  current: string | null;
+  /** "#4 of 12 by reviews"; null when there was nothing to compare with. */
+  rank: string | null;
+  onCompare: (sells: string) => Promise<string | null>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const sells = text.trim();
+    if (sells.length < 2 || busy) return;
+    setBusy(true);
+    const problem = await onCompare(sells);
+    setBusy(false);
+    setError(problem);
+    if (!problem) setOpen(false);
+  }
+
+  if (current && !open) {
+    return (
+      <p className="flex items-center gap-x-2 text-xs text-text-muted sm:text-sm">
+        <span>
+          {rank ? `${rank} · ` : "Looked for "}&ldquo;{current}&rdquo; within 3 km
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setText("");
+            setOpen(true);
+          }}
+          className="-my-3 min-h-[44px] shrink-0 font-semibold text-accent-hover underline underline-offset-4 cursor-pointer"
+        >
+          Change
+        </button>
+      </p>
+    );
+  }
+  return (
+    <form onSubmit={submit} noValidate>
+      <label htmlFor="compare-sells" className="block text-sm font-semibold text-ink">
+        What does this shop sell?
+      </label>
+      <div className="mt-1.5 flex gap-2">
+        <input
+          id="compare-sells"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={SELLS_MAX}
+          autoComplete="off"
+          placeholder="momos, mobile repair, kurtis"
+          aria-describedby={error ? "compare-err" : undefined}
+          className="min-w-0 flex-1 min-h-[44px] rounded-[var(--r-control)] border border-line-strong bg-sheet px-3 text-base text-ink placeholder:text-text-muted outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+        />
+        <Button type="submit" loading={busy} className="min-h-[44px] px-4">
+          Compare
+        </Button>
+      </div>
+      {error && (
+        <p id="compare-err" role="alert" className="mt-1.5 text-sm text-alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
 /**
  * Step 1: the shop on Google today, against its nearby rivals. Real public numbers only:
  * no forecast, no "you'll pass X", nothing said about a rival beyond its public count.
  */
-export function GapSlide({ prospect, name }: { prospect: Prospect; name: string }) {
+export function GapSlide({
+  prospect,
+  name,
+  onCompare,
+}: {
+  prospect: Prospect;
+  name: string;
+  onCompare: (sells: string) => Promise<string | null>;
+}) {
   const { report } = prospect;
   const me = report.business;
   const mine = count(me);
@@ -83,6 +170,7 @@ export function GapSlide({ prospect, name }: { prospect: Prospect; name: string 
               </p>
               <div className="mt-1.5">
                 <Stars rating={top.rating} />
+                {top.distance_m !== undefined && <span className="ml-2 text-xs text-text-2">{formatDistance(top.distance_m)} away</span>}
               </div>
             </div>
           )}
@@ -109,11 +197,16 @@ export function GapSlide({ prospect, name }: { prospect: Prospect; name: string 
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-text-muted sm:text-sm">
-            You&rsquo;re #{report.rank_by_reviews} of {report.group_size} nearby by Google reviews
-          </p>
         </div>
       )}
+      <div className={noRivals ? "" : "-mt-2 sm:-mt-5"}>
+        <CompareWith
+          key={prospect.fetched_at}
+          current={report.compared_with ?? null}
+          rank={noRivals ? null : `#${report.rank_by_reviews} of ${report.group_size} by reviews`}
+          onCompare={onCompare}
+        />
+      </div>
 
       <div className="flex flex-col gap-1.5">
         {leads ? (
@@ -132,8 +225,8 @@ export function GapSlide({ prospect, name }: { prospect: Prospect; name: string 
                 </p>
               )
             )}
-            {noRivals && (
-              <p className="text-sm text-text-2">We couldn&rsquo;t find similar shops within 3 km.</p>
+            {noRivals && report.compared_with && (
+              <p className="text-sm text-text-2">No shops with reviews found for this within 3 km.</p>
             )}
             <p className="text-sm leading-relaxed text-text-2 sm:text-base">
               You can change this. Revyu gives every customer the chance to speak up for you.

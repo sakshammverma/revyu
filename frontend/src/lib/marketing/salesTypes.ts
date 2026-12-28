@@ -22,7 +22,7 @@ export interface SalesSession {
   role: SalesRole;
 }
 
-/** GET /api/marketing/search?q= */
+/** GET /api/marketing/search?q=&lat=&lng= */
 export interface SalesSearchResponse {
   results: PlaceSearchResult[];
 }
@@ -37,10 +37,13 @@ export interface ProspectShop {
   country_code: string | null;
 }
 
-/** GET /api/marketing/prospect?place_id= (2 Places calls: details + nearby). */
+/** The longest "what does this shop sell" the presenter can type. */
+export const SELLS_MAX = 40;
+
+/** GET /api/marketing/prospect?place_id=&sells= (2 Places calls: details + nearby). */
 export interface Prospect {
   place_id: string;
-  /** Real public numbers: the shop, its top 3 same-category rivals within 3 km, the gap. */
+  /** Real public numbers: the shop, its top 3 rivals selling the same thing within 3 km, the gap. */
   report: GapReport;
   shop: ProspectShop;
   /** Our category key (src/lib/verticals.ts) suggested from the Google place types. */
